@@ -91,7 +91,7 @@ Give the player its own Audiobookshelf account that can only see the books you w
 
 - **On the real player:** audiobooks, cards, knobs, screen, battery and automatic shutdown, NES games and videos on a TV, an 8BitDo controller over Bluetooth, and Jellyfin downloads. In one run-down test the battery lasted about 13 hours, mostly idle.
 - **Little or no time on real hardware:** Navidrome music, SNES and arcade games, wired controllers.
-- **Never on real hardware:** the Witty Pi, a battery fuel gauge, and the case files as they are now.
+- **Never on real hardware:** the Witty Pi, a battery fuel gauge, and the case files that have changed since they were printed (the newer v7 set and v2b).
 
 ## Security
 

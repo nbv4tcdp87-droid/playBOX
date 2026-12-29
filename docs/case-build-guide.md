@@ -4,7 +4,7 @@ This guide puts the playBOX v7 case together: printing it, pressing in the heat-
 
 For the smaller v2 case, which needs no heat-set inserts, see [Building the v2 case](case-build-guide-v2.md).
 
-One v7 player has been built and is in use. Its back case was printed from the 7 December 2026 files in [v7-as-printed](../hardware/case/print/v7-as-printed/). The files below have small fixes made since then (thicker knob posts, more room for the battery's lead and the display's cable) that have not been printed, so treat your build as a test fit. The section [Not tried yet](#not-tried-yet) lists what to check.
+One v7 player has been built and is in use. It was printed from the early December 2026 files in [v7-as-printed](../hardware/case/print/v7-as-printed/). The files below have small fixes made since then (thicker knob posts, more room for the battery's lead and the display's cable) that have not been printed, so treat your build as a test fit. The section [Not tried yet](#not-tried-yet) lists what to check.
 
 ## What you need
 

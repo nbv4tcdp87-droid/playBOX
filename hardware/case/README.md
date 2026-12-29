@@ -6,7 +6,7 @@
 
 | Case | Files | Status | Guide |
 | --- | --- | --- | --- |
-| **v7, as printed** | [print/v7-as-printed/](print/v7-as-printed/) | The set of 7 December 2026. The player in use has this back case. | [v7 guide](../../docs/case-build-guide.md) |
+| **v7, as printed** | [print/v7-as-printed/](print/v7-as-printed/) | The first set, from early December 2026. The player in use was printed from these files. | [v7 guide](../../docs/case-build-guide.md) |
 | **v7, with fixes** | [back case](print/playbox-v7-back-case.stl), [front cover](print/playbox-v7-front-cover.stl), [card plate](print/playbox-v7-card-plate.stl) | Not printed yet. See the changes below. | [v7 guide](../../docs/case-build-guide.md) |
 | **v2b, the smaller case** | [back shell](print/playbox-v2b-back-shell.stl), [front plate](print/playbox-v2b-front-plate.stl), [card plate](print/playbox-v2b-card-plate.stl) | An early print led to fixes; the files as they are now have not been printed. | [v2b guide](../../docs/case-build-guide-v2.md) |
 
