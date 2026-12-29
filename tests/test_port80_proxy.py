@@ -84,13 +84,16 @@ class UpstreamRecorder:
                 recorder.requests.append(
                     {"method": self.command, "path": self.path, "headers": dict(self.headers), "body": body}
                 )
+                recorder.finished.set()  # it has stopped reading; the answer below may find nobody there
                 status, payload = recorder.answer
-                self.send_response(status)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(payload)))
-                self.end_headers()
-                self.wfile.write(payload)
-                recorder.finished.set()
+                try:
+                    self.send_response(status)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # Linux refuses the write at once when the other side has gone; macOS often lets it through
 
             do_GET = do_POST = do_PUT = handle_any
 
