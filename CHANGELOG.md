@@ -4,6 +4,7 @@ All notable changes to playBOX for Audiobookshelf are documented here. (Before 9
 
 ## Unreleased
 
+- Fix both screen savers being cut off: "Turn a knob to wake the player" lost its end, and the clock lost its AM or PM. Raspberry Pi OS has a wider font than the one the screens were drawn with while they were designed. The text is now made small enough to fit.
 - Make room in the v2b case for the Witty Pi 4 L3V7 power board, in place of the PowerBoost 1000C. The case with the PowerBoost is saved as **v2a**, with its own model, print files and [guide](docs/case-build-guide-v2a.md).
   - **Witty Pi:** flat on the back wall under the Pi, with two screws at one end and two printed hooks over the other, which is behind the speaker. Its socket is just below the Pi's header, so 10 cm jumper leads reach. It can be taken out with the speaker and the reader in place.
   - **USB-C port:** the board lies on its side above the Witty Pi, so the port on the back is now level, 105 mm from the left side (seen from the front) and 44 mm up. The amp moved up 5 mm.

@@ -1152,8 +1152,13 @@ class EpaperDisplay:
 
     def draw_screen_saver(self, frame: ScreenSaverFrame) -> None:
         if frame.mode == "clock":
-            font = self.font(56)
-            text = fit_text(self.draw, frame.clock_text or "--:-- --", font, self.width - 2 * self.margin)
+            room = self.width - 2 * self.margin
+            text = frame.clock_text or "--:-- --"
+            for size in (56, 52, 48, 44, 40, 36):  # "10:42 PM" is too wide at 56 in the Raspberry Pi's font
+                font = self.font(size)
+                if text_width(self.draw, text, font) <= room:
+                    break
+            text = fit_text(self.draw, text, font, room)
             left, top, right, bottom = text_bbox(self.draw, text, font)
             self.draw.text(((self.width - (right - left)) // 2 - left, (self.height - (bottom - top)) // 2 - top), text, font=font, fill=0)
             return
@@ -1164,7 +1169,9 @@ class EpaperDisplay:
             font = self.font(46)
             left, top, right, bottom = text_bbox(self.draw, "playBOX", font)
             self.draw.text(((self.width - (right - left)) // 2 - left, 24 - top), "playBOX", font=font, fill=0)
-        self.draw_lines(["Turn a knob to wake the player"], self.font(15), self.height - 34)
+        # The Raspberry Pi's DejaVu Sans Bold is wider than the condensed one: at size 15 this line is wider than the panel.
+        font, lines = self.fit_block("Turn a knob to wake the player", (15, 14, 13, 12), self.width - 2 * self.margin, 30, 1)
+        self.draw_lines(lines, font, self.height - 34)
 
     def option_row(self, options: tuple[str, ...]) -> tuple[object, list[int]] | None:
         """The largest font in which every label fits its button, and the buttons' widths. None when there is none.

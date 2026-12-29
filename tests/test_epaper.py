@@ -1106,6 +1106,45 @@ class LogoScreensTest(unittest.TestCase):
         self.assertGreater(self.ink(picture, (0, PANEL_HEIGHT - 36, PANEL_WIDTH, PANEL_HEIGHT)), 80, "Turn a knob to wake the player")
         self.assertEqual(self.ink(picture, (0, 0, PANEL_WIDTH, 12)), 0)
 
+    def test_the_wake_message_is_whole_in_the_wide_font_of_the_raspberry_pi(self) -> None:
+        from PIL import ImageFont
+
+        try:
+            scalable = ImageFont.load_default(60)
+        except TypeError:
+            self.skipTest("this Pillow has no scalable font of its own")
+        message = "Turn a knob to wake the player"
+        self.render(epaper.ScreenSaverFrame(0))
+        normal = epaper.text_width(self.display.draw, message, scalable) / 60
+        # DejaVu Sans Bold, the font Raspberry Pi OS has, makes the line 256 pixels wide at size 15; the panel has 250.
+        wide = {size: ImageFont.load_default(size * 256 / 15 / normal) for size in range(10, 16)}
+        self.assertGreater(epaper.text_width(self.display.draw, message, wide[15]), PANEL_WIDTH)
+        with patch.object(self.display, "font", wide.get), patch.object(self.display, "draw_lines", wraps=self.display.draw_lines) as drawn:
+            picture = self.render(epaper.ScreenSaverFrame(0))
+        self.assertEqual(drawn.call_args.args[0], [message])
+        edge = self.display.margin - 1
+        self.assertEqual(self.ink(picture, (0, PANEL_HEIGHT - 36, edge, PANEL_HEIGHT)), 0, "cut off on the left")
+        self.assertEqual(self.ink(picture, (PANEL_WIDTH - edge, PANEL_HEIGHT - 36, PANEL_WIDTH, PANEL_HEIGHT)), 0, "cut off on the right")
+
+    def test_the_clock_is_whole_in_the_wide_font_of_the_raspberry_pi(self) -> None:
+        from PIL import ImageFont
+
+        try:
+            scalable = ImageFont.load_default(60)
+        except TypeError:
+            self.skipTest("this Pillow has no scalable font of its own")
+        self.render(epaper.ScreenSaverFrame(0))
+        for clock in ("7:42 PM", "10:42 PM", "12:00 AM"):
+            with self.subTest(clock=clock):
+                normal = epaper.text_width(self.display.draw, clock, scalable) / 60
+                wide = lambda size: ImageFont.load_default(size * 5.4 / normal)  # noqa: E731  about DejaVu Sans Bold's "10:42 PM"
+                self.assertGreater(epaper.text_width(self.display.draw, clock, wide(56)), PANEL_WIDTH)
+                with patch.object(self.display, "font", wide), patch.object(epaper, "fit_text", wraps=epaper.fit_text) as fitted:
+                    self.render(epaper.ScreenSaverFrame(0, mode="clock", clock_text=clock))
+                _draw, text, font, room = fitted.call_args.args
+                self.assertEqual(text, clock)
+                self.assertLessEqual(epaper.text_width(self.display.draw, clock, font), room, "it would be cut short with '...'")
+
     def test_the_shutdown_screens_have_the_cube_on_the_left_and_the_words_beside_it(self) -> None:
         icon = self.display.picture(epaper.SHUTDOWN_ICON_FILE)
         cube_right = self.display.margin + 4 + icon.width
