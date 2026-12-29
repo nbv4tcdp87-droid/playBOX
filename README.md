@@ -2,7 +2,7 @@
 
 An audio player for kids that you build yourself: put a card in the slot and the book starts. It plays audiobooks from your own [Audiobookshelf](https://www.audiobookshelf.org/) server, music from Navidrome, and, plugged into a TV, videos and retro games. It runs on a Raspberry Pi Zero 2 W in a 3D-printed case with a battery.
 
-![The two printed cases: v7, the one that is built (left), and the smaller v2 (right). The card plate is blue here.](hardware/case/images/case-v2-vs-v7.jpg)
+![The finished player: a green 3D-printed box with an e-paper screen over the speaker, a card slot on the right, and two knobs and a power button on top](docs/images/player-front.jpg)
 
 ## What it does
 
@@ -17,9 +17,17 @@ An audio player for kids that you build yourself: put a card in the slot and the
 
 ![Some of the player's screens](docs/assets/screens.png)
 
+The setup page, shown here with a made-up library:
+
+| Cards | Audiobooks | Parental controls |
+| --- | --- | --- |
+| ![The Cards tab: a list of NFC cards and what each one plays](docs/images/setup-cards.png) | ![The list of Audiobookshelf books, with buttons to play, download or make a card](docs/images/setup-audiobooks.png) | ![Maximum volume, and quiet hours for each day of the week](docs/images/setup-parental-controls.png) |
+
 ## Two versions of the hardware
 
 The same software runs on both.
+
+![The two case designs: v7, the one in the photo above (left), and the smaller v2 (right). The card plate is blue here.](hardware/case/images/case-v2-vs-v7.jpg)
 
 | | Built and in use | Next version, not built yet |
 | --- | --- | --- |
