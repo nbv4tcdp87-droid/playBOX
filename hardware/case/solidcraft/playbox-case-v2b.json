@@ -1,9 +1,9 @@
 {
   "about": {
     "design": "playbox-case-v2b",
-    "format": "solidcraft/96",
+    "format": "solidcraft/105",
     "replay": "solidcraft-cli eval script.json (timeline.add steps need a build that reads this design format)",
-    "version": "0.68.0"
+    "version": "0.76.0"
   },
   "commands": [
     {
@@ -108,15 +108,6 @@
         "comment": "pilot hole for an M2.5 screw cutting its own thread (no inserts)",
         "expression": "2.2 mm",
         "name": "pilot",
-        "unit": "mm"
-      }
-    },
-    {
-      "command": "parameters.add",
-      "params": {
-        "comment": "pilot hole for an M2 screw",
-        "expression": "1.7 mm",
-        "name": "pilot_m2",
         "unit": "mm"
       }
     },
@@ -1076,27 +1067,27 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "board end at its micro-USB socket",
-        "expression": "72.5 mm",
-        "name": "pb_x0",
+        "comment": "its right-hand end: 5.6 mm from the battery bay's wall, for the battery's plug, and its last jumper plugs just clear of the speaker's basket",
+        "expression": "115.1 mm",
+        "name": "wp_x1",
         "unit": "mm"
       }
     },
     {
       "command": "parameters.add",
       "params": {
-        "comment": "board edge along its pad row (the bottom)",
-        "expression": "8 mm",
-        "name": "pb_z0",
+        "comment": "its top edge; its own USB-C socket, not used, hangs 2 mm below its bottom edge and clears the floor by 0.7 mm",
+        "expression": "35.2 mm",
+        "name": "wp_z1",
         "unit": "mm"
       }
     },
     {
       "command": "parameters.add",
       "params": {
-        "comment": "its component side, facing the front plate: since 19 Dec its posts are 10% shorter (41.76 mm, were 46.4), so the board and its bright PWR LED sit 4.64 mm further back",
-        "expression": "t + 11.64 mm",
-        "name": "pb_face",
+        "comment": "room behind it for the pads' solder and wires",
+        "expression": "4 mm",
+        "name": "wp_post_h",
         "unit": "mm"
       }
     },
@@ -1104,34 +1095,68 @@
       "command": "parameters.add",
       "params": {
         "expression": "5 mm",
-        "name": "pb_post_d",
+        "name": "wp_post_d",
         "unit": "mm"
       }
     },
     {
       "command": "parameters.add",
       "params": {
-        "comment": "the support under the USB-A end, between the solder tails",
+        "comment": "its component side",
+        "expression": "D - t - wp_post_h - 1.6 mm",
+        "name": "wp_face",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "each of the two hooks over its left-hand end",
         "expression": "4 mm",
-        "name": "pb_sup_d",
+        "name": "wp_hook_w",
         "unit": "mm"
       }
     },
     {
       "command": "parameters.add",
       "params": {
-        "comment": "the support, behind the tails",
-        "expression": "7 mm",
-        "name": "pb_thick",
+        "expression": "2.4 mm",
+        "name": "wp_hook_t",
         "unit": "mm"
       }
     },
     {
       "command": "parameters.add",
       "params": {
-        "comment": "room for the solder tails behind the board",
-        "expression": "2.9 mm",
-        "name": "pb_tails",
+        "comment": "between the hooks and the board's end",
+        "expression": "0.3 mm",
+        "name": "wp_hook_gap",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "the hooks' lips reach this far over the board",
+        "expression": "1 mm",
+        "name": "wp_lip_over",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "between the lips and the board's face, so the board can go in tilted",
+        "expression": "0.5 mm",
+        "name": "wp_lip_gap",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "1.5 mm",
+        "name": "wp_lip_t",
         "unit": "mm"
       }
     },
@@ -1147,7 +1172,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "the light hole: centred under the card (until 19 Dec it was right in front of the PWR LED, at pb_x0 + 33.723 mm, which was too bright)",
+        "comment": "the light hole: centred under the card",
         "expression": "xc",
         "name": "led_x",
         "unit": "mm"
@@ -1156,7 +1181,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "halfway between the plate's bottom edge and the card window's; the LED (pb_z0 + 1.556 mm) is 10.7 mm to the right and 11 mm behind, so it is never seen straight through the hole, only its glow",
+        "comment": "halfway between the plate's bottom edge and the card window's",
         "expression": "(z_b + lip_over) / 2",
         "name": "led_z",
         "unit": "mm"
@@ -1165,8 +1190,97 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "behind the PowerBoost, midway between its posts and its support (30 mm, behind the speaker, until 24 Dec: the magnet left only 8.6 mm for its pins and wires)",
-        "expression": "pb_x0 + (2.54 mm + pb_post_d / 2 + 27.8 mm - pb_thick / 2) / 2 - 7.62 mm",
+        "comment": "the light box behind the hole: half its inside height",
+        "expression": "2.2 mm",
+        "name": "lh_in",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "its walls: three 0.4 mm lines",
+        "expression": "1.2 mm",
+        "name": "lh_wall",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "its roof, this far behind the plate; at the far side from the LED it comes down to the plate at 45 degrees, so what shows in the hole is lit plastic, not the LED",
+        "expression": "5.3 mm",
+        "name": "lh_roof",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "where that slope meets the plate",
+        "expression": "led_x - 3.5 mm",
+        "name": "lh_x0",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "the light box's open end, where the LED's holder begins",
+        "expression": "led_x + 5 mm",
+        "name": "lh_x1",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "the LED lies along the plate, pointing left; its axis",
+        "expression": "t + 2.2 mm",
+        "name": "lh_axis",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "for a 3 mm LED",
+        "expression": "3.2 mm",
+        "name": "lh_bore",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "the holder's top, above the axis: it leaves a 2.8 mm opening, which the LED snaps through",
+        "expression": "0.8 mm",
+        "name": "lh_grip",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "the front of the groove for the LED's flange",
+        "expression": "lh_x1 + 4.5 mm",
+        "name": "lh_seat",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "lh_x1 + 7 mm",
+        "name": "lh_x2",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "comment": "right of the reader's lower post (upright, behind the PowerBoost, until 29 Dec)",
+        "expression": "89.4 mm",
         "name": "uc_x0",
         "unit": "mm"
       }
@@ -1174,9 +1288,9 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "board's bottom edge: its top is 1.8 mm under the reader's rib B (10 mm until 24 Dec)",
-        "expression": "5 mm",
-        "name": "uc_z0",
+        "comment": "board's top edge; its bottom edge is 1 mm above the Witty Pi",
+        "expression": "51.4 mm",
+        "name": "uc_z1",
         "unit": "mm"
       }
     },
@@ -1224,8 +1338,8 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "board's header edge (top): above the reader's lower post",
-        "expression": "70 mm",
+        "comment": "board's header edge (top): 3.8 mm under the knob boards (70 mm until 29 Dec; raised for the USB-C board under it)",
+        "expression": "75 mm",
         "name": "amp_z0",
         "unit": "mm"
       }
@@ -1306,7 +1420,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "expression": "uc_x0 + 7.62 mm",
+        "expression": "uc_x0 + 15.24 mm",
         "name": "uc_cx",
         "unit": "mm"
       }
@@ -1314,7 +1428,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "expression": "uc_z0 + 15.24 mm",
+        "expression": "uc_z1 - 7.62 mm",
         "name": "uc_cz",
         "unit": "mm"
       }
@@ -1322,7 +1436,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "its height (the board stands upright)",
+        "comment": "its width",
         "expression": "8.94 mm + 1 mm",
         "name": "uc_slot_w",
         "unit": "mm"
@@ -1331,7 +1445,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "its width",
+        "comment": "its height",
         "expression": "3.16 mm + 1 mm",
         "name": "uc_slot_h",
         "unit": "mm"
@@ -1952,6 +2066,7 @@
           "height": "cs_boss_len",
           "id": 4,
           "name": "CaseBossBL",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d6",
@@ -1983,6 +2098,7 @@
           "height": "cs_boss_len",
           "id": 5,
           "name": "CaseBossBR",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d8",
@@ -2014,6 +2130,7 @@
           "height": "cs_boss_len",
           "id": 6,
           "name": "CaseBossTL",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d10",
@@ -2045,6 +2162,7 @@
           "height": "cs_boss_len",
           "id": 7,
           "name": "CaseBossTR",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d12",
@@ -2137,6 +2255,7 @@
           "id": 10,
           "length": "(kn_x1 - enc_hole_dx + enc_fin_in) - (kn_x1 - enc_hole_dx - enc_fin_out)",
           "name": "EncFinSelect",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d18",
@@ -2166,6 +2285,7 @@
           "id": 11,
           "length": "(kn_x1 - enc_hole_dx + enc_fin_in) - (kn_x1 - enc_hole_dx - enc_fin_out)",
           "name": "EncStubSelectA",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d21",
@@ -2227,6 +2347,7 @@
           "id": 13,
           "length": "(kn_x1 - enc_hole_dx + enc_fin_in) - (kn_x1 - enc_hole_dx - enc_fin_out)",
           "name": "EncStubSelectB",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d26",
@@ -2352,6 +2473,7 @@
           "id": 17,
           "length": "(kn_x1 + kn_dx - enc_hole_dx + enc_fin_in) - (kn_x1 + kn_dx - enc_hole_dx - enc_fin_out)",
           "name": "EncFinVolume",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d35",
@@ -2381,6 +2503,7 @@
           "id": 18,
           "length": "(kn_x1 + kn_dx - enc_hole_dx + enc_fin_in) - (kn_x1 + kn_dx - enc_hole_dx - enc_fin_out)",
           "name": "EncStubVolumeA",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d38",
@@ -2442,6 +2565,7 @@
           "id": 20,
           "length": "(kn_x1 + kn_dx - enc_hole_dx + enc_fin_in) - (kn_x1 + kn_dx - enc_hole_dx - enc_fin_out)",
           "name": "EncStubVolumeB",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d43",
@@ -2538,6 +2662,7 @@
           "height": "pi_post_h + 0.01 mm",
           "id": 23,
           "name": "PiPost1",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d50",
@@ -2601,6 +2726,7 @@
           "height": "pi_post_h + 0.01 mm",
           "id": 25,
           "name": "PiPost2",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d54",
@@ -2632,6 +2758,7 @@
           "height": "pi_pin_h + 0.01 mm",
           "id": 26,
           "name": "PiPin2",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d56",
@@ -2663,6 +2790,7 @@
           "height": "pi_post_h + 0.01 mm",
           "id": 27,
           "name": "PiPost3",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d58",
@@ -2694,6 +2822,7 @@
           "height": "pi_pin_h + 0.01 mm",
           "id": 28,
           "name": "PiPin3",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d60",
@@ -2725,6 +2854,7 @@
           "height": "pi_post_h + 0.01 mm",
           "id": 29,
           "name": "PiPost4",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d62",
@@ -2845,6 +2975,7 @@
           "id": 33,
           "length": "(bat_x0) - (bat_x0 - bk_t)",
           "name": "BatWall",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d72",
@@ -2874,6 +3005,7 @@
           "id": 34,
           "length": "(W - t + 0.01 mm) - (bat_x0 - 0.01 mm)",
           "name": "BatShelf",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d75",
@@ -2903,6 +3035,7 @@
           "id": 35,
           "length": "(W - t + 0.01 mm) - (bat_x0 - bk_t)",
           "name": "BatStop",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d78",
@@ -2928,13 +3061,14 @@
             0.0
           ],
           "base": [
-            "pb_x0 + 2.54 mm",
+            "wp_x1 - 3.5 mm",
             "D - t + 0.01 mm",
-            "pb_z0 + 2.54 mm"
+            "wp_z1 - 3.5 mm"
           ],
-          "height": "D - t + 0.01 mm - (pb_face + 1.6 mm)",
+          "height": "wp_post_h + 0.01 mm",
           "id": 36,
-          "name": "PbPost1",
+          "name": "WittyPost1",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
             "d81",
@@ -2943,7 +3077,7 @@
           "participants": [
             "Back"
           ],
-          "radius": "(pb_post_d) / 2",
+          "radius": "(wp_post_d) / 2",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2955,239 +3089,22 @@
         "feature": {
           "axis": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "base": [
-            "pb_x0 + 2.54 mm",
-            "D - t + 0.01 mm",
-            "pb_z0 + 20.32 mm"
+            "wp_x1 - 3.5 mm",
+            "D - t - wp_post_h - 0.01 mm",
+            "wp_z1 - 3.5 mm"
           ],
-          "height": "D - t + 0.01 mm - (pb_face + 1.6 mm)",
+          "height": "wp_post_h + 1.5 mm",
           "id": 37,
-          "name": "PbPost2",
-          "operation": "join",
+          "name": "WittyPilot1",
+          "name_kept_by": [],
+          "operation": "cut",
           "param_names": [
             "d83",
             "d84"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(pb_post_d) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "centred": true,
-          "corner": [
-            "((pb_x0 + 1.04 mm) + (pb_x0 + 4.04 mm)) / 2",
-            "((pb_face + 1.6 mm + pb_tails) + (D - t + 0.01 mm)) / 2",
-            "((pb_z0 + 2.54 mm) + (pb_z0 + 20.32 mm)) / 2"
-          ],
-          "height": "(pb_z0 + 20.32 mm) - (pb_z0 + 2.54 mm)",
-          "id": 38,
-          "length": "(pb_x0 + 4.04 mm) - (pb_x0 + 1.04 mm)",
-          "name": "PbFin",
-          "operation": "join",
-          "param_names": [
-            "d85",
-            "d86",
-            "d87"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "suppressed": false,
-          "type": "box",
-          "width": "(D - t + 0.01 mm) - (pb_face + 1.6 mm + pb_tails)"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "base": [
-            "pb_x0 + 27.8 mm",
-            "D - t + 0.01 mm",
-            "pb_z0 + 11.43 mm"
-          ],
-          "height": "D - t + 0.01 mm - (pb_face + 1.6 mm)",
-          "id": 39,
-          "name": "PbSupport",
-          "operation": "join",
-          "param_names": [
-            "d88",
-            "d89"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(pb_sup_d) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "base": [
-            "pb_x0 + 27.8 mm",
-            "D - t + 0.01 mm",
-            "pb_z0 + 11.43 mm"
-          ],
-          "height": "D - t + 0.01 mm - (pb_face + 1.6 mm + pb_tails)",
-          "id": 40,
-          "name": "PbSupportThick",
-          "operation": "join",
-          "param_names": [
-            "d90",
-            "d91"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(pb_thick) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "base": [
-            "pb_x0 + 2.54 mm",
-            "pb_face + 1.6 mm - 0.01 mm",
-            "pb_z0 + 2.54 mm"
-          ],
-          "height": "6 mm",
-          "id": 41,
-          "name": "PbPilot1",
-          "name_kept_by": [],
-          "operation": "cut",
-          "param_names": [
-            "d92",
-            "d93"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(pilot_m2) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "base": [
-            "pb_x0 + 2.54 mm",
-            "pb_face + 1.6 mm - 0.01 mm",
-            "pb_z0 + 20.32 mm"
-          ],
-          "height": "6 mm",
-          "id": 42,
-          "name": "PbPilot2",
-          "name_kept_by": [],
-          "operation": "cut",
-          "param_names": [
-            "d94",
-            "d95"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(pilot_m2) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "base": [
-            "uc_x0 + 2.54 mm",
-            "D - t + 0.01 mm",
-            "uc_z0 + 2.54 mm"
-          ],
-          "height": "uc_post_h + 0.01 mm",
-          "id": 43,
-          "name": "UcPost1",
-          "operation": "join",
-          "param_names": [
-            "d96",
-            "d97"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(uc_post_d) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "base": [
-            "uc_x0 + 2.54 mm",
-            "D - t - uc_post_h - 0.01 mm",
-            "uc_z0 + 2.54 mm"
-          ],
-          "height": "6 mm",
-          "id": 44,
-          "name": "UcPilot1",
-          "name_kept_by": [],
-          "operation": "cut",
-          "param_names": [
-            "d98",
-            "d99"
           ],
           "participants": [
             "Back"
@@ -3208,24 +3125,241 @@
             0.0
           ],
           "base": [
-            "uc_x0 + 2.54 mm",
+            "wp_x1 - 3.5 mm",
             "D - t + 0.01 mm",
-            "uc_z0 + 27.94 mm"
+            "wp_z1 - 26.5 mm"
           ],
-          "height": "uc_post_h + 0.01 mm",
-          "id": 45,
-          "name": "UcPost2",
+          "height": "wp_post_h + 0.01 mm",
+          "id": 38,
+          "name": "WittyPost2",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
+            "d85",
+            "d86"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(wp_post_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            "wp_x1 - 3.5 mm",
+            "D - t - wp_post_h - 0.01 mm",
+            "wp_z1 - 26.5 mm"
+          ],
+          "height": "wp_post_h + 1.5 mm",
+          "id": 39,
+          "name": "WittyPilot2",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d87",
+            "d88"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(pilot) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "wp_x1 - 61.5 mm",
+            "D - t + 0.01 mm",
+            "wp_z1 - 3.5 mm"
+          ],
+          "height": "wp_post_h + 0.01 mm",
+          "id": 40,
+          "name": "WittyPost3",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d89",
+            "d90"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(wp_post_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "wp_x1 - 61.5 mm",
+            "D - t + 0.01 mm",
+            "wp_z1 - 26.5 mm"
+          ],
+          "height": "wp_post_h + 0.01 mm",
+          "id": 41,
+          "name": "WittyPost4",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d91",
+            "d92"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(wp_post_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((wp_x1 - 65 mm - wp_hook_gap - wp_hook_t) + (wp_x1 - 65 mm - wp_hook_gap)) / 2",
+            "((wp_face - wp_lip_gap - wp_lip_t) + (D - t + 0.01 mm)) / 2",
+            "((wp_z1 - 5 mm - wp_hook_w / 2) + (wp_z1 - 5 mm + wp_hook_w / 2)) / 2"
+          ],
+          "height": "(wp_z1 - 5 mm + wp_hook_w / 2) - (wp_z1 - 5 mm - wp_hook_w / 2)",
+          "id": 42,
+          "length": "(wp_x1 - 65 mm - wp_hook_gap) - (wp_x1 - 65 mm - wp_hook_gap - wp_hook_t)",
+          "name": "WittyHookTop",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d93",
+            "d94",
+            "d95"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "(D - t + 0.01 mm) - (wp_face - wp_lip_gap - wp_lip_t)"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((wp_x1 - 65 mm - wp_hook_gap - 0.01 mm) + (wp_x1 - 65 mm + wp_lip_over)) / 2",
+            "((wp_face - wp_lip_gap - wp_lip_t) + (wp_face - wp_lip_gap)) / 2",
+            "((wp_z1 - 5 mm - wp_hook_w / 2) + (wp_z1 - 5 mm + wp_hook_w / 2)) / 2"
+          ],
+          "height": "(wp_z1 - 5 mm + wp_hook_w / 2) - (wp_z1 - 5 mm - wp_hook_w / 2)",
+          "id": 43,
+          "length": "(wp_x1 - 65 mm + wp_lip_over) - (wp_x1 - 65 mm - wp_hook_gap - 0.01 mm)",
+          "name": "WittyLipTop",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d96",
+            "d97",
+            "d98"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "(wp_face - wp_lip_gap) - (wp_face - wp_lip_gap - wp_lip_t)"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((wp_x1 - 65 mm - wp_hook_gap - wp_hook_t) + (wp_x1 - 65 mm - wp_hook_gap)) / 2",
+            "((wp_face - wp_lip_gap - wp_lip_t) + (D - t + 0.01 mm)) / 2",
+            "((wp_z1 - 25 mm - wp_hook_w / 2) + (wp_z1 - 25 mm + wp_hook_w / 2)) / 2"
+          ],
+          "height": "(wp_z1 - 25 mm + wp_hook_w / 2) - (wp_z1 - 25 mm - wp_hook_w / 2)",
+          "id": 44,
+          "length": "(wp_x1 - 65 mm - wp_hook_gap) - (wp_x1 - 65 mm - wp_hook_gap - wp_hook_t)",
+          "name": "WittyHookBottom",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d99",
             "d100",
             "d101"
           ],
           "participants": [
             "Back"
           ],
-          "radius": "(uc_post_d) / 2",
           "suppressed": false,
-          "type": "cylinder"
+          "type": "box",
+          "width": "(D - t + 0.01 mm) - (wp_face - wp_lip_gap - wp_lip_t)"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((wp_x1 - 65 mm - wp_hook_gap - 0.01 mm) + (wp_x1 - 65 mm + wp_lip_over)) / 2",
+            "((wp_face - wp_lip_gap - wp_lip_t) + (wp_face - wp_lip_gap)) / 2",
+            "((wp_z1 - 25 mm - wp_hook_w / 2) + (wp_z1 - 25 mm + wp_hook_w / 2)) / 2"
+          ],
+          "height": "(wp_z1 - 25 mm + wp_hook_w / 2) - (wp_z1 - 25 mm - wp_hook_w / 2)",
+          "id": 45,
+          "length": "(wp_x1 - 65 mm + wp_lip_over) - (wp_x1 - 65 mm - wp_hook_gap - 0.01 mm)",
+          "name": "WittyLipBottom",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d102",
+            "d103",
+            "d104"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "(wp_face - wp_lip_gap) - (wp_face - wp_lip_gap - wp_lip_t)"
         }
       }
     },
@@ -3240,109 +3374,17 @@
           ],
           "base": [
             "uc_x0 + 2.54 mm",
-            "D - t - uc_post_h + 0.01 mm",
-            "uc_z0 + 27.94 mm"
+            "D - t + 0.01 mm",
+            "uc_z1 - 2.54 mm"
           ],
-          "height": "uc_pin_h + 0.01 mm",
+          "height": "uc_post_h + 0.01 mm",
           "id": 46,
-          "name": "UcPin2",
+          "name": "UcPost1",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d102",
-            "d103"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(uc_pin_d) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "base": [
-            "uc_x0 + 12.7 mm",
-            "D - t + 0.01 mm",
-            "uc_z0 + 2.54 mm"
-          ],
-          "height": "uc_post_h + 0.01 mm",
-          "id": 47,
-          "name": "UcPost3",
-          "operation": "join",
-          "param_names": [
-            "d104",
-            "d105"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(uc_post_d) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "base": [
-            "uc_x0 + 12.7 mm",
-            "D - t - uc_post_h + 0.01 mm",
-            "uc_z0 + 2.54 mm"
-          ],
-          "height": "uc_pin_h + 0.01 mm",
-          "id": 48,
-          "name": "UcPin3",
-          "operation": "join",
-          "param_names": [
-            "d106",
-            "d107"
-          ],
-          "participants": [
-            "Back"
-          ],
-          "radius": "(uc_pin_d) / 2",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "base": [
-            "uc_x0 + 12.7 mm",
-            "D - t + 0.01 mm",
-            "uc_z0 + 27.94 mm"
-          ],
-          "height": "uc_post_h + 0.01 mm",
-          "id": 49,
-          "name": "UcPost4",
-          "operation": "join",
-          "param_names": [
-            "d108",
-            "d109"
+            "d105",
+            "d106"
           ],
           "participants": [
             "Back"
@@ -3363,18 +3405,210 @@
             0.0
           ],
           "base": [
-            "uc_x0 + 12.7 mm",
+            "uc_x0 + 2.54 mm",
             "D - t - uc_post_h - 0.01 mm",
-            "uc_z0 + 27.94 mm"
+            "uc_z1 - 2.54 mm"
           ],
           "height": "6 mm",
+          "id": 47,
+          "name": "UcPilot1",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d107",
+            "d108"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(pilot) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "uc_x0 + 27.94 mm",
+            "D - t + 0.01 mm",
+            "uc_z1 - 2.54 mm"
+          ],
+          "height": "uc_post_h + 0.01 mm",
+          "id": 48,
+          "name": "UcPost2",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d109",
+            "d110"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(uc_post_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "uc_x0 + 27.94 mm",
+            "D - t - uc_post_h + 0.01 mm",
+            "uc_z1 - 2.54 mm"
+          ],
+          "height": "uc_pin_h + 0.01 mm",
+          "id": 49,
+          "name": "UcPin2",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d111",
+            "d112"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(uc_pin_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "uc_x0 + 2.54 mm",
+            "D - t + 0.01 mm",
+            "uc_z1 - 12.7 mm"
+          ],
+          "height": "uc_post_h + 0.01 mm",
           "id": 50,
+          "name": "UcPost3",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d113",
+            "d114"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(uc_post_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "uc_x0 + 2.54 mm",
+            "D - t - uc_post_h + 0.01 mm",
+            "uc_z1 - 12.7 mm"
+          ],
+          "height": "uc_pin_h + 0.01 mm",
+          "id": 51,
+          "name": "UcPin3",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d115",
+            "d116"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(uc_pin_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            "uc_x0 + 27.94 mm",
+            "D - t + 0.01 mm",
+            "uc_z1 - 12.7 mm"
+          ],
+          "height": "uc_post_h + 0.01 mm",
+          "id": 52,
+          "name": "UcPost4",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d117",
+            "d118"
+          ],
+          "participants": [
+            "Back"
+          ],
+          "radius": "(uc_post_d) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            "uc_x0 + 27.94 mm",
+            "D - t - uc_post_h - 0.01 mm",
+            "uc_z1 - 12.7 mm"
+          ],
+          "height": "6 mm",
+          "id": 53,
           "name": "UcPilot4",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d110",
-            "d111"
+            "d119",
+            "d120"
           ],
           "participants": [
             "Back"
@@ -3400,12 +3634,13 @@
             "amp_z0 - 16.51 mm"
           ],
           "height": "amp_post_h + 0.01 mm",
-          "id": 51,
+          "id": 54,
           "name": "AmpPost1",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d112",
-            "d113"
+            "d121",
+            "d122"
           ],
           "participants": [
             "Back"
@@ -3431,13 +3666,13 @@
             "amp_z0 - 16.51 mm"
           ],
           "height": "amp_post_h + 1.5 mm",
-          "id": 52,
+          "id": 55,
           "name": "AmpPilot1",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d114",
-            "d115"
+            "d123",
+            "d124"
           ],
           "participants": [
             "Back"
@@ -3463,12 +3698,13 @@
             "amp_z0 - 16.51 mm"
           ],
           "height": "amp_post_h + 0.01 mm",
-          "id": 53,
+          "id": 56,
           "name": "AmpPost2",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d116",
-            "d117"
+            "d125",
+            "d126"
           ],
           "participants": [
             "Back"
@@ -3494,12 +3730,13 @@
             "amp_z0 - 16.51 mm"
           ],
           "height": "amp_pin_h + 0.01 mm",
-          "id": 54,
+          "id": 57,
           "name": "AmpPin2",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d118",
-            "d119"
+            "d127",
+            "d128"
           ],
           "participants": [
             "Back"
@@ -3514,7 +3751,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 55,
+          "id": 58,
           "name": "SpeakerBlockBLSketch",
           "plane": {
             "plane": {
@@ -3628,16 +3865,17 @@
             "direction": "positive",
             "distance": "2 * spk_blk"
           },
-          "id": 56,
+          "id": 59,
           "name": "SpeakerBlockBL",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d120"
+            "d129"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 55,
+          "sketch": 58,
           "suppressed": false,
           "targets": [
             "Back"
@@ -3650,7 +3888,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 57,
+          "id": 60,
           "name": "SpeakerBlockBRSketch",
           "plane": {
             "plane": {
@@ -3764,16 +4002,17 @@
             "direction": "positive",
             "distance": "2 * spk_blk"
           },
-          "id": 58,
+          "id": 61,
           "name": "SpeakerBlockBR",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d121"
+            "d130"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 57,
+          "sketch": 60,
           "suppressed": false,
           "targets": [
             "Back"
@@ -3786,10 +4025,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 59,
+          "id": 62,
           "name": "SpeakerBlockTLSketch",
           "param_names": [
-            "d122"
+            "d131"
           ],
           "plane": {
             "base": {
@@ -3891,16 +4130,17 @@
             "direction": "positive",
             "distance": "2 * spk_blk"
           },
-          "id": 60,
+          "id": 63,
           "name": "SpeakerBlockTL",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d123"
+            "d132"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 59,
+          "sketch": 62,
           "suppressed": false,
           "targets": [
             "Back"
@@ -3924,13 +4164,13 @@
             "spk_z - spk_pitch / 2"
           ],
           "height": "6 mm",
-          "id": 61,
+          "id": 64,
           "name": "SpeakerPilotBL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d124",
-            "d125"
+            "d133",
+            "d134"
           ],
           "participants": [
             "Back"
@@ -3956,13 +4196,13 @@
             "spk_z - spk_pitch / 2"
           ],
           "height": "6 mm",
-          "id": 62,
+          "id": 65,
           "name": "SpeakerPilotBR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d126",
-            "d127"
+            "d135",
+            "d136"
           ],
           "participants": [
             "Back"
@@ -3988,13 +4228,13 @@
             "spk_z + spk_pitch / 2"
           ],
           "height": "6 mm",
-          "id": 63,
+          "id": 66,
           "name": "SpeakerPilotTL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d128",
-            "d129"
+            "d137",
+            "d138"
           ],
           "participants": [
             "Back"
@@ -4020,12 +4260,13 @@
             "rd_az"
           ],
           "height": "D - t + 0.01 mm - (rd_y0 + 1.6 mm)",
-          "id": 64,
+          "id": 67,
           "name": "ReaderPostA",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d130",
-            "d131"
+            "d139",
+            "d140"
           ],
           "participants": [
             "Back"
@@ -4051,12 +4292,13 @@
             "rd_bz"
           ],
           "height": "D - t + 0.01 mm - (rd_y0 + 1.6 mm)",
-          "id": 65,
+          "id": 68,
           "name": "ReaderPostB",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d132",
-            "d133"
+            "d141",
+            "d142"
           ],
           "participants": [
             "Back"
@@ -4082,12 +4324,13 @@
             "rd_az"
           ],
           "height": "D - t + 0.01 mm - (rd_y0 + 7 mm)",
-          "id": 66,
+          "id": 69,
           "name": "ReaderPostAThick",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d134",
-            "d135"
+            "d143",
+            "d144"
           ],
           "participants": [
             "Back"
@@ -4109,14 +4352,15 @@
             "((rd_az - 15 mm) + (rd_az)) / 2"
           ],
           "height": "(rd_az) - (rd_az - 15 mm)",
-          "id": 67,
+          "id": 70,
           "length": "(rd_ax + 1.5 mm) - (rd_ax - 1.5 mm)",
           "name": "ReaderRibA",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d136",
-            "d137",
-            "d138"
+            "d145",
+            "d146",
+            "d147"
           ],
           "participants": [
             "Back"
@@ -4138,14 +4382,15 @@
             "((rd_bz - 10 mm) + (rd_bz)) / 2"
           ],
           "height": "(rd_bz) - (rd_bz - 10 mm)",
-          "id": 68,
+          "id": 71,
           "length": "(rd_bx + 1.5 mm) - (rd_bx - 1.5 mm)",
           "name": "ReaderRibB",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d139",
-            "d140",
-            "d141"
+            "d148",
+            "d149",
+            "d150"
           ],
           "participants": [
             "Back"
@@ -4171,13 +4416,13 @@
             "rd_az"
           ],
           "height": "6 mm",
-          "id": 69,
+          "id": 72,
           "name": "ReaderPilotA",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d142",
-            "d143"
+            "d151",
+            "d152"
           ],
           "participants": [
             "Back"
@@ -4203,13 +4448,13 @@
             "rd_bz"
           ],
           "height": "6 mm",
-          "id": 70,
+          "id": 73,
           "name": "ReaderPilotB",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d144",
-            "d145"
+            "d153",
+            "d154"
           ],
           "participants": [
             "Back"
@@ -4235,13 +4480,13 @@
             "-0.01 mm"
           ],
           "height": "foot_depth + 0.01 mm",
-          "id": 71,
+          "id": 74,
           "name": "FootRecess1",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d146",
-            "d147"
+            "d155",
+            "d156"
           ],
           "participants": [
             "Back"
@@ -4267,13 +4512,13 @@
             "-0.01 mm"
           ],
           "height": "foot_depth + 0.01 mm",
-          "id": 72,
+          "id": 75,
           "name": "FootRecess2",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d148",
-            "d149"
+            "d157",
+            "d158"
           ],
           "participants": [
             "Back"
@@ -4299,13 +4544,13 @@
             "-0.01 mm"
           ],
           "height": "foot_depth + 0.01 mm",
-          "id": 73,
+          "id": 76,
           "name": "FootRecess3",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d150",
-            "d151"
+            "d159",
+            "d160"
           ],
           "participants": [
             "Back"
@@ -4331,13 +4576,13 @@
             "-0.01 mm"
           ],
           "height": "foot_depth + 0.01 mm",
-          "id": 74,
+          "id": 77,
           "name": "FootRecess4",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d152",
-            "d153"
+            "d161",
+            "d162"
           ],
           "participants": [
             "Back"
@@ -4352,7 +4597,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 75,
+          "id": 78,
           "name": "DisplayTabLeftSketch",
           "plane": {
             "plane": {
@@ -4496,16 +4741,17 @@
             "direction": "positive",
             "distance": "10.5 mm - 7 mm"
           },
-          "id": 76,
+          "id": 79,
           "name": "DisplayTabLeft",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d154"
+            "d163"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 75,
+          "sketch": 78,
           "suppressed": false,
           "targets": [
             "Back"
@@ -4518,7 +4764,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 77,
+          "id": 80,
           "name": "DisplayTabRightSketch",
           "plane": {
             "plane": {
@@ -4662,16 +4908,17 @@
             "direction": "positive",
             "distance": "56 mm - 50.5 mm"
           },
-          "id": 78,
+          "id": 81,
           "name": "DisplayTabRight",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d155"
+            "d164"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 77,
+          "sketch": 80,
           "suppressed": false,
           "targets": [
             "Back"
@@ -4684,10 +4931,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 79,
+          "id": 82,
           "name": "CaseBossEndBLSketch",
           "param_names": [
-            "d156"
+            "d165"
           ],
           "plane": {
             "base": {
@@ -4799,18 +5046,19 @@
             "type": "line"
           },
           "convention": "sketch_normal",
-          "id": 80,
+          "id": 83,
           "join_profile_arcs": true,
           "join_profile_curves": true,
           "name": "CaseBossEndBL",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d157"
+            "d166"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 79,
+          "sketch": 82,
           "suppressed": false,
           "targets": [
             "Back"
@@ -4823,10 +5071,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 81,
+          "id": 84,
           "name": "CaseBossEndBRSketch",
           "param_names": [
-            "d158"
+            "d167"
           ],
           "plane": {
             "base": {
@@ -4938,18 +5186,19 @@
             "type": "line"
           },
           "convention": "sketch_normal",
-          "id": 82,
+          "id": 85,
           "join_profile_arcs": true,
           "join_profile_curves": true,
           "name": "CaseBossEndBR",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d159"
+            "d168"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 81,
+          "sketch": 84,
           "suppressed": false,
           "targets": [
             "Back"
@@ -4962,10 +5211,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 83,
+          "id": 86,
           "name": "CaseBossEndTLSketch",
           "param_names": [
-            "d160"
+            "d169"
           ],
           "plane": {
             "base": {
@@ -5077,18 +5326,19 @@
             "type": "line"
           },
           "convention": "sketch_normal",
-          "id": 84,
+          "id": 87,
           "join_profile_arcs": true,
           "join_profile_curves": true,
           "name": "CaseBossEndTL",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d161"
+            "d170"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 83,
+          "sketch": 86,
           "suppressed": false,
           "targets": [
             "Back"
@@ -5101,10 +5351,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 85,
+          "id": 88,
           "name": "CaseBossEndTRSketch",
           "param_names": [
-            "d162"
+            "d171"
           ],
           "plane": {
             "base": {
@@ -5216,18 +5466,19 @@
             "type": "line"
           },
           "convention": "sketch_normal",
-          "id": 86,
+          "id": 89,
           "join_profile_arcs": true,
           "join_profile_curves": true,
           "name": "CaseBossEndTR",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d163"
+            "d172"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 85,
+          "sketch": 88,
           "suppressed": false,
           "targets": [
             "Back"
@@ -5251,13 +5502,13 @@
             "cs_in"
           ],
           "height": "cs_pilot_depth",
-          "id": 87,
+          "id": 90,
           "name": "CasePilotBL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d164",
-            "d165"
+            "d173",
+            "d174"
           ],
           "participants": [
             "Back"
@@ -5283,13 +5534,13 @@
             "cs_in"
           ],
           "height": "cs_pilot_depth",
-          "id": 88,
+          "id": 91,
           "name": "CasePilotBR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d166",
-            "d167"
+            "d175",
+            "d176"
           ],
           "participants": [
             "Back"
@@ -5315,13 +5566,13 @@
             "H - cs_in"
           ],
           "height": "cs_pilot_depth",
-          "id": 89,
+          "id": 92,
           "name": "CasePilotTL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d168",
-            "d169"
+            "d177",
+            "d178"
           ],
           "participants": [
             "Back"
@@ -5347,13 +5598,13 @@
             "H - cs_in"
           ],
           "height": "cs_pilot_depth",
-          "id": 90,
+          "id": 93,
           "name": "CasePilotTR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d170",
-            "d171"
+            "d179",
+            "d180"
           ],
           "participants": [
             "Back"
@@ -5370,20 +5621,20 @@
         "feature": {
           "centred": true,
           "corner": [
-            "((uc_cx - (uc_slot_h) / 2) + (uc_cx + (uc_slot_h) / 2)) / 2",
+            "((uc_cx - (uc_slot_w) / 2 + (uc_slot_h) / 2) + (uc_cx + (uc_slot_w) / 2 - (uc_slot_h) / 2)) / 2",
             "((D - t - 0.01 mm) + (D + 0.01 mm)) / 2",
-            "((uc_cz - (uc_slot_w) / 2 + (uc_slot_h) / 2) + (uc_cz + (uc_slot_w) / 2 - (uc_slot_h) / 2)) / 2"
+            "((uc_cz - (uc_slot_h) / 2) + (uc_cz + (uc_slot_h) / 2)) / 2"
           ],
-          "height": "(uc_cz + (uc_slot_w) / 2 - (uc_slot_h) / 2) - (uc_cz - (uc_slot_w) / 2 + (uc_slot_h) / 2)",
-          "id": 91,
-          "length": "(uc_cx + (uc_slot_h) / 2) - (uc_cx - (uc_slot_h) / 2)",
+          "height": "(uc_cz + (uc_slot_h) / 2) - (uc_cz - (uc_slot_h) / 2)",
+          "id": 94,
+          "length": "(uc_cx + (uc_slot_w) / 2 - (uc_slot_h) / 2) - (uc_cx - (uc_slot_w) / 2 + (uc_slot_h) / 2)",
           "name": "UsbcSlotMid",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d172",
-            "d173",
-            "d174"
+            "d181",
+            "d182",
+            "d183"
           ],
           "participants": [
             "Back"
@@ -5404,18 +5655,18 @@
             0.0
           ],
           "base": [
-            "uc_cx",
+            "uc_cx - ((uc_slot_w) / 2 - (uc_slot_h) / 2)",
             "D - t - 0.01 mm",
-            "uc_cz - ((uc_slot_w) / 2 - (uc_slot_h) / 2)"
+            "uc_cz"
           ],
           "height": "D + 0.01 mm - (D - t - 0.01 mm)",
-          "id": 92,
-          "name": "UsbcSlotEndB",
+          "id": 95,
+          "name": "UsbcSlotEndL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d175",
-            "d176"
+            "d184",
+            "d185"
           ],
           "participants": [
             "Back"
@@ -5436,18 +5687,18 @@
             0.0
           ],
           "base": [
-            "uc_cx",
+            "uc_cx + ((uc_slot_w) / 2 - (uc_slot_h) / 2)",
             "D - t - 0.01 mm",
-            "uc_cz + ((uc_slot_w) / 2 - (uc_slot_h) / 2)"
+            "uc_cz"
           ],
           "height": "D + 0.01 mm - (D - t - 0.01 mm)",
-          "id": 93,
-          "name": "UsbcSlotEndT",
+          "id": 96,
+          "name": "UsbcSlotEndR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d177",
-            "d178"
+            "d186",
+            "d187"
           ],
           "participants": [
             "Back"
@@ -5464,20 +5715,20 @@
         "feature": {
           "centred": true,
           "corner": [
-            "((uc_cx - (uc_rec_h) / 2) + (uc_cx + (uc_rec_h) / 2)) / 2",
+            "((uc_cx - (uc_rec_w) / 2 + (uc_rec_h) / 2) + (uc_cx + (uc_rec_w) / 2 - (uc_rec_h) / 2)) / 2",
             "((D - uc_rec_depth) + (D + 0.01 mm)) / 2",
-            "((uc_cz - (uc_rec_w) / 2 + (uc_rec_h) / 2) + (uc_cz + (uc_rec_w) / 2 - (uc_rec_h) / 2)) / 2"
+            "((uc_cz - (uc_rec_h) / 2) + (uc_cz + (uc_rec_h) / 2)) / 2"
           ],
-          "height": "(uc_cz + (uc_rec_w) / 2 - (uc_rec_h) / 2) - (uc_cz - (uc_rec_w) / 2 + (uc_rec_h) / 2)",
-          "id": 94,
-          "length": "(uc_cx + (uc_rec_h) / 2) - (uc_cx - (uc_rec_h) / 2)",
+          "height": "(uc_cz + (uc_rec_h) / 2) - (uc_cz - (uc_rec_h) / 2)",
+          "id": 97,
+          "length": "(uc_cx + (uc_rec_w) / 2 - (uc_rec_h) / 2) - (uc_cx - (uc_rec_w) / 2 + (uc_rec_h) / 2)",
           "name": "UsbcRecessMid",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d179",
-            "d180",
-            "d181"
+            "d188",
+            "d189",
+            "d190"
           ],
           "participants": [
             "Back"
@@ -5498,18 +5749,18 @@
             0.0
           ],
           "base": [
-            "uc_cx",
+            "uc_cx - ((uc_rec_w) / 2 - (uc_rec_h) / 2)",
             "D - uc_rec_depth",
-            "uc_cz - ((uc_rec_w) / 2 - (uc_rec_h) / 2)"
+            "uc_cz"
           ],
           "height": "D + 0.01 mm - (D - uc_rec_depth)",
-          "id": 95,
-          "name": "UsbcRecessEndB",
+          "id": 98,
+          "name": "UsbcRecessEndL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d182",
-            "d183"
+            "d191",
+            "d192"
           ],
           "participants": [
             "Back"
@@ -5530,18 +5781,18 @@
             0.0
           ],
           "base": [
-            "uc_cx",
+            "uc_cx + ((uc_rec_w) / 2 - (uc_rec_h) / 2)",
             "D - uc_rec_depth",
-            "uc_cz + ((uc_rec_w) / 2 - (uc_rec_h) / 2)"
+            "uc_cz"
           ],
           "height": "D + 0.01 mm - (D - uc_rec_depth)",
-          "id": 96,
-          "name": "UsbcRecessEndT",
+          "id": 99,
+          "name": "UsbcRecessEndR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d184",
-            "d185"
+            "d193",
+            "d194"
           ],
           "participants": [
             "Back"
@@ -5556,10 +5807,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 97,
+          "id": 100,
           "name": "LabelPowerSketch",
           "param_names": [
-            "d186"
+            "d195"
           ],
           "plane": {
             "base": {
@@ -7517,17 +7768,17 @@
             "direction": "negative",
             "distance": "label_depth"
           },
-          "id": 98,
+          "id": 101,
           "name": "LabelPower",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d187"
+            "d196"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 97,
+          "sketch": 100,
           "suppressed": false,
           "targets": [
             "Back"
@@ -7540,10 +7791,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 99,
+          "id": 102,
           "name": "LabelSelectSketch",
           "param_names": [
-            "d188"
+            "d197"
           ],
           "plane": {
             "base": {
@@ -9670,17 +9921,17 @@
             "direction": "negative",
             "distance": "label_depth"
           },
-          "id": 100,
+          "id": 103,
           "name": "LabelSelect",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d189"
+            "d198"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 99,
+          "sketch": 102,
           "suppressed": false,
           "targets": [
             "Back"
@@ -9693,10 +9944,10 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 101,
+          "id": 104,
           "name": "LabelVolumeSketch",
           "param_names": [
-            "d190"
+            "d199"
           ],
           "plane": {
             "base": {
@@ -11595,17 +11846,17 @@
             "direction": "negative",
             "distance": "label_depth"
           },
-          "id": 102,
+          "id": 105,
           "name": "LabelVolume",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d191"
+            "d200"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 101,
+          "sketch": 104,
           "suppressed": false,
           "targets": [
             "Back"
@@ -11628,14 +11879,14 @@
             "((0) + (H)) / 2"
           ],
           "height": "(H) - (0)",
-          "id": 103,
+          "id": 106,
           "length": "(W) - (0)",
           "name": "Plate",
           "operation": "new_body",
           "param_names": [
-            "d192",
-            "d193",
-            "d194"
+            "d201",
+            "d202",
+            "d203"
           ],
           "requested_body_names": [
             "Front"
@@ -11652,10 +11903,10 @@
         "feature": {
           "body": "Front",
           "edge_names": [
-            "F103:-x|F103:-z",
-            "F103:+x|F103:-z",
-            "F103:+z|F103:-x",
-            "F103:+x|F103:+z"
+            "F106:-x|F106:-z",
+            "F106:+x|F106:-z",
+            "F106:+z|F106:-x",
+            "F106:+x|F106:+z"
           ],
           "edge_refs": [
             {
@@ -11749,11 +12000,11 @@
               101.0
             ]
           ],
-          "id": 104,
+          "id": 107,
           "name": "PlateCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d195"
+            "d204"
           ],
           "radius": "rc",
           "suppressed": false,
@@ -11773,14 +12024,15 @@
             "((t + rim_gap) + (t + rim_gap + rim_w)) / 2"
           ],
           "height": "(t + rim_gap + rim_w) - (t + rim_gap)",
-          "id": 105,
+          "id": 108,
           "length": "(W - rim_end) - (rim_end)",
           "name": "RimBottom",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d196",
-            "d197",
-            "d198"
+            "d205",
+            "d206",
+            "d207"
           ],
           "participants": [
             "Front"
@@ -11802,14 +12054,15 @@
             "((rim_end) + (ep_z0 + ep_w)) / 2"
           ],
           "height": "(ep_z0 + ep_w) - (rim_end)",
-          "id": 106,
+          "id": 109,
           "length": "(t + rim_gap + rim_w) - (t + rim_gap)",
           "name": "RimLeft",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d199",
-            "d200",
-            "d201"
+            "d208",
+            "d209",
+            "d210"
           ],
           "participants": [
             "Front"
@@ -11831,14 +12084,15 @@
             "((rim_end) + (ep_z0 + ep_w)) / 2"
           ],
           "height": "(ep_z0 + ep_w) - (rim_end)",
-          "id": 107,
+          "id": 110,
           "length": "(W - t - rim_gap) - (W - t - rim_gap - rim_w)",
           "name": "RimRight",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d202",
-            "d203",
-            "d204"
+            "d211",
+            "d212",
+            "d213"
           ],
           "participants": [
             "Front"
@@ -11860,15 +12114,15 @@
             "((win_cz - win_h / 2) + (win_cz + win_h / 2)) / 2"
           ],
           "height": "(win_cz + win_h / 2) - (win_cz - win_h / 2)",
-          "id": 108,
+          "id": 111,
           "length": "(win_cx + win_w / 2) - (win_cx - win_w / 2)",
           "name": "DisplayWindow",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d205",
-            "d206",
-            "d207"
+            "d214",
+            "d215",
+            "d216"
           ],
           "participants": [
             "Front"
@@ -11886,10 +12140,10 @@
           "body": "Front",
           "distance": "win_bev",
           "edge_names": [
-            "F103:-y|F108:-z",
-            "F103:-y|F108:+z",
-            "F103:-y|F108:-x",
-            "F103:-y|F108:+x"
+            "F106:-y|F111:-z",
+            "F106:-y|F111:+z",
+            "F106:-y|F111:-x",
+            "F106:-y|F111:+x"
           ],
           "edge_refs": [
             {
@@ -11983,11 +12237,11 @@
               69.7
             ]
           ],
-          "id": 109,
+          "id": 112,
           "measure": "exact",
           "name": "WindowBevel",
           "param_names": [
-            "d208"
+            "d217"
           ],
           "suppressed": false,
           "type": "chamfer"
@@ -12005,14 +12259,15 @@
             "((ep_zs) + (ep_z0 + ep_w)) / 2"
           ],
           "height": "(ep_z0 + ep_w) - (ep_zs)",
-          "id": 110,
+          "id": 113,
           "length": "(ep_wl1) - (ep_wl0)",
           "name": "DisplayWallLeft",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d209",
-            "d210",
-            "d211"
+            "d218",
+            "d219",
+            "d220"
           ],
           "participants": [
             "Front"
@@ -12034,14 +12289,15 @@
             "((ep_zs) + (ep_z0 + ep_w)) / 2"
           ],
           "height": "(ep_z0 + ep_w) - (ep_zs)",
-          "id": 111,
+          "id": 114,
           "length": "(ep_x0 + ep_lip_over) - (ep_wl1 - 0.01 mm)",
           "name": "DisplayLipLeft",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d212",
-            "d213",
-            "d214"
+            "d221",
+            "d222",
+            "d223"
           ],
           "participants": [
             "Front"
@@ -12063,14 +12319,15 @@
             "((ep_zs) + (ep_notch0)) / 2"
           ],
           "height": "(ep_notch0) - (ep_zs)",
-          "id": 112,
+          "id": 115,
           "length": "(ep_wr1) - (ep_wr0)",
           "name": "DisplayWallRight",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d215",
-            "d216",
-            "d217"
+            "d224",
+            "d225",
+            "d226"
           ],
           "participants": [
             "Front"
@@ -12092,14 +12349,15 @@
             "((ep_zs) + (ep_notch0)) / 2"
           ],
           "height": "(ep_notch0) - (ep_zs)",
-          "id": 113,
+          "id": 116,
           "length": "(ep_wr0 + 0.01 mm) - (ep_x0 + ep_l - ep_lip_over)",
           "name": "DisplayLipRight",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d218",
-            "d219",
-            "d220"
+            "d227",
+            "d228",
+            "d229"
           ],
           "participants": [
             "Front"
@@ -12121,15 +12379,15 @@
             "((ep_notch0) + (ep_notch1)) / 2"
           ],
           "height": "(ep_notch1) - (ep_notch0)",
-          "id": 114,
+          "id": 117,
           "length": "(ep_x0 + ep_lip_over + 0.01 mm) - (ep_wl0 - 0.01 mm)",
           "name": "DisplayNotchLeft",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d221",
-            "d222",
-            "d223"
+            "d230",
+            "d231",
+            "d232"
           ],
           "participants": [
             "Front"
@@ -12151,14 +12409,15 @@
             "((ep_zs) + (ep_z0)) / 2"
           ],
           "height": "(ep_z0) - (ep_zs)",
-          "id": 115,
+          "id": 118,
           "length": "(ep_x0 + ep_stop_l) - (ep_wl1 - 0.01 mm)",
           "name": "DisplayStopLeft",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d224",
-            "d225",
-            "d226"
+            "d233",
+            "d234",
+            "d235"
           ],
           "participants": [
             "Front"
@@ -12180,14 +12439,15 @@
             "((ep_zs) + (ep_z0)) / 2"
           ],
           "height": "(ep_z0) - (ep_zs)",
-          "id": 116,
+          "id": 119,
           "length": "(ep_wr0 + 0.01 mm) - (ep_x0 + ep_l - ep_stop_r)",
           "name": "DisplayStopRight",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d227",
-            "d228",
-            "d229"
+            "d236",
+            "d237",
+            "d238"
           ],
           "participants": [
             "Front"
@@ -12213,12 +12473,13 @@
             "spk_z + spk_pitch / 2"
           ],
           "height": "spk_front - spk_pad_gap - t + 0.01 mm",
-          "id": 117,
+          "id": 120,
           "name": "SpeakerPad",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d230",
-            "d231"
+            "d239",
+            "d240"
           ],
           "participants": [
             "Front"
@@ -12240,14 +12501,15 @@
             "((bat_zb + 25 mm) + (bat_zb + 35 mm)) / 2"
           ],
           "height": "(bat_zb + 35 mm) - (bat_zb + 25 mm)",
-          "id": 118,
+          "id": 121,
           "length": "(W - t - 0.6 mm) - (bat_x0 + 0.5 mm)",
           "name": "BatteryPad",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d232",
-            "d233",
-            "d234"
+            "d241",
+            "d242",
+            "d243"
           ],
           "participants": [
             "Front"
@@ -12262,7 +12524,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 119,
+          "id": 122,
           "name": "GrilleSketch",
           "plane": {
             "name": "XZ",
@@ -12319,20 +12581,20 @@
           "depth": "t",
           "direction": "positive",
           "dot_grid": "square",
-          "id": 120,
+          "id": 123,
           "mode": "cut",
           "name": "Grille",
           "param_names": [
-            "d235",
-            "d236",
-            "d237"
+            "d244",
+            "d245",
+            "d246"
           ],
           "profiles": {
             "type": "all"
           },
           "shape": "circle",
           "size": "gr_hole",
-          "sketch": 119,
+          "sketch": 122,
           "suppressed": false,
           "targets": [
             "Front"
@@ -12353,14 +12615,15 @@
             "((rd_az - rd_pad / 2) + (rd_az + rd_pad / 2)) / 2"
           ],
           "height": "(rd_az + rd_pad / 2) - (rd_az - rd_pad / 2)",
-          "id": 121,
+          "id": 124,
           "length": "(rd_bx + rd_pad / 2) - (rd_bx - rd_pad / 2)",
           "name": "ReaderPadA",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d238",
-            "d239",
-            "d240"
+            "d247",
+            "d248",
+            "d249"
           ],
           "participants": [
             "Front"
@@ -12382,14 +12645,15 @@
             "((rd_bz - rd_pad / 2) + (rd_bz + rd_pad / 2)) / 2"
           ],
           "height": "(rd_bz + rd_pad / 2) - (rd_bz - rd_pad / 2)",
-          "id": 122,
+          "id": 125,
           "length": "(rd_ax + rd_pad / 2) - (rd_ax - rd_pad / 2)",
           "name": "ReaderPadB",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d241",
-            "d242",
-            "d243"
+            "d250",
+            "d251",
+            "d252"
           ],
           "participants": [
             "Front"
@@ -12397,6 +12661,434 @@
           "suppressed": false,
           "type": "box",
           "width": "(rd_y0 - 0.1 mm) - (t - 0.01 mm)"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 126,
+          "name": "LightBoxSketch",
+          "plane": {
+            "plane": {
+              "origin": [
+                0.0,
+                2.5,
+                8.1
+              ],
+              "x_dir": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "y_dir": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "type": "custom"
+          },
+          "sketch": {
+            "constraints": [],
+            "counters": {
+              "l": 4
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 1,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l1.start",
+                "pos": [
+                  90.30294372515229,
+                  -0.01
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l1.end",
+                "pos": [
+                  96.80294372515229,
+                  6.5
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l2.end",
+                "pos": [
+                  100.5,
+                  6.5
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l3.end",
+                "pos": [
+                  100.5,
+                  -0.01
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "2 * (lh_in + lh_wall)"
+          },
+          "id": 127,
+          "name": "LightBox",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d253"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "sketch": 126,
+          "suppressed": false,
+          "targets": [
+            "Front"
+          ],
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 128,
+          "name": "LightBoxInsideSketch",
+          "plane": {
+            "plane": {
+              "origin": [
+                0.0,
+                2.5,
+                9.3
+              ],
+              "x_dir": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "y_dir": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "type": "custom"
+          },
+          "sketch": {
+            "constraints": [],
+            "counters": {
+              "l": 4
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 1,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l1.start",
+                "pos": [
+                  92.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l1.end",
+                "pos": [
+                  97.3,
+                  5.3
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l2.end",
+                "pos": [
+                  100.51,
+                  5.3
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "l3.end",
+                "pos": [
+                  100.51,
+                  0.0
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "2 * (lh_in)"
+          },
+          "id": 129,
+          "name": "LightBoxInside",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d254"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "sketch": 128,
+          "suppressed": false,
+          "targets": [
+            "Front"
+          ],
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((lh_x1 - 0.01 mm) + (lh_x2)) / 2",
+            "((t - 0.01 mm) + (lh_axis + lh_grip)) / 2",
+            "((led_z - 3.6 mm) + (led_z + 3.6 mm)) / 2"
+          ],
+          "height": "(led_z + 3.6 mm) - (led_z - 3.6 mm)",
+          "id": 130,
+          "length": "(lh_x2) - (lh_x1 - 0.01 mm)",
+          "name": "LedHolder",
+          "name_kept_by": [],
+          "operation": "join",
+          "param_names": [
+            "d255",
+            "d256",
+            "d257"
+          ],
+          "participants": [
+            "Front"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "(lh_axis + lh_grip) - (t - 0.01 mm)"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            "lh_x1 - 0.02 mm",
+            "lh_axis",
+            "led_z"
+          ],
+          "height": "lh_seat - lh_x1 + 0.03 mm",
+          "id": 131,
+          "name": "LedBore",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d258",
+            "d259"
+          ],
+          "participants": [
+            "Front"
+          ],
+          "radius": "(lh_bore) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            "lh_seat",
+            "lh_axis",
+            "led_z"
+          ],
+          "height": "1.3 mm",
+          "id": 132,
+          "name": "LedSeat",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d260",
+            "d261"
+          ],
+          "participants": [
+            "Front"
+          ],
+          "radius": "(4.1 mm) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((lh_seat) + (lh_seat + 1.3 mm)) / 2",
+            "((lh_axis) + (lh_axis + lh_grip + 0.01 mm)) / 2",
+            "((led_z - 2.05 mm) + (led_z + 2.05 mm)) / 2"
+          ],
+          "height": "(led_z + 2.05 mm) - (led_z - 2.05 mm)",
+          "id": 133,
+          "length": "(lh_seat + 1.3 mm) - (lh_seat)",
+          "name": "LedSeatOpen",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d262",
+            "d263",
+            "d264"
+          ],
+          "participants": [
+            "Front"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "(lh_axis + lh_grip + 0.01 mm) - (lh_axis)"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            "((lh_seat + 1.29 mm) + (lh_x2 + 0.01 mm)) / 2",
+            "((lh_axis - 0.7 mm) + (lh_axis + lh_grip + 0.01 mm)) / 2",
+            "((led_z - 1.75 mm) + (led_z + 1.75 mm)) / 2"
+          ],
+          "height": "(led_z + 1.75 mm) - (led_z - 1.75 mm)",
+          "id": 134,
+          "length": "(lh_x2 + 0.01 mm) - (lh_seat + 1.29 mm)",
+          "name": "LedLegs",
+          "name_kept_by": [],
+          "operation": "cut",
+          "param_names": [
+            "d265",
+            "d266",
+            "d267"
+          ],
+          "participants": [
+            "Front"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "(lh_axis + lh_grip + 0.01 mm) - (lh_axis - 0.7 mm)"
         }
       }
     },
@@ -12415,13 +13107,13 @@
             "led_z"
           ],
           "height": "t + 0.02 mm",
-          "id": 123,
+          "id": 135,
           "name": "LedHole",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d244",
-            "d245"
+            "d268",
+            "d269"
           ],
           "participants": [
             "Front"
@@ -12447,12 +13139,13 @@
             "cp_screw_z"
           ],
           "height": "cp_boss_len + 0.01 mm",
-          "id": 124,
+          "id": 136,
           "name": "CardScrewBoss",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d246",
-            "d247"
+            "d270",
+            "d271"
           ],
           "participants": [
             "Front"
@@ -12478,13 +13171,13 @@
             "cp_screw_z"
           ],
           "height": "t + 0.02 mm",
-          "id": 125,
+          "id": 137,
           "name": "CardScrewHole",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d248",
-            "d249"
+            "d272",
+            "d273"
           ],
           "participants": [
             "Front"
@@ -12510,13 +13203,13 @@
             "cp_screw_z"
           ],
           "height": "cp_boss_len + 0.01 mm",
-          "id": 126,
+          "id": 138,
           "name": "CardScrewPilot",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d250",
-            "d251"
+            "d274",
+            "d275"
           ],
           "participants": [
             "Front"
@@ -12542,13 +13235,13 @@
             "cs_in"
           ],
           "height": "t + 0.02 mm",
-          "id": 127,
+          "id": 139,
           "name": "CaseScrewHoleBL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d252",
-            "d253"
+            "d276",
+            "d277"
           ],
           "participants": [
             "Front"
@@ -12574,13 +13267,13 @@
             "cs_in"
           ],
           "height": "cs_cbore_depth + 0.01 mm",
-          "id": 128,
+          "id": 140,
           "name": "CaseCounterboreBL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d254",
-            "d255"
+            "d278",
+            "d279"
           ],
           "participants": [
             "Front"
@@ -12606,13 +13299,13 @@
             "cs_in"
           ],
           "height": "t + 0.02 mm",
-          "id": 129,
+          "id": 141,
           "name": "CaseScrewHoleBR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d256",
-            "d257"
+            "d280",
+            "d281"
           ],
           "participants": [
             "Front"
@@ -12638,13 +13331,13 @@
             "H - cs_in"
           ],
           "height": "t + 0.02 mm",
-          "id": 130,
+          "id": 142,
           "name": "CaseScrewHoleTL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d258",
-            "d259"
+            "d282",
+            "d283"
           ],
           "participants": [
             "Front"
@@ -12670,13 +13363,13 @@
             "H - cs_in"
           ],
           "height": "cs_cbore_depth + 0.01 mm",
-          "id": 131,
+          "id": 143,
           "name": "CaseCounterboreTL",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d260",
-            "d261"
+            "d284",
+            "d285"
           ],
           "participants": [
             "Front"
@@ -12702,13 +13395,13 @@
             "H - cs_in"
           ],
           "height": "t + 0.02 mm",
-          "id": 132,
+          "id": 144,
           "name": "CaseScrewHoleTR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d262",
-            "d263"
+            "d286",
+            "d287"
           ],
           "participants": [
             "Front"
@@ -12733,14 +13426,14 @@
             "((0) + (H)) / 2"
           ],
           "height": "(H) - (0)",
-          "id": 133,
+          "id": 145,
           "length": "(W) - (cp_x0)",
           "name": "CardPlateBlank",
           "operation": "new_body",
           "param_names": [
-            "d264",
-            "d265",
-            "d266"
+            "d288",
+            "d289",
+            "d290"
           ],
           "requested_body_names": [
             "CardPlate"
@@ -12757,8 +13450,8 @@
         "feature": {
           "body": "CardPlate",
           "edge_names": [
-            "F133:+x|F133:-z",
-            "F133:+x|F133:+z"
+            "F145:+x|F145:-z",
+            "F145:+x|F145:+z"
           ],
           "edge_refs": [
             {
@@ -12808,11 +13501,11 @@
               101.0
             ]
           ],
-          "id": 134,
+          "id": 146,
           "name": "CardPlateCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d267"
+            "d291"
           ],
           "radius": "rc",
           "suppressed": false,
@@ -12827,8 +13520,8 @@
         "feature": {
           "body": "CardPlate",
           "edge_names": [
-            "F133:-x|F133:-z",
-            "F133:+z|F133:-x"
+            "F145:-x|F145:-z",
+            "F145:+z|F145:-x"
           ],
           "edge_refs": [
             {
@@ -12844,7 +13537,7 @@
               ],
               "min": [
                 61.025000000000006,
-                -2.4000000000000004,
+                -2.4,
                 0.0
               ]
             },
@@ -12861,7 +13554,7 @@
               ],
               "min": [
                 61.025000000000006,
-                -2.4000000000000004,
+                -2.4,
                 0.0
               ]
             }
@@ -12878,11 +13571,11 @@
               101.0
             ]
           ],
-          "id": 135,
+          "id": 147,
           "name": "CardPlateLeftCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d268"
+            "d292"
           ],
           "radius": "cp_r",
           "suppressed": false,
@@ -12902,15 +13595,15 @@
             "((z_b) + (H + 0.01 mm)) / 2"
           ],
           "height": "(H + 0.01 mm) - (z_b)",
-          "id": 136,
+          "id": 148,
           "length": "(xc + cav_half) - (xc - cav_half)",
           "name": "CardChannel",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d269",
-            "d270",
-            "d271"
+            "d293",
+            "d294",
+            "d295"
           ],
           "participants": [
             "CardPlate"
@@ -12927,8 +13620,8 @@
         "feature": {
           "body": "CardPlate",
           "edge_names": [
-            "F136:-x|F136:-z",
-            "F136:+x|F136:-z"
+            "F148:-x|F148:-z",
+            "F148:+x|F148:-z"
           ],
           "edge_refs": [
             {
@@ -12978,11 +13671,11 @@
               21.0
             ]
           ],
-          "id": 137,
+          "id": 149,
           "name": "CardChannelCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d272"
+            "d296"
           ],
           "radius": "cav_r",
           "suppressed": false,
@@ -13002,15 +13695,15 @@
             "((open_zb) + (H + 0.01 mm)) / 2"
           ],
           "height": "(H + 0.01 mm) - (open_zb)",
-          "id": 138,
+          "id": 150,
           "length": "(xc + open_half) - (xc - open_half)",
           "name": "CardWindow",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d273",
-            "d274",
-            "d275"
+            "d297",
+            "d298",
+            "d299"
           ],
           "participants": [
             "CardPlate"
@@ -13027,8 +13720,8 @@
         "feature": {
           "body": "CardPlate",
           "edge_names": [
-            "F138:-x|F138:-z",
-            "F138:+x|F138:-z"
+            "F150:-x|F150:-z",
+            "F150:+x|F150:-z"
           ],
           "edge_refs": [
             {
@@ -13078,11 +13771,11 @@
               23.0
             ]
           ],
-          "id": 139,
+          "id": 151,
           "name": "CardWindowCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d276"
+            "d300"
           ],
           "radius": "open_r",
           "suppressed": false,
@@ -13102,15 +13795,15 @@
             "((H - funnel_h) + (H + 0.01 mm)) / 2"
           ],
           "height": "(H + 0.01 mm) - (H - funnel_h)",
-          "id": 140,
+          "id": 152,
           "length": "(xc + cav_half + funnel_flare) - (xc - cav_half - funnel_flare)",
           "name": "CardFunnel",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d277",
-            "d278",
-            "d279"
+            "d301",
+            "d302",
+            "d303"
           ],
           "participants": [
             "CardPlate"
@@ -13136,13 +13829,13 @@
             "cs_in"
           ],
           "height": "cp_t + 0.02 mm",
-          "id": 141,
+          "id": 153,
           "name": "CardPlateHoleBR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d280",
-            "d281"
+            "d304",
+            "d305"
           ],
           "participants": [
             "CardPlate"
@@ -13168,13 +13861,13 @@
             "cs_in"
           ],
           "height": "cp_cbore + 0.01 mm",
-          "id": 142,
+          "id": 154,
           "name": "CardPlateCounterboreBR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d282",
-            "d283"
+            "d306",
+            "d307"
           ],
           "participants": [
             "CardPlate"
@@ -13200,13 +13893,13 @@
             "H - cs_in"
           ],
           "height": "cp_t + 0.02 mm",
-          "id": 143,
+          "id": 155,
           "name": "CardPlateHoleTR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d284",
-            "d285"
+            "d308",
+            "d309"
           ],
           "participants": [
             "CardPlate"
@@ -13232,13 +13925,13 @@
             "H - cs_in"
           ],
           "height": "cp_cbore + 0.01 mm",
-          "id": 144,
+          "id": 156,
           "name": "CardPlateCounterboreTR",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d286",
-            "d287"
+            "d310",
+            "d311"
           ],
           "participants": [
             "CardPlate"
@@ -13264,13 +13957,13 @@
             "cp_screw_z"
           ],
           "height": "cp_t + 0.02 mm",
-          "id": 145,
+          "id": 157,
           "name": "CardPlateHoleLeft",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d288",
-            "d289"
+            "d312",
+            "d313"
           ],
           "participants": [
             "CardPlate"
@@ -13296,13 +13989,13 @@
             "cp_screw_z"
           ],
           "height": "cp_cbore + 0.01 mm",
-          "id": 146,
+          "id": 158,
           "name": "CardPlateCounterboreLeft",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d290",
-            "d291"
+            "d314",
+            "d315"
           ],
           "participants": [
             "CardPlate"
@@ -13328,13 +14021,13 @@
             "led_z"
           ],
           "height": "cp_t + 0.02 mm",
-          "id": 147,
+          "id": 159,
           "name": "CardPlateLedHole",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d292",
-            "d293"
+            "d316",
+            "d317"
           ],
           "participants": [
             "CardPlate"
@@ -13352,8 +14045,8 @@
           "body": "Back",
           "distance": "tab_lead",
           "edge_names": [
-            "F76:side:l1|F76:side:l2",
-            "F78:side:l1|F78:side:l2"
+            "F79:side:l1|F79:side:l2",
+            "F81:side:l1|F81:side:l2"
           ],
           "edge_refs": [
             {
@@ -13365,11 +14058,11 @@
               "max": [
                 132.0,
                 60.00000000000001,
-                101.00000000000003
+                101.00000000000001
               ],
               "min": [
                 0.0,
-                2.499999999999998,
+                2.4999999999999982,
                 0.0
               ]
             },
@@ -13382,11 +14075,11 @@
               "max": [
                 132.0,
                 60.00000000000001,
-                101.00000000000003
+                101.00000000000001
               ],
               "min": [
                 0.0,
-                2.499999999999998,
+                2.4999999999999982,
                 0.0
               ]
             }
@@ -13403,11 +14096,11 @@
               85.1
             ]
           ],
-          "id": 148,
+          "id": 160,
           "measure": "exact",
           "name": "DisplayTabLeadIn",
           "param_names": [
-            "d294"
+            "d318"
           ],
           "suppressed": false,
           "type": "chamfer"
@@ -13429,12 +14122,13 @@
             "pin_z1"
           ],
           "height": "pin_socket_len + 0.01 mm",
-          "id": 149,
+          "id": 161,
           "name": "CardPegSocket",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d295",
-            "d296"
+            "d319",
+            "d320"
           ],
           "participants": [
             "Front"
@@ -13460,13 +14154,13 @@
             "pin_z1"
           ],
           "height": "t + pin_socket_len + 0.02 mm",
-          "id": 150,
+          "id": 162,
           "name": "CardPegHole1",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d297",
-            "d298"
+            "d321",
+            "d322"
           ],
           "participants": [
             "Front"
@@ -13492,12 +14186,13 @@
             "pin_z1"
           ],
           "height": "pin_len + 0.01 mm",
-          "id": 151,
+          "id": 163,
           "name": "CardPlatePeg1",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d299",
-            "d300"
+            "d323",
+            "d324"
           ],
           "participants": [
             "CardPlate"
@@ -13515,7 +14210,7 @@
           "body": "Front",
           "distance": "pin_lead",
           "edge_names": [
-            "F103:-y|F150:side"
+            "F106:-y|F162:side"
           ],
           "edge_refs": [
             {
@@ -13526,7 +14221,7 @@
               ],
               "max": [
                 132.0,
-                9.500000000000002,
+                9.5,
                 101.0
               ],
               "min": [
@@ -13543,11 +14238,11 @@
               47.0
             ]
           ],
-          "id": 152,
+          "id": 164,
           "measure": "exact",
           "name": "CardPegHoleMouths",
           "param_names": [
-            "d301"
+            "d325"
           ],
           "suppressed": false,
           "type": "chamfer"
@@ -13561,7 +14256,7 @@
           "body": "CardPlate",
           "distance": "pin_lead",
           "edge_names": [
-            "F151:side|F151:top"
+            "F163:side|F163:top"
           ],
           "edge_refs": [
             {
@@ -13572,7 +14267,7 @@
               ],
               "max": [
                 132.0,
-                6.000000000000002,
+                6.0,
                 101.0
               ],
               "min": [
@@ -13589,11 +14284,11 @@
               47.0
             ]
           ],
-          "id": 153,
+          "id": 165,
           "measure": "exact",
           "name": "CardPlatePegTips",
           "param_names": [
-            "d302"
+            "d326"
           ],
           "suppressed": false,
           "type": "chamfer"
@@ -13611,14 +14306,15 @@
             "((st_z0) + (st_z0 + st_h)) / 2"
           ],
           "height": "(st_z0 + st_h) - (st_z0)",
-          "id": 154,
+          "id": 166,
           "length": "(-(st_gap + st_leaf_t + st_room)) - (-(st_gap + st_leaf_t + st_room + st_wall))",
           "name": "StoreWall",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d303",
-            "d304",
-            "d305"
+            "d327",
+            "d328",
+            "d329"
           ],
           "participants": [
             "Back"
@@ -13640,14 +14336,15 @@
             "((st_z0) + (st_z0 + t)) / 2"
           ],
           "height": "(st_z0 + t) - (st_z0)",
-          "id": 155,
+          "id": 167,
           "length": "(0.01 mm) - (-(st_gap + st_leaf_t + st_room + st_wall))",
           "name": "StoreFloor",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d306",
-            "d307",
-            "d308"
+            "d330",
+            "d331",
+            "d332"
           ],
           "participants": [
             "Back"
@@ -13669,14 +14366,15 @@
             "((st_z0) + (st_z0 + st_h)) / 2"
           ],
           "height": "(st_z0 + st_h) - (st_z0)",
-          "id": 156,
+          "id": 168,
           "length": "(0.01 mm) - (-(st_gap + st_leaf_t + st_room + st_wall))",
           "name": "StoreLip",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d309",
-            "d310",
-            "d311"
+            "d333",
+            "d334",
+            "d335"
           ],
           "participants": [
             "Back"
@@ -13698,14 +14396,15 @@
             "((st_z0) + (st_z0 + st_h)) / 2"
           ],
           "height": "(st_z0 + st_h) - (st_z0)",
-          "id": 157,
+          "id": 169,
           "length": "(-st_plate_gap) - (-(st_gap + st_leaf_t + st_room + st_wall))",
           "name": "StoreLipFront",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d312",
-            "d313",
-            "d314"
+            "d336",
+            "d337",
+            "d338"
           ],
           "participants": [
             "Back"
@@ -13720,7 +14419,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 158,
+          "id": 170,
           "name": "StoreGrooveSketch",
           "plane": {
             "plane": {
@@ -13849,17 +14548,17 @@
             "direction": "positive",
             "distance": "D + 0.01 mm - st_lip - st_leaf_gap + 0.5 mm"
           },
-          "id": 159,
+          "id": 171,
           "name": "StoreGroove",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d315"
+            "d339"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 158,
+          "sketch": 170,
           "suppressed": false,
           "targets": [
             "Back"
@@ -13872,7 +14571,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 160,
+          "id": 172,
           "name": "StoreLeafSketch",
           "plane": {
             "plane": {
@@ -14573,16 +15272,17 @@
             "direction": "positive",
             "distance": "D - st_lip - st_leaf_gap"
           },
-          "id": 161,
+          "id": 173,
           "name": "StoreLeaf",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d316"
+            "d340"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 160,
+          "sketch": 172,
           "suppressed": false,
           "targets": [
             "Back"
@@ -14602,14 +15302,15 @@
             "((st_z0 + t - 0.01 mm) + (st_z0 + t + 2 mm)) / 2"
           ],
           "height": "(st_z0 + t + 2 mm) - (st_z0 + t - 0.01 mm)",
-          "id": 162,
+          "id": 174,
           "length": "(-(st_gap + 0.5 mm)) - (-(st_gap + st_leaf_t + st_room) - 0.01 mm)",
           "name": "StoreLeafRoot",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d317",
-            "d318",
-            "d319"
+            "d341",
+            "d342",
+            "d343"
           ],
           "participants": [
             "Back"
@@ -14624,7 +15325,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 163,
+          "id": 175,
           "name": "StoreBackSketch",
           "plane": {
             "plane": {
@@ -14810,16 +15511,17 @@
             "direction": "positive",
             "distance": "st_back"
           },
-          "id": 164,
+          "id": 176,
           "name": "StoreBack",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d320"
+            "d344"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 163,
+          "sketch": 175,
           "suppressed": false,
           "targets": [
             "Back"
@@ -14839,14 +15541,15 @@
             "((st_z0 + t + st_leaf_l + 8.5 mm) + (st_z0 + t + st_leaf_l + 16.5 mm)) / 2"
           ],
           "height": "(st_z0 + t + st_leaf_l + 16.5 mm) - (st_z0 + t + st_leaf_l + 8.5 mm)",
-          "id": 165,
+          "id": 177,
           "length": "(0.01 mm) - (-(st_gap - 0.5 mm))",
           "name": "StoreTab",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d321",
-            "d322",
-            "d323"
+            "d345",
+            "d346",
+            "d347"
           ],
           "participants": [
             "Back"
@@ -14863,7 +15566,7 @@
         "feature": {
           "body": "Back",
           "edge_names": [
-            "F154:-x|F154:-z"
+            "F166:-x|F166:-z"
           ],
           "edge_refs": [
             {
@@ -14875,7 +15578,7 @@
               "max": [
                 132.0,
                 60.00000000000001,
-                101.00000000000003
+                101.00000000000001
               ],
               "min": [
                 -7.0,
@@ -14891,11 +15594,11 @@
               8.0
             ]
           ],
-          "id": 166,
+          "id": 178,
           "name": "StoreLowerEdge",
           "overflow": "keep_edges",
           "param_names": [
-            "d324"
+            "d348"
           ],
           "radius": "st_edge_r",
           "suppressed": false,
@@ -14910,7 +15613,7 @@
         "feature": {
           "body": "Back",
           "edge_names": [
-            "F154:+z|F154:-x"
+            "F166:+z|F166:-x"
           ],
           "edge_refs": [
             {
@@ -14922,7 +15625,7 @@
               "max": [
                 132.0,
                 60.00000000000001,
-                101.00000000000003
+                101.00000000000001
               ],
               "min": [
                 -7.0,
@@ -14938,11 +15641,11 @@
               47.0
             ]
           ],
-          "id": 167,
+          "id": 179,
           "name": "StoreTopEdge",
           "overflow": "keep_edges",
           "param_names": [
-            "d325"
+            "d349"
           ],
           "radius": "st_top_r",
           "suppressed": false,
@@ -14957,8 +15660,8 @@
         "feature": {
           "body": "Back",
           "edge_names": [
-            "F165:-x|F165:-z",
-            "F165:+z|F165:-x"
+            "F177:-x|F177:-z",
+            "F177:+z|F177:-x"
           ],
           "edge_refs": [
             {
@@ -14970,7 +15673,7 @@
               "max": [
                 132.0,
                 60.00000000000001,
-                101.00000000000003
+                101.00000000000001
               ],
               "min": [
                 -7.0,
@@ -14987,7 +15690,7 @@
               "max": [
                 132.0,
                 60.00000000000001,
-                101.00000000000003
+                101.00000000000001
               ],
               "min": [
                 -7.0,
@@ -15008,11 +15711,11 @@
               65.0
             ]
           ],
-          "id": 168,
+          "id": 180,
           "name": "StoreTabCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d326"
+            "d350"
           ],
           "radius": "1.5 mm",
           "suppressed": false,
@@ -15032,15 +15735,15 @@
             "((sp_z0) + (sp_z1)) / 2"
           ],
           "height": "(sp_z1) - (sp_z0)",
-          "id": 169,
+          "id": 181,
           "length": "(sp_x + sp_t + sp_slot) - (xc + open_half - 0.01 mm)",
           "name": "SpringOpening",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d327",
-            "d328",
-            "d329"
+            "d351",
+            "d352",
+            "d353"
           ],
           "participants": [
             "CardPlate"
@@ -15055,7 +15758,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 170,
+          "id": 182,
           "name": "SpringArmSketch",
           "plane": {
             "plane": {
@@ -15566,16 +16269,17 @@
             "direction": "positive",
             "distance": "cp_t - sp_relief"
           },
-          "id": 171,
+          "id": 183,
           "name": "SpringArm",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d330"
+            "d354"
           ],
           "profiles": {
             "type": "all"
           },
-          "sketch": 170,
+          "sketch": 182,
           "suppressed": false,
           "targets": [
             "CardPlate"
@@ -15595,14 +16299,15 @@
             "((sp_zm - 5 mm) + (sp_zm + 5 mm)) / 2"
           ],
           "height": "(sp_zm + 5 mm) - (sp_zm - 5 mm)",
-          "id": 172,
+          "id": 184,
           "length": "(sp_x + sp_push + 0.3 mm) - (xc + open_half + sp_push)",
           "name": "SpringLip",
+          "name_kept_by": [],
           "operation": "join",
           "param_names": [
-            "d331",
-            "d332",
-            "d333"
+            "d355",
+            "d356",
+            "d357"
           ],
           "participants": [
             "CardPlate"
@@ -15619,8 +16324,8 @@
         "feature": {
           "body": "CardPlate",
           "edge_names": [
-            "F169:+x|F169:-z#[F133:+y,F169:+x,F171:side:l23,F171:start]",
-            "F169:+x|F169:+z#[F133:+y,F169:+x,F171:side:l13,F171:start]"
+            "F181:+x|F181:-z#[F145:+y,F181:+x,F183:side:l23,F183:start]",
+            "F181:+x|F181:+z#[F145:+y,F181:+x,F183:side:l13,F183:start]"
           ],
           "edge_refs": [
             {
@@ -15670,11 +16375,11 @@
               90.0
             ]
           ],
-          "id": 173,
+          "id": 185,
           "name": "SpringSlotCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d334"
+            "d358"
           ],
           "radius": "0.7 mm",
           "suppressed": false,
@@ -15689,8 +16394,8 @@
         "feature": {
           "body": "CardPlate",
           "edge_names": [
-            "F138:+x#[F139:blend(F138:+x|F138:-z),F169:-z]|F169:-z#[F136:-y,F138:+x]",
-            "F138:+x#[F133:+z,F169:+z]|F169:+z#[F136:-y,F138:+x]"
+            "F150:+x#[F151:blend(F150:+x|F150:-z),F181:-z]|F181:-z#[F148:-y,F150:+x]",
+            "F150:+x#[F145:+z,F181:+z]|F181:+z#[F148:-y,F150:+x]"
           ],
           "edge_refs": [
             {
@@ -15740,11 +16445,11 @@
               90.0
             ]
           ],
-          "id": 174,
+          "id": 186,
           "name": "SpringLipCorners",
           "overflow": "keep_edges",
           "param_names": [
-            "d335"
+            "d359"
           ],
           "radius": "0.8 mm",
           "suppressed": false,
@@ -15760,8 +16465,8 @@
           "body": "CardPlate",
           "distance": "0.5 mm",
           "edge_names": [
-            "F172:+y|F172:+z",
-            "F136:-y#[F136:-x,F136:-z,F137:blend(F136:+x|F136:-z),F137:blend(F136:-x|F136:-z),F138:-x,F138:-z,F139:blend(F138:+x|F138:-z),F139:blend(F138:-x|F138:-z),F140:-x,F169:-z]|F169:-z#[F136:-y,F138:+x]"
+            "F184:+y|F184:+z",
+            "F148:-y#[F148:-x,F148:-z,F149:blend(F148:+x|F148:-z),F149:blend(F148:-x|F148:-z),F150:-x,F150:-z,F151:blend(F150:+x|F150:-z),F151:blend(F150:-x|F150:-z),F152:-x,F181:-z]|F181:-z#[F148:-y,F150:+x]"
           ],
           "edge_refs": [
             {
@@ -15811,11 +16516,11 @@
               30.0
             ]
           ],
-          "id": 175,
+          "id": 187,
           "measure": "exact",
           "name": "SpringLedges",
           "param_names": [
-            "d336"
+            "d360"
           ],
           "suppressed": false,
           "type": "chamfer"
@@ -15837,13 +16542,13 @@
             "cp_top_z"
           ],
           "height": "t + 0.02 mm",
-          "id": 176,
+          "id": 188,
           "name": "CardTopScrewPilot",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d337",
-            "d338"
+            "d361",
+            "d362"
           ],
           "participants": [
             "Front"
@@ -15869,13 +16574,13 @@
             "cp_top_z"
           ],
           "height": "cp_t + 0.02 mm",
-          "id": 177,
+          "id": 189,
           "name": "CardPlateHoleTop",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d339",
-            "d340"
+            "d363",
+            "d364"
           ],
           "participants": [
             "CardPlate"
@@ -15901,13 +16606,13 @@
             "cp_top_z"
           ],
           "height": "cp_cbore + 0.01 mm",
-          "id": 178,
+          "id": 190,
           "name": "CardPlateCounterboreTop",
           "name_kept_by": [],
           "operation": "cut",
           "param_names": [
-            "d341",
-            "d342"
+            "d365",
+            "d366"
           ],
           "participants": [
             "CardPlate"

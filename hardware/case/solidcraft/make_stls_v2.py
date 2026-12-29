@@ -3,10 +3,11 @@ coordinates the Blender fit check uses) and one laid flat for printing.
 
 From the repo's top folder:
 
-    python3 hardware/case/solidcraft/make_stls_v2.py [--model v2b|v2] [--out-dir DIR] [--print-dir DIR] [--chord MM] [--param NAME=EXPR]...
+    python3 hardware/case/solidcraft/make_stls_v2.py [--model v2b|v2a|v2] [--out-dir DIR] [--print-dir DIR] [--chord MM] [--param NAME=EXPR]...
 
---model picks the design: v2b (the default since 15 December 2026, the layout the builder chose: playbox-case-v2b.json) or v2
-(playbox-case-v2.json, the first layout). Each model is one design with three bodies, all in the assembled player's frame: X across
+--model picks the design: v2b (the default: playbox-case-v2b.json, since 29 December 2026 with the Witty Pi 4 L3V7 power board), v2a
+(playbox-case-v2a.json, the same layout with the PowerBoost 1000C, which was called v2b until then) or v2 (playbox-case-v2.json, the
+first layout). Each model is one design with three bodies, all in the assembled player's frame: X across
 (0 at the left face, seen from the front), Y depth (0 at the front plate's outside face, 60 at the back face), Z up. Writes to DIR
 (default hardware/case/stl), in that frame, for MODEL:
   playbox-case-back-MODEL.stl          the back shell
@@ -15,12 +16,12 @@ From the repo's top folder:
 and to the print folder (default hardware/case/print), each turned to the way it prints, standing on z = 0 and centred:
   playbox-MODEL-back-shell.stl         back wall down
   playbox-MODEL-front-plate.stl        outside face down
-  playbox-MODEL-card-plate.stl         front face down (its two pins up)
+  playbox-MODEL-card-plate.stl         front face down (its peg up; v2's has two pins)
 
 --chord is how far a facet may sit from a curved face, in mm (default 0.02). --param sets one of the model's parameters.
 Each file is checked before it is written: every edge must be shared by exactly two triangles, and each part must be one piece.
 
-Needs solidcraft-cli 0.68.0 on the PATH; takes about 15 s.
+Needs solidcraft-cli 0.76.0 on the PATH; takes about 15 s. (0.76.0 rebuilds the models saved by 0.68.0 to the same volumes.)
 """
 import argparse
 import hashlib
@@ -32,10 +33,10 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "0.68.0"
+VERSION = "0.76.0"
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-ap.add_argument("--model", choices=("v2b", "v2"), default="v2b")
+ap.add_argument("--model", choices=("v2b", "v2a", "v2"), default="v2b")
 ap.add_argument("--out-dir", default=os.path.join(HERE, "..", "stl"))
 ap.add_argument("--print-dir", default=os.path.join(HERE, "..", "print"))
 ap.add_argument("--chord", type=float, default=0.02)

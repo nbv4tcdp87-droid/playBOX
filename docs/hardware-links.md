@@ -63,7 +63,7 @@ Only needed to run from a battery; see [battery.md](battery.md). A plain USB pow
 
 ## Battery: Witty Pi (the next version, not built yet)
 
-The Witty Pi takes the place of the PowerBoost, the low-battery diode and the latching button. Everything else in the electronics and NFC tables stays the same. The wiring is in [witty-pi-wiring.md](witty-pi-wiring.md). Nobody has built this yet, and **neither printed case has a mount for the Witty Pi**.
+The Witty Pi takes the place of the PowerBoost, the low-battery diode and the latching button. Everything else in the electronics and NFC tables stays the same. The wiring is in [witty-pi-wiring.md](witty-pi-wiring.md). The v2b case has a mount for it ([building guide](case-build-guide-v2.md)); the v7 and v2a cases are for the PowerBoost. **Nobody has built this yet, and the v2b case as it is now has not been printed.**
 
 | Part | Qty | Link | Notes |
 | --- | ---: | --- | --- |
@@ -75,7 +75,7 @@ The Witty Pi takes the place of the PowerBoost, the low-battery diode and the la
 
 ## Case Hardware
 
-This table is for the v7 case. The smaller v2 case needs no inserts and no glue; its screws are listed in [its building guide](case-build-guide-v2.md#what-you-need).
+This table is for the v7 case. The smaller v2 case needs no inserts and no glue; its screws are listed in its building guides, [v2b](case-build-guide-v2.md#what-you-need) for the Witty Pi and [v2a](case-build-guide-v2a.md#what-you-need) for the PowerBoost.
 
 | Part | Qty | Link | Notes |
 | --- | ---: | --- | --- |
@@ -88,7 +88,7 @@ This table is for the v7 case. The smaller v2 case needs no inserts and no glue;
 | CA (super) glue | a few drops | Any | Glues the v7 card plate's two pins into the cover. |
 | M2.5 flat washers, about 5 mm across | 2 | Any | One under each reader screw head, over the pad ring around the module's 3.35 mm holes. |
 | M3 flat washers, about 7 mm across | 4 | Any | One under each speaker screw head: the Gikfun's plate has 5.4 mm holes, wider than an M2.5 screw head. |
-| Printed case front, back, and knobs | 1 set | [Case STL files](../hardware/case/) | The three v7 parts (back case, front cover and card plate) or the three v2b parts, print-ready in [hardware/case/print](../hardware/case/print/), and two knobs. The [case README](../hardware/case/README.md) says which files have been printed. |
+| Printed case front, back, and knobs | 1 set | [Case STL files](../hardware/case/) | The three v7 parts (back case, front cover and card plate), the three v2a parts or the three v2b parts, print-ready in [hardware/case/print](../hardware/case/print/), and two knobs. The [case README](../hardware/case/README.md) says which files have been printed. |
 
 ## Availability Notes
 

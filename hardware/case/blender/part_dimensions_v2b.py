@@ -1,6 +1,6 @@
-# v2b, the suggested rework of v2 (15 Dec 2026): the speaker, the NFC reader and the PowerBoost live in the back shell, so the front
-# plate carries only the display; the PowerBoost faces the front and its PWR LED shows through one hole; the USB-C board stands
-# upright in the lower right corner and the amp moves. Run check_parts_fit_v2.py with DIMS_FILE=part_dimensions_v2b.py CASE_NAME=v2b.
+# v2b, the layout the builder chose on 15 Dec 2026, since 29 Dec with the Witty Pi 4 L3V7 power board in place of the PowerBoost 1000C (that
+# version is part_dimensions_v2a.py): the speaker, the NFC reader and every board live in the back shell, and the front plate carries
+# only the display and a 3 mm LED. Run check_parts_fit_v2.py with DIMS_FILE=part_dimensions_v2b.py CASE_NAME=v2b.
 #
 # Sizes (mm) and places of every part of the playBOX in the v2 case, for check_parts_fit_v2.py, which supplies the helpers used below
 # (box, ycyl, zcyl, yprism, zprism) and runs this file.
@@ -10,8 +10,9 @@
 #
 # The parts' own sizes are the ones part_dimensions_v7.py gives, with the same sources and the same assumptions (see its header):
 # the Pi Zero 2 W's mechanical drawing, Waveshare's e-Paper HAT pages, the Gikfun speaker's drawing, the KY-040 drawings, the
-# Adafruit board files (PowerBoost 1000C, MAX98357A, USB-C 5993), the builder's PN532 photo, the TimesKey card listing and the
-# button seller's listing. Only the places are new, and they follow the case model's parameters (solidcraft/playbox-case-v2.json).
+# Adafruit board files (MAX98357A, USB-C 5993), the builder's PN532 photo, the TimesKey card listing and the
+# button seller's listing. Only the places are new, and they follow the case model's parameters
+# (solidcraft/playbox-case-v2b.json). The Witty Pi's size is its maker's; where its parts sit was measured from the photo in its manual.
 import math
 
 W, H, D, T = 132.0, 101.0, 60.0, 2.5     # H was 96 until 15 Dec      # D was 52 until the builder asked for room for the Pi's and the knobs' wires
@@ -218,58 +219,81 @@ BATTERY = (7.3, 50.0, 60.0)                 # across (X), front to back (Y), tal
 BAT_ZB = 9.5                                # the shelf it stands on
 PLACE += [dict(name="battery_2500mAh", builder=lambda bm: box(bm, W - T - 0.05 - BATTERY[0], W - T - 0.05, BACK_IN - 0.05 - BATTERY[1], BACK_IN - 0.05, BAT_ZB + 0.05, BAT_ZB + 0.05 + BATTERY[2]), color=(0.15, 0.35, 0.95, 1))]
 
-# ---- PowerBoost 1000C at the front, under the reader, component side toward the front plate: x = PB_X0 + x_b, z = PB_Z0 + y_b
-# (micro-USB end at the left, pad row along the bottom, JST socket at the top, its opening facing up); its PWR LED is behind the
-# front's one LED hole; on two long posts and a support from the back wall ---------------------------------------------------------
-PB_L, PB_W, PB_T, PB_CORNER = 36.068, 22.86, 1.6, 2.54
-PB_X0, PB_Z0 = 72.5, 8.0
-PB_FACE = T + 11.64                          # its component side, toward the front plate (T + 7 until 19 Dec: posts 10% shorter, the LED further back)
-PB_BACK = PB_FACE + PB_T
-PB_PARTS = {"usba": (29.8, 44.1, 4.35, 19.15, 5.8), "jst": (6.67, 14.67, 14.8, 22.3, 6.0), "microusb": (-0.58, 5.37, 7.08, 15.4, 2.7), "inductor": (21.9, 26.9, 13.4, 18.4, 4.5)}
-PB_TAILS = ((1.8, 5.8, 7.2, 15.6, 2.6), (30.6, 35.1, 4.0, 19.5, 2.6), (11.9, 31.5, 0.3, 2.3, 1.5))
-PB_LEDS = {"PWR": (33.723, 1.556), "CHRG": (9.78, 1.14), "DONE": (6.22, 1.14), "LOW": (5.429, 20.861)}
+# ---- Witty Pi 4 L3V7 flat on the back wall under the Pi, component side toward the front plate (since 29 Dec): x = WP_X1 - u, z = WP_Z1 - v,
+# u from the battery socket's end, v from the 40-pin socket's edge. The board is 65 x 30 mm (its maker's figure) and its holes are the Pi
+# Zero's. The places of its parts were measured from the top and bottom photos in the maker's manual (page 8; 21.9 pixels to the mm, the
+# holes and the 2.54 mm pin rows agree with the Pi Zero's to 0.3 mm). Their heights are estimates: the maker gives 7 mm for the whole board.
+WP_X1, WP_Z1, WP_POST_H, WP_T = 115.1, 35.2, 4.0, 1.6
+WP_BACK = BACK_IN - WP_POST_H
+WP_FACE = WP_BACK - WP_T
+WP_PARTS = {"battery_socket": (0.0, 7.9, 11.4, 20.6, 6.0), "usbc_unused": (6.6, 15.6, 24.6, 32.0, 3.4), "inductor": (19.5, 26.6, 22.0, 30.0, 4.6),
+            "socket_40pin": (7.1, 57.9, 0.96, 6.04, 5.0), "switch": (59.0, 65.0, 13.2, 17.6, 3.6), "switch_lever": (65.0, 66.4, 14.0, 16.6, 2.2),
+            "small_parts": (8.5, 58.5, 7.0, 21.9, 2.8)}      # u0, u1, v0, v1, height
+WP_COL1 = 56.63                              # u of pins 1 and 2; pins 13 and 14 are six columns on. Leads go to pins 2, 3, 5, 7, 8, 9, 11, 14
+WP_SOCKET_H = WP_PARTS["socket_40pin"][4]
+WIRE_ROOM_WP = 13.0
+WP_PLUG = 5.5                                # room beyond the board's end for the battery's PH plug and the bend of its wires
 
 
-def _pb(xb0, xb1, yb0, yb1, y0, y1):
-    return lambda bm: box(bm, PB_X0 + min(xb0, xb1), PB_X0 + max(xb0, xb1), y0, y1, PB_Z0 + min(yb0, yb1), PB_Z0 + max(yb0, yb1))
+def _wp(u0, u1, v0, v1, y0, y1):
+    return lambda bm: box(bm, WP_X1 - max(u0, u1), WP_X1 - min(u0, u1), y0, y1, WP_Z1 - max(v0, v1), WP_Z1 - min(v0, v1))
 
 
-def _pb_board(bm):
-    x0, x1, z0, z1, r = PB_X0, PB_X0 + PB_L, PB_Z0, PB_Z0 + PB_W, PB_CORNER
-    pts = []
-    for cx, cz, a0 in ((x1 - r, z1 - r, 0.0), (x0 + r, z1 - r, 0.5), (x0 + r, z0 + r, 1.0), (x1 - r, z0 + r, 1.5)):
-        for k in range(15):
-            a = math.pi * (a0 + 0.5 * k / 14)
-            pts.append((cx + r * math.cos(a), cz + r * math.sin(a)))
-    yprism(bm, pts, PB_FACE, PB_BACK)
+def _wp_screws(bm):
+    for u, v in WP_SCREWS:
+        ycyl(bm, WP_X1 - u, WP_Z1 - v, 2.25, WP_FACE - 1.75, WP_FACE - 0.05)
+        ycyl(bm, WP_X1 - u, WP_Z1 - v, SHANK_R, WP_FACE - 0.05, WP_FACE + 5.95)
 
 
-def _pb_tails(bm):
-    for xb0, xb1, yb0, yb1, d in PB_TAILS:
-        _pb(xb0, xb1, yb0, yb1, PB_BACK, PB_BACK + d)(bm)
+def _wp_solder(bm):
+    """solder and wires on the back's 5V and GND pads (P2), on both sides of the SWITCH, GND, VOUT and CATHODE pads (P3), and the ends of the leads' pins"""
+    _wp(0.8, 3.8, 13.0, 20.4, WP_BACK, WP_BACK + 3.0)(bm)
+    _wp(26.6, 44.4, 27.0, 29.6, WP_BACK, WP_BACK + 2.0)(bm)
+    _wp(26.7, 44.4, 27.0, 29.6, WP_FACE - 3.0, WP_FACE)(bm)
+    _wp(WP_COL1 - 15.24 - 0.5, WP_COL1 + 0.5, 1.7, 5.3, WP_BACK, WP_BACK + 2.0)(bm)
 
 
-def _pb_screws(bm):
-    for xb, yb in ((2.54, 2.54), (2.54, 20.32)):
-        x, z = PB_X0 + xb, PB_Z0 + yb
-        ycyl(bm, x, z, 1.9, PB_FACE - 0.05 - 1.35, PB_FACE - 0.1)        # M2 pan head on the component side
-        ycyl(bm, x, z, 0.65, PB_FACE - 0.1, PB_FACE - 0.1 + 6.0)          # M2 x 6 shank (drawn inside the 1.7 mm pilot)
+WP_SCREWS = ((3.5, 3.5), (3.5, 26.5))        # M2.5 x 6; the other end is held by the shell's two hooks
+_wp_u = (WP_COL1 - 15.24 - 1.27, WP_COL1 + 1.27)
+PLACE += [
+    dict(name="witty_pcb", builder=lambda bm: yplate(bm, rect(WP_X1 - 65.0, WP_X1, WP_Z1 - 30.0, WP_Z1), [(WP_X1 - u, WP_Z1 - v, 1.375) for u in (3.5, 61.5) for v in (3.5, 26.5)], WP_FACE, WP_BACK),
+         group="witty", color=(0.12, 0.14, 0.2, 1), lift=(0, -0.05, 0)),
+    dict(name="witty_screws", builder=_wp_screws, group="witty", color=(0.55, 0.56, 0.60, 1)),
+    dict(name="witty_solder_keepout", builder=_wp_solder, group="witty", role="keepout", color=(1.0, 0.0, 0.5, 1), lift=(0, -0.05, 0)),
+    dict(name="witty_battery_plug_keepout", builder=_wp(-WP_PLUG, 0.0, 11.4, 20.6, WP_FACE - 6.0, WP_FACE), group="witty", role="keepout", color=(1.0, 0.0, 0.5, 1)),
+    dict(name="witty_plugs_keepout", builder=_wp(*_wp_u, 0.96, 6.04, WP_FACE - WP_SOCKET_H - DUPONT_H, WP_FACE - WP_SOCKET_H), group="witty", role="keepout", color=(1.0, 0.0, 0.5, 1)),
+    dict(name="witty_wire_room", builder=_wp(*_wp_u, 0.96, 6.04, WP_FACE - WP_SOCKET_H - DUPONT_H - WIRE_ROOM_WP, WP_FACE - WP_SOCKET_H - DUPONT_H), group="witty", role="wire_room", color=(1.0, 0.6, 0.8, 1)),
+] + [dict(name="witty_" + k, builder=_wp(*WP_PARTS[k][:4], WP_FACE - WP_PARTS[k][4], WP_FACE), group="witty",
+          color={"socket_40pin": (0.08, 0.08, 0.09, 1), "battery_socket": (0.93, 0.92, 0.86, 1), "small_parts": (0.3, 0.32, 0.38, 1)}.get(k, (0.72, 0.74, 0.78, 1)), lift=(0, -0.05, 0)) for k in WP_PARTS]
+
+# ---- the power light: a 3 mm LED (3.0 mm body, 3.8 mm flange, 5.3 mm long) lying in its holder on the front plate, right of the light hole -------
+LED_HOLE = (95.5, 11.5)                      # the light hole, centred under the card
+LED_AXIS_Y, LED_SEAT_X = T + 2.2, LED_HOLE[0] + 5.0 + 4.5       # its axis, and the front of its flange
+
+
+def _xcyl(bm, y, z, rad, x0, x1, seg=40):
+    pts = [(y + rad * math.cos(2 * math.pi * k / seg), z + rad * math.sin(2 * math.pi * k / seg)) for k in range(seg)]
+    _prism(bm, pts, lambda p: (x0, p[0], p[1]), lambda p: (x1, p[0], p[1]))
+
+
+def _led(bm):
+    x, y, z = LED_SEAT_X + 0.1, LED_AXIS_Y, LED_HOLE[1]
+    _xcyl(bm, y, z, 1.9, x, x + 1.0)
+    _xcyl(bm, y, z, 1.5, x - 2.8, x)
+    for k in range(4):                                       # the dome
+        a, b = math.pi / 2 * k / 4, math.pi / 2 * (k + 1) / 4
+        _xcyl(bm, y, z, 1.5 * math.cos(a), x - 2.8 - 1.5 * math.sin(b), x - 2.8 - 1.5 * math.sin(a))
 
 
 PLACE += [
-    dict(name="powerboost_1000c", builder=_pb_board, group="powerboost", color=(0.9, 0.2, 0.2, 1), lift=(0, -0.05, 0)),
-    dict(name="powerboost_tails", builder=_pb_tails, group="powerboost", role="keepout", color=(1.0, 0.0, 0.5, 1), lift=(0, -0.05, 0)),
-    dict(name="powerboost_screws", builder=_pb_screws, group="powerboost", color=(0.55, 0.56, 0.60, 1)),
-] + [dict(name="powerboost_" + k, builder=_pb(*PB_PARTS[k][:4], PB_FACE - PB_PARTS[k][4], PB_FACE), group="powerboost", color=(0.72, 0.74, 0.78, 1), lift=(0, -0.05, 0)) for k in PB_PARTS]
-# the battery's JST plug goes into the socket from above: keep 6 mm above the socket free
-PLACE += [dict(name="powerboost_jst_plug_keepout", builder=_pb(6.67, 14.67, 22.3, 22.3 + 6.0, PB_FACE - 6.0, PB_FACE), group="powerboost", role="keepout", color=(1.0, 0.0, 0.5, 1))]
-LED_PWR = (PB_X0 + PB_LEDS["PWR"][0], PB_Z0 + PB_LEDS["PWR"][1])       # the PWR LED (the front's light hole was centred here until 19 Dec)
-LED_HOLE = (95.5, 11.5)      # since 19 Dec: the light hole, centred under the card, away from the LED so only its glow shows
+    dict(name="led_3mm", builder=_led, group="led", color=(0.75, 0.9, 1.0, 1)),
+    dict(name="led_wires_keepout", builder=lambda bm: box(bm, LED_SEAT_X + 1.2, LED_SEAT_X + 16.0, LED_AXIS_Y - 0.6, LED_AXIS_Y + 2.0, LED_HOLE[1] - 1.6, LED_HOLE[1] + 1.6), group="led", role="keepout", color=(1.0, 0.0, 0.5, 1)),
+]
 
-# ---- the USB-C board (Adafruit 5993), component side toward the back wall, receptacle through it: x = UC_X0 + x_b, z = UC_Z0 - y_b -----
-UC_X0, UC_Z0, UC_POST_H = 79.55, 5.0, 7.8      # v2b: upright behind the PowerBoost (since 24 Dec; behind the speaker before), x = UC_X0 + y_b, z = UC_Z0 + x_b
+# ---- the USB-C board (Adafruit 5993), component side toward the back wall, receptacle through it: x = UC_X0 + x_b, z = UC_Z1 - y_b -----
+UC_X0, UC_Z1, UC_POST_H = 89.4, 51.4, 7.8       # v2b: on its side above the Witty Pi's right-hand end (since 29 Dec; upright behind the PowerBoost before)
 UC_FACE = BACK_IN - UC_POST_H
-UC_C = (UC_X0 + 7.62, UC_Z0 + 15.24)
+UC_C = (UC_X0 + 15.24, UC_Z1 - 7.62)
 
 
 def _stadium(cx, cz, w, h, n=14):
@@ -286,15 +310,15 @@ def _stadium(cx, cz, w, h, n=14):
 
 def _uc_screws(bm):
     for xb, yb in ((2.54, 2.54), (27.94, 12.7)):
-        x, z = UC_X0 + yb, UC_Z0 + xb
+        x, z = UC_X0 + xb, UC_Z1 - yb
         ycyl(bm, x, z, 2.25, UC_FACE - 1.57 - 1.75, UC_FACE - 1.57 - 0.05)
         ycyl(bm, x, z, SHANK_R, UC_FACE - 1.57 - 0.05, UC_FACE - 1.57 + 5.95)
 
 
 PLACE += [
-    dict(name="usbc_pcb", builder=lambda bm: yplate(bm, rect(UC_X0, UC_X0 + 15.24, UC_Z0, UC_Z0 + 30.48), [(UC_X0 + yb, UC_Z0 + xb, 1.25) for xb in (2.54, 27.94) for yb in (2.54, 12.7)], UC_FACE - 1.57, UC_FACE),
+    dict(name="usbc_pcb", builder=lambda bm: yplate(bm, rect(UC_X0, UC_X0 + 30.48, UC_Z1 - 15.24, UC_Z1), [(UC_X0 + xb, UC_Z1 - yb, 1.25) for xb in (2.54, 27.94) for yb in (2.54, 12.7)], UC_FACE - 1.57, UC_FACE),
          group="usbc", color=(0.8, 0.2, 0.2, 1), lift=(0, -0.05, 0)),
-    dict(name="usbc_receptacle", builder=lambda bm: yprism(bm, [(UC_C[0] - (z - UC_C[1]), UC_C[1] + (x - UC_C[0])) for x, z in _stadium(UC_C[0], UC_C[1], 8.94, 3.16)], UC_FACE, UC_FACE + 9.3), group="usbc", color=(0.7, 0.7, 0.7, 1), lift=(0, -0.05, 0)),
+    dict(name="usbc_receptacle", builder=lambda bm: yprism(bm, _stadium(UC_C[0], UC_C[1], 8.94, 3.16), UC_FACE, UC_FACE + 9.3), group="usbc", color=(0.7, 0.7, 0.7, 1), lift=(0, -0.05, 0)),
     dict(name="usbc_screws", builder=_uc_screws, group="usbc", color=(0.55, 0.56, 0.60, 1)),
 ]
 # since 24 Dec: header pins on the board's front face, in both of its 8-pad rows (y_b 2.54 and 12.7, x_b 6.35 to 24.13), each with a
@@ -303,7 +327,7 @@ WIRE_ROOM_UC = 13.0
 
 
 def _uc_rows(y0, y1):
-    return lambda bm: [box(bm, UC_X0 + yb - 1.27, UC_X0 + yb + 1.27, y0, y1, UC_Z0 + 6.35 - 1.27, UC_Z0 + 24.13 + 1.27) for yb in (2.54, 12.7)]
+    return lambda bm: [box(bm, UC_X0 + 6.35 - 1.27, UC_X0 + 24.13 + 1.27, y0, y1, UC_Z1 - yb - 1.27, UC_Z1 - yb + 1.27) for yb in (2.54, 12.7)]
 
 
 _uc_plug = UC_FACE - 1.57 - 2.54 - DUPONT_H
@@ -313,7 +337,7 @@ PLACE += [
 ]
 
 # ---- the amp (MAX98357A), component side toward the front: x = AMP_X0 - x_b, z = AMP_Z0 - y_b (header along the top edge) ---------------
-AMP_X0, AMP_Z0, AMP_POST_H = 103.78, 70.0, 4.0     # v2b (since 15 Dec): between the knob boards' screw paths, above the reader's lower post
+AMP_X0, AMP_Z0, AMP_POST_H = 103.78, 75.0, 4.0     # v2b (since 15 Dec): between the knob boards' screw paths; 5 mm higher since 29 Dec, for the USB-C board under it
 AMP_BACK = BACK_IN - AMP_POST_H
 AMP_FACE = AMP_BACK - 1.57
 AMP = dict(pcb=(17.78, 19.05), terminal=(5.39, 12.39, 12.4, 19.4, 8.5), header=(0.0, 17.78, 1.27, 3.81, 2.5))
@@ -456,9 +480,9 @@ def _front_paths(points, head_y):
 
 PLACE += [
     dict(name="driver_pi", builder=_front_paths([(pi_x(3.5), pi_z(3.5)), (pi_x(61.5), pi_z(26.5))], PI_FACE - 1.8), role="driver", color=(0.2, 0.9, 0.9, 1)),
-    dict(name="driver_usbc", builder=_front_paths([(UC_X0 + yb, UC_Z0 + xb) for xb, yb in ((2.54, 2.54), (27.94, 12.7))], UC_FACE - 1.57 - 1.8), role="driver", color=(0.2, 0.9, 0.9, 1)),
+    dict(name="driver_usbc", builder=_front_paths([(UC_X0 + xb, UC_Z1 - yb) for xb, yb in ((2.54, 2.54), (27.94, 12.7))], UC_FACE - 1.57 - 1.8), role="driver", color=(0.2, 0.9, 0.9, 1)),
     dict(name="driver_amp", builder=_front_paths([(AMP_X0 - 2.54, AMP_Z0 - 16.51)], AMP_FACE - 1.8), role="driver", color=(0.2, 0.9, 0.9, 1)),
-    dict(name="driver_powerboost", builder=_front_paths([(PB_X0 + 2.54, PB_Z0 + 2.54), (PB_X0 + 2.54, PB_Z0 + 20.32)], PB_FACE - 1.45), role="driver", color=(0.2, 0.9, 0.9, 1)),
+    dict(name="driver_witty", builder=_front_paths([(WP_X1 - u, WP_Z1 - v) for u, v in WP_SCREWS], WP_FACE - 1.8), role="driver", color=(0.2, 0.9, 0.9, 1)),
     dict(name="driver_reader", builder=_front_paths(READER_HOLES_XZ, _rd_y0 - 2.25), role="driver", color=(0.2, 0.9, 0.9, 1)),
     dict(name="driver_speaker", builder=_front_paths(SPK_SCREWS, SPK_FRONT - 2.35), role="driver", color=(0.2, 0.9, 0.9, 1)),
 ]

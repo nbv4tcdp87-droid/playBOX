@@ -8,13 +8,14 @@
 | --- | --- | --- | --- |
 | **v7, as printed** | [print/v7-as-printed/](print/v7-as-printed/) | The first set, from early December 2026. The player in use was printed from these files. | [v7 guide](../../docs/case-build-guide.md) |
 | **v7, with fixes** | [back case](print/playbox-v7-back-case.stl), [front cover](print/playbox-v7-front-cover.stl), [card plate](print/playbox-v7-card-plate.stl) | Not printed yet. See the changes below. | [v7 guide](../../docs/case-build-guide.md) |
-| **v2b, the smaller case** | [back shell](print/playbox-v2b-back-shell.stl), [front plate](print/playbox-v2b-front-plate.stl), [card plate](print/playbox-v2b-card-plate.stl) | An early print led to fixes; the files as they are now have not been printed. | [v2b guide](../../docs/case-build-guide-v2.md) |
+| **v2b, the smaller case, for the Witty Pi** | [back shell](print/playbox-v2b-back-shell.stl), [front plate](print/playbox-v2b-front-plate.stl), [card plate](print/playbox-v2b-card-plate.stl) | Not printed yet. | [v2b guide](../../docs/case-build-guide-v2.md) |
+| **v2a, the smaller case, for the PowerBoost** | [back shell](print/playbox-v2a-back-shell.stl), [front plate](print/playbox-v2a-front-plate.stl), [card plate](print/playbox-v2a-card-plate.stl) | An early print led to fixes; the files as they are now have not been printed. | [v2a guide](../../docs/case-build-guide-v2a.md) |
 
 You also need two knobs: ones you buy, or [playbox-case-knob-v5.stl](stl/playbox-case-knob-v5.stl) printed twice.
 
-Every file in `print/` is already turned the way it prints, and none needs supports. Use at least three perimeters. PETG suits v2b better than PLA, because its card holders are printed springs. Do not mix parts from different sets.
+Every file in `print/` is already turned the way it prints, and none needs supports. Use at least three perimeters. PETG suits v2a and v2b better than PLA, because their card holders are printed springs. Do not mix parts from different sets; only the card plate is the same in v2a and v2b.
 
-**Both cases are made for the PowerBoost 1000C. Neither has a mount for the Witty Pi 4 L3V7 yet.**
+**Choose the case by the power board:** v7 and v2a are made for the PowerBoost 1000C, v2b for the Witty Pi 4 L3V7. v2b's mount was drawn from the maker's outline and the photo in the board's manual, so check the real board's holes against a Pi Zero's before you print the back shell.
 
 ## What changed in v7 since it was printed
 

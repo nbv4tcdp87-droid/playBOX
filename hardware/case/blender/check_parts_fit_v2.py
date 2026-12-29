@@ -10,7 +10,8 @@ room kept in front of each Dupont plug for its wires to bend away ("wire_room" p
 file may also give screwdriver paths ("driver" parts), which are checked against the back shell alone and reported as BLOCKED.
 
 Environment variables: STL_DIR (default ../stl; it reads playbox-case-back-NAME.stl, playbox-case-front-NAME.stl and
-playbox-case-card-plate-NAME.stl from it), CASE_NAME (NAME, default v2; v2b for the suggested rework, with DIMS_FILE=part_dimensions_v2b.py), DIMS_FILE (default part_dimensions_v2.py next to this script), OUT_DIR (default
+playbox-case-card-plate-NAME.stl from it), CASE_NAME (NAME, default v2; v2b for the chosen layout, with DIMS_FILE=part_dimensions_v2b.py;
+v2a for its PowerBoost version, with DIMS_FILE=part_dimensions_v2a.py), DIMS_FILE (default part_dimensions_v2.py next to this script), OUT_DIR (default
 fit-check-output-v2 next to this script), RENDER=0 to skip the previews, REPORT_BELOW_MM (default 0) to also list pairs of parts
 closer than that, and PARTS_GLB=path.glb to also write every part as a glTF file (with a .json naming each part's group), with
 PARTS_ONLY=1 to stop after writing it.
