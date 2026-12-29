@@ -1,0 +1,11 @@
+[Unit]
+Description=playBOX shutdown request watcher
+
+[Path]
+# The display service runs as an ordinary user, so it writes this file to ask for a power off.
+# Any change wakes the handler, but the handler only powers off for a fresh request from this boot.
+PathChanged=/home/playbox/.local/state/playbox/shutdown-request
+Unit=playbox-poweroff.service
+
+[Install]
+WantedBy=multi-user.target

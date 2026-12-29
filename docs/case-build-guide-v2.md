@@ -1,0 +1,128 @@
+# Building the v2 case
+
+The v2 case holds the same parts as the [v7 case](case-build-guide.md) in about 60% of the space, and goes together with no heat-set inserts and no glue. This guide builds **v2b**, the layout the builder chose on 15 December 2026: everything with wires is fitted in the back shell, and the front plate carries only the e-paper display. It covers printing, fitting every part and closing. The wiring itself (which wire goes to which pin) is the same as for v7 and is in the [install guide](raspberry-pi-zero-2w-install.md#wire-the-hardware). The model and its notes are in [hardware/case/](../hardware/case/DESIGN-NOTES.md#v2-a-smaller-case-that-needs-no-inserts).
+
+It is written from the case model. An early v2b print led to fixes, and the files as they are now have not been printed or built, so treat the first build as a test fit. **The case is laid out for the PowerBoost 1000C: it has no mount for the Witty Pi yet.** The section [Not tried yet](#not-tried-yet) lists what to check.
+
+![The v7 case (left) and the v2 case (right) at the same scale, each with its card plate in blue](../hardware/case/images/case-v2-vs-v7.jpg)
+
+## What changed from v7
+
+| | v7 | v2 (v2b layout) |
+| --- | --- | --- |
+| Outside size (with the card plate) | 170 x 100 x 80.4 mm, 1.37 litres | 132 x 101 x 62.4 mm, and a 7 mm wide card pocket on the left side: 0.85 litres (62%) |
+| Plastic in the three printed parts | 251.0 cm³ | 161.7 cm³ (64%) |
+| Heat-set inserts | 26, some pressed 65 mm down inside the case and four upside down | none: every screw cuts its own thread in a plain pilot hole |
+| Screws | 26, in four lengths | 22: fifteen M2.5 x 6, five M2.5 x 10, two M2 x 6 |
+| Glue | CA glue on the card plate's pins, hot glue on the display, foam or glue in the speaker chamber's wire slot | none |
+| What hangs on wires when the case is open | the display and the reader on the cover | only the display, on its own 8-pin cable |
+| Fitting order | the battery before the PowerBoost, the amp before the speaker, the amp's wires through the slot before the Pi | back to front: the boards on the back wall before the PowerBoost and the reader in front of them |
+| How deep you reach | posts 65 mm down from the open front | about 52 mm at most |
+| Room for the wires | | 15 mm clear in front of the Pi's header plugs, 8 mm in front of the amp's; the knob boards' wires bend up into the space in front of their plugs, 8.5 mm deep and 10 mm tall; the display's cable has 13.7 mm above the board for its plug and bend |
+| Room for the screwdriver | | every screw can be reached straight on with the parts behind it fitted; the knob boards' screws, driven up from below, have 45 mm of clear room under them, enough for a short driver |
+
+What stays the same: the card slides into a card plate on the front, the e-paper display shows through a window above the speaker grille, the two knobs and the power button are on the top, the USB-C charging port is on the back, and the Pi's USB and HDMI ports can be reached through two openings in the top.
+
+![The v2 case closed, with a card in its slot, the knobs and the power button on top](../hardware/case/images/case-v2-outside.jpg)
+
+What is different to use: the power button is between the two knobs, toward the front. The knobs are 32 mm apart, not 35, and further back on the top. One small hole in the front, centred below the card, glows with the PowerBoost's blue PWR light. The LED itself is off to one side and further back, so you see its glow, not the bright LED (v7's hole showed the red LOW light directly). The battery stands against the right-hand wall, opposite the speaker, so the player is balanced.
+
+**The card in the slot** is held by a spring: a thin arm cut into the card plate's right-hand strip presses on the card's edge. Push the card down past a light resistance, and pull it straight up to take it out.
+
+**Spare cards**, one to three of them, stand on end in a pocket on the left side. A springy leaf inside it presses them flat against the case, so one card is held as well as three. Push them down between the leaf and the case; about 48 mm of each card stands above the pocket to grip.
+
+![The empty case: the pocket with its leaf spring on the left side, and the spring arm in the card plate's right-hand strip](../hardware/case/images/case-v2-card-springs.jpg)
+
+## What you need
+
+Printed parts (files in [hardware/case/print/](../hardware/case/print/), each already turned the way it prints):
+
+| Part | File | How it prints |
+| --- | --- | --- |
+| Back shell | [playbox-v2b-back-shell.stl](../hardware/case/print/playbox-v2b-back-shell.stl) | on its back wall, open side up, no supports (139 x 101 mm, 60 mm tall) |
+| Front plate | [playbox-v2b-front-plate.stl](../hardware/case/print/playbox-v2b-front-plate.stl) | on its outside face, no supports (9.5 mm tall) |
+| Card plate | [playbox-v2b-card-plate.stl](../hardware/case/print/playbox-v2b-card-plate.stl) | on its front face, its peg pointing up, no supports (8.4 mm tall) |
+| Two knobs | the ones you bought (the knob holes are 5/8 in, 15.9 mm), or [playbox-case-knob-v5.stl](../hardware/case/stl/playbox-case-knob-v5.stl) printed twice | |
+
+The `playbox-v2-*` files in the same folder are the first v2 layout, with the speaker and the reader on the front plate; do not mix their parts with v2b's.
+
+Print with at least three perimeters (four is better), so every screw has solid plastic to cut its thread in. PETG is the better choice, because two parts of the case are now springs: PLA is more brittle and loses its spring sooner when it is kept bent. The longest bridges are the two port openings in the top (13 and 18 mm) and the card pocket's front lip (5 mm); the only overhangs are small 45-degree slopes and 1 mm lips.
+
+Fasteners and supplies:
+
+| Item | How many | Where |
+| --- | ---: | --- |
+| M2.5 x 6 mm screws, pan head | 15 | the two knob boards 4, the Pi 2, the USB-C board 2, the amp 1, the NFC reader 2, the speaker 3, the top of the card plate's left-hand strip 1 |
+| M2.5 x 10 mm screws, button or pan head | 5 | the four corners of the case, and the card plate's lower left-hand corner |
+| M2 x 6 mm screws, pan head | 2 | the PowerBoost (its holes are too small for M2.5) |
+| M3 flat washers, about 7 mm across | 3 | under the speaker's screw heads |
+| M2.5 flat washers, about 5 mm across | 2 | under the NFC reader's screw heads |
+| Adhesive feet, 13 mm | 4 | the four round recesses under the case |
+
+Tools: a small Phillips or hex driver to suit your screws, and a short one (45 mm or less from tip to end, such as a bit in a finger driver) for the knob boards; a soldering iron for the power wires; a hobby knife; a multimeter.
+
+**Screws into plastic.** Every hole a screw goes into is a 2.2 mm pilot hole (1.7 mm for the two M2 screws). The first time, drive the screw in slowly and straight: it cuts its own thread. Stop as soon as the part is held; one more firm quarter turn strips the thread. To take a screw out and put it back, turn it backwards first until you feel it drop into its thread. If a thread does strip, a drop of CA glue in the hole, left to set, gives it a new one.
+
+## 1. Check the prints
+
+- Hold your micro-USB adapter and mini-HDMI plug against the two openings in the top (13 x 9 and 18 x 12 mm, the same as v7). They leave 0.5 mm round the plug sizes the design assumes.
+- Try the power button in its 12.2 mm hole and your knobs on the 5/8 in holes. If the button's hole is tight, open it with a 12 mm drill.
+- Free the two springs if their first layers have stuck to what is beside them: run a thin blade down the slot behind the card plate's arm, and between the pocket's leaf and the case (0.4 mm apart at the narrowest). Each should move with a light push of a finger.
+- Slide an NFC card into the card plate's channel from the top, with the plate face down on the table and a finger on the card to keep it flat: it should go in freely at first, then push the spring arm aside, and stay put when you let go.
+- Clean any strings out of the pilot holes and the port openings with the hobby knife.
+
+## 2. The back shell
+
+Lay the shell on its back, open side up, with the top wall (the one with the knob holes) away from you. Work from the back wall forward: the boards on the back wall first, then the speaker, the reader and the PowerBoost, which stand in front of them.
+
+![Inside the back shell, seen from the open front: the Pi top left, the knob boards and the power button top right, the speaker lower left, the NFC reader and the PowerBoost under it on the right, the battery on edge against the right-hand wall](../hardware/case/images/case-v2-inside.jpg)
+
+1. **Feet.** Stick the four feet into the round recesses under the case.
+2. **Power button** (battery build). Take its nut off, feed its wires in through the hole between the two knob holes, push the button in until its head sits on the top, and tighten the nut from inside. POWER is cut into the top in front of it.
+3. **Knob boards.** Each KY-040 hangs under the top wall from a hanger with two posts, each with a pilot hole. Put its shaft up through the knob hole (5/8 in), with its 5-pin header toward the open front, and fasten it with two M2.5 x 6 screws driven up from below, with the short driver. SELECT is the left knob and VOLUME the right one; the labels are cut into the top in front of them. Push a knob onto each shaft. The two holes are 16.9 mm apart and 8.3 mm to the left of the shaft, as v5's and v7's posts were; some KY-040 boards have holes 13.75 mm apart instead, so check yours.
+4. **Pi.** Its component side faces you, its USB and HDMI ports face the top wall and its header runs along its lower edge, as in v7. Lay it on its four posts, so the pins on two of them go through its upper-left and lower-right holes, and fasten its upper-right and lower-left holes with M2.5 x 6 screws. Nothing stands in front of its header, so the jumper wires can bend away from their plugs. Its microSD card is at its right-hand end; to change the card later, use tweezers, because the Select knob's board is close beside it.
+5. **USB-C board.** It stands upright on the back wall low on the right, where the PowerBoost will go in front of it, **component side down**. If you use jumper wires, first solder its header pins on so they stand up from the side that will face you. Push its receptacle into the upright slot in the back wall, so its two pins go through two of its holes, and fasten the other two with M2.5 x 6 screws. Plug or solder a wire to `VBUS` and one to `GND` (either row; both are at the top end), about 8 cm each. In front of the board there are 29 mm to the PowerBoost: enough for a plug standing straight on its pin and 13 mm for its wire to bend. (It must go in before the PowerBoost, which covers it.)
+6. **Amp.** On the back wall in the middle, component side up (toward you), header along its top edge and terminal block at the bottom. Lay it on its two posts, the pin through its left-hand hole, and fasten the right-hand one with an M2.5 x 6 screw (before the reader, which covers it). Leave its speaker terminals open for now.
+7. **Battery** (battery build). It stands on edge against the right-hand wall. Slide it into its bay from the open front, between the wall and the bay's inner wall, until it stands against the back wall on the bay's shelf, its lead at the top, where the bay leaves 1.5 mm for it. When the case is closed, a pad on the front plate stops just short of its front edge, so it cannot slide out.
+8. **PowerBoost** (battery build). It sits at the front, low on the right, **component side up** (toward you), micro-USB end at the left, pad row along the bottom and JST socket along the top. Plug the battery's JST plug into it first, from above (check the polarity). Then lay it on its two long posts at the left-hand end and the support near its USB-A end, and fasten it with the two M2 x 6 screws. Its blue PWR light is then about 11 mm to the right of the small hole in the front and 14 mm behind it, out of sight: the hole shows only its glow. Solder its wires to its pads, which face you: the USB-C board, right behind it, to `USB` and `GND` (solder these two before you screw the PowerBoost down, and fold their slack into the gap between the boards), the button to `EN` and `GND`, and its `5V` wire to the Pi's pin 2, as [battery.md](battery.md) and the install guide describe.
+9. **NFC reader.** Set its two mode switches to I2C and solder its four wires to its I2C pads first. It sits on two long posts from the back wall, above the PowerBoost, **flat side up** (toward you), its I2C pads on the right-hand edge: lay it on the posts and fasten it with two M2.5 x 6 screws, each with an M2.5 washer, through its two mounting holes. Its flat back is then 3 mm behind the front plate, so a card in the slot is about 6 mm from it (9 mm in v7). Take its wires round the side of the board to the Pi.
+10. **Speaker.** Screw its two wires into the amp's terminal block (about 10 cm, twisted). Lower the speaker face up onto its three blocks, two on the floor and one on the left wall, and fasten it with three M2.5 x 6 screws, each with an M3 washer, through its lower left, lower right and upper left holes. Its fourth corner is held by a pad on the front plate when the case is closed.
+11. **Wiring.** Wire everything to the Pi's header as the [install guide](raspberry-pi-zero-2w-install.md#wire-the-hardware) shows. The runs are short: the amp's five wires about 5 cm; the knobs' plugs face the front and their wires bend up under the top wall and back to the Pi, about 12 to 15 cm; the reader's about 12 cm; the power wires from the PowerBoost to pins 2 and 9, about 12 to 15 cm; the button's two wires down to the PowerBoost, about 8 cm.
+
+## 3. The front plate
+
+Lay the front plate face down on a soft cloth, its top edge (the one beside the window) away from you. You are looking at its back, so its left and right are swapped: the display is on your right.
+
+![The back of the front plate, with the e-paper display in its holder](../hardware/case/images/case-v2-front-plate-inside.jpg)
+
+1. **E-paper display.** Glass down, its 8-pin connector toward the plate's top edge and the flex ribbon, folded round one end, on your left. Slide it in from the top edge until its bottom edge stands on the two stops. Its right-hand end (as you look at it) runs under the lip of the long end wall, which has a gap in its middle; its left-hand end, with the ribbon, drops past the short end wall, which stops just below the ribbon, and goes under that wall's lip. Both end walls stand 0.3 mm from the board, so it can shift only about half a millimetre sideways. Nothing else holds it yet: when the case is closed, two tabs on the shell's top wall, one toward each end, come down just above its top edge and reach behind it, so it cannot slide out. Plug its cable in.
+2. **Card plate.** Fit the display first, because the card plate's top screw comes through the plate just above it. Turn the front plate face up and set the card plate on its right-hand part, its holes over the front plate's. Start its peg in the hole beside the display window's lower corner, a snug fit, and press the strip down over it with a finger behind the plate, on the peg's socket, until the strip lies flat. Then drive two screws from the front: an M2.5 x 6 in the recessed hole at the top of the strip, beside the display window's upper corner, and an M2.5 x 10 in the plate's lower left-hand corner, into the boss on the back of the front plate. The top one cuts its thread in the front plate alone, which is only 2.5 mm thick, so stop as soon as the strip is tight against the plate. If the peg will not start, sand it lightly or clear the hole with a 3.2 mm drill bit. The end of the top screw stops the display sliding up while the case is open; to take the display out later, take that one screw out first. The card plate's two right-hand holes take two of the case screws when you close the case.
+
+The plate's other pads (for the speaker's corner, the reader's two free corners and the battery) only meet those parts when the case is closed.
+
+## 4. Close the case
+
+1. Test everything first, with the front plate laid face down in front of the shell and the display's cable connected to the Pi: the display, both knobs, the speaker, the NFC reader (with a card held against the reader), Wi-Fi and playback (the install guide's First Boot section).
+2. Tuck the wires away from the four corners and the edges.
+3. Lower the front plate straight on: the low rim on its back goes inside the shell's walls, and the display's top edge goes under the two tabs on the top wall. If the display has slid up in its holder, the tabs' sloping front edges push it back down onto its stops as the plate goes on; if the plate still will not sit down, lift it off and push the display down.
+4. Fit the four M2.5 x 10 screws in the corners, two on the left through the front plate and two on the right through the card plate as well, and tighten them in turn until the plate sits on the shell's edge all round.
+
+To open the case again, undo the four corner screws and lift the front plate straight off. Only the display comes with it, on its cable. The display stays in its holder while the case is open: the end walls' lips hold its back, and the end of the card plate's top screw stands just above its top edge.
+
+## Not tried yet
+
+The guide follows the case model; nothing below has been checked on a real build:
+
+- the screws cutting their own threads: 2.2 mm pilots for M2.5 and 1.7 mm for M2 are the usual sizes, but how tight they feel depends on your plastic and your printer;
+- the display holder: it is held in by its lips and, once the case is closed, the two tabs on the top wall. Since 19 December both end walls are 0.3 mm from the board and the tabs come 0.3 mm above it. How snug it is front to back depends on the glass, its tape and the board being 2.8 mm thick together, as the model assumes: if it rattles under the lips, say so, and the lips can come closer to the plate;
+- the speaker's surround, 2 mm from the front plate (6 mm in v7); at high volume, listen for it touching. The speaker no longer has a closed chamber of its own; the whole case is its enclosure, which can change the sound a little;
+- the reader and the PowerBoost on long, thin posts from the back wall: check that they sit firmly once screwed, and that a card reads with the reader 3 mm behind the plate and 3 mm to the right of the card's middle;
+- how brightly the PowerBoost's PWR light glows through the 3.2 mm hole now that the LED is out of sight (its place comes from the board's design file); if the glow is too faint to see, say so, and the hole can move closer to the LED;
+- the sizes of the parts, which are the same assumptions as in v7 (the KY-040 hole spacing, the power button's sizes, the cable plugs in the top openings, the speaker plate's cut corners);
+- the USB-C board's and the amp's mounting holes taking a 2.2 mm and a 2.0 mm printed pin;
+- the two card springs. By calculation the slot's arm presses on a 54 mm wide card with about 1.1 N in PETG (1.6 N in PLA), and the pocket's leaf with 2.1 N on one card and 5.3 N on three (3.1 and 8.0 N in PLA); at a guessed friction that holds a card with at least ten times its own weight, so it should not fall out upside down. Print the card plate first: it is small, and it shows whether the grip suits you. If it is too loose or too tight, say so: one number in the model sets it;
+- how well the springs keep their grip after months with a card in them, since plastic that stays bent slowly relaxes;
+- the card pocket's sizes: a card has 1 mm of play front to back, and there is room for three at 0.9 mm each (a card and its label). The nearest stored card is 78 mm from the NFC reader, well out of its usual range, but check once with the pocket full that the player reads only the card in its slot;
+- the card plate's left-hand strip held down by a screw at its top: on the first v2b print two short, loose pegs held the strip, and it lifted off the front plate and let the card out. The spring arm also pushes the card against that strip all the time. By calculation the screw keeps the strip flat even if the peg below it is loose. Its thread is only as long as the front plate is thick (2.5 mm): plenty for the pull on it, which is a few newtons at most, but easy to strip by overtightening. If it does strip, a drop of CA glue on the peg holds the strip instead.
+
+The fit check that placed every part, the room for the wires and the screwdriver's path to every screw is described in the [case notes](../hardware/case/DESIGN-NOTES.md#v2-a-smaller-case-that-needs-no-inserts).

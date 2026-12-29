@@ -1,0 +1,7 @@
+.pycache/
+__pycache__/
+*.pyc
+.DS_Store
+playbox-animated-*.jpg
+*.sc.bak
+*.blend1

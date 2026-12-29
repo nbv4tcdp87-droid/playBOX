@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1000" font-family="Helvetica, Arial, sans-serif">
+<rect width="1300" height="1000" fill="#ffffff"/>
+<text x="40" y="46" font-size="30" font-weight="700">Which pin is which: the Pi on your bench</text>
+<text x="40" y="76" font-size="17">Raspberry Pi Zero 2 WH, seen from above, microSD card slot at the LEFT, the 40 header pins along the TOP edge.</text>
+<rect x="80" y="380" width="1125" height="420" rx="18" fill="#e9f3ea" stroke="#3b6b45" stroke-width="3"/>
+<rect x="58" y="490" width="62" height="120" rx="4" fill="#cfd3d6" stroke="#666" stroke-width="2"/>
+<text x="126" y="546" font-size="16" fill="#333">micro</text>
+<text x="126" y="566" font-size="16" fill="#333">SD card</text>
+<text x="126" y="594" font-size="16" font-weight="700" fill="#b00020">pin 1 end</text>
+<text x="126" y="614" font-size="16" font-weight="700" fill="#b00020">(pins 1, 2)</text>
+<rect x="190" y="788" width="120" height="26" rx="4" fill="#cfd3d6" stroke="#666" stroke-width="2"/>
+<text x="250.0" y="778" font-size="16" text-anchor="middle" fill="#333">mini-HDMI</text>
+<rect x="360" y="788" width="100" height="26" rx="4" fill="#cfd3d6" stroke="#666" stroke-width="2"/>
+<text x="410.0" y="778" font-size="16" text-anchor="middle" fill="#333">USB (data)</text>
+<rect x="500" y="788" width="100" height="26" rx="4" fill="#cfd3d6" stroke="#666" stroke-width="2"/>
+<text x="550.0" y="778" font-size="16" text-anchor="middle" fill="#333">PWR IN</text>
+<text x="642.5" y="840" font-size="17" fill="#3b6b45" text-anchor="middle">The Pi's own PWR IN port stays empty in the finished player: power comes in on the 5 V header pins.</text>
+<rect x="208.0" y="398.0" width="880.0" height="88" rx="6" fill="#2b2b2b"/>
+<rect x="215" y="449" width="30" height="30" fill="#f09000" stroke="#fff" stroke-width="2"/>
+<text x="230" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#111">1</text>
+<line x1="230" y1="480" x2="230" y2="498" stroke="#f09000" stroke-width="2"/>
+<text transform="translate(225,504) rotate(90)" font-size="17" fill="#f09000" font-weight="600">3.3 V rail (all parts)</text>
+<circle cx="230" cy="420" r="15" fill="#d42a2a" stroke="#fff" stroke-width="2"/>
+<text x="230" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+<line x1="230" y1="404" x2="230" y2="372" stroke="#d42a2a" stroke-width="2"/>
+<text transform="translate(235,366) rotate(-90)" font-size="17" fill="#d42a2a" font-weight="600">5 V in (power)</text>
+<circle cx="274" cy="464" r="15" fill="#8a3fb0" stroke="#fff" stroke-width="2"/>
+<text x="274" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+<line x1="274" y1="480" x2="274" y2="498" stroke="#8a3fb0" stroke-width="2"/>
+<text transform="translate(269,504) rotate(90)" font-size="17" fill="#8a3fb0" font-weight="600">NFC reader  SDA</text>
+<circle cx="274" cy="420" r="15" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>
+<text x="274" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">4</text>
+<line x1="274" y1="404" x2="274" y2="372" stroke="#1f5fd1" stroke-width="2"/>
+<text transform="translate(279,366) rotate(-90)" font-size="17" fill="#1f5fd1" font-weight="600">Amp  VIN (5 V)</text>
+<circle cx="318" cy="464" r="15" fill="#8a3fb0" stroke="#fff" stroke-width="2"/>
+<text x="318" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">5</text>
+<line x1="318" y1="480" x2="318" y2="498" stroke="#8a3fb0" stroke-width="2"/>
+<text transform="translate(313,504) rotate(90)" font-size="17" fill="#8a3fb0" font-weight="600">NFC reader  SCL</text>
+<circle cx="318" cy="420" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
+<text x="318" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">6</text>
+<line x1="318" y1="404" x2="318" y2="372" stroke="#222222" stroke-width="2"/>
+<text transform="translate(323,366) rotate(-90)" font-size="17" fill="#222222" font-weight="600">GND rail (all parts)</text>
+<circle cx="362" cy="464" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="362" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">7</text>
+<line x1="362" y1="480" x2="362" y2="498" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(357,504) rotate(90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO4 (free)</text>
+<circle cx="362" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="362" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">8</text>
+<line x1="362" y1="404" x2="362" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(367,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO14 serial TX</text>
+<circle cx="406" cy="464" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
+<text x="406" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">9</text>
+<line x1="406" y1="480" x2="406" y2="498" stroke="#222222" stroke-width="2"/>
+<text transform="translate(401,504) rotate(90)" font-size="17" fill="#222222" font-weight="600">Power  GND</text>
+<circle cx="406" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="406" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">10</text>
+<line x1="406" y1="404" x2="406" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(411,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO15 serial RX</text>
+<circle cx="450" cy="464" r="15" fill="#8a5a4a" stroke="#fff" stroke-width="2"/>
+<text x="450" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">11</text>
+<line x1="450" y1="480" x2="450" y2="498" stroke="#8a5a4a" stroke-width="2"/>
+<text transform="translate(445,504) rotate(90)" font-size="17" fill="#8a5a4a" font-weight="600">Low-battery wire (LBO)</text>
+<circle cx="450" cy="420" r="15" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>
+<text x="450" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">12</text>
+<line x1="450" y1="404" x2="450" y2="372" stroke="#1f5fd1" stroke-width="2"/>
+<text transform="translate(455,366) rotate(-90)" font-size="17" fill="#1f5fd1" font-weight="600">Amp  BCLK</text>
+<circle cx="494" cy="464" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="494" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">13</text>
+<line x1="494" y1="480" x2="494" y2="498" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(489,504) rotate(90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO27 (free)</text>
+<circle cx="494" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="494" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">14</text>
+<line x1="494" y1="404" x2="494" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(499,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GND (spare)</text>
+<circle cx="538" cy="464" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="538" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">15</text>
+<line x1="538" y1="480" x2="538" y2="498" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(533,504) rotate(90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO22 (free)</text>
+<circle cx="538" cy="420" r="15" fill="#2e9e3a" stroke="#fff" stroke-width="2"/>
+<text x="538" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">16</text>
+<line x1="538" y1="404" x2="538" y2="372" stroke="#2e9e3a" stroke-width="2"/>
+<text transform="translate(543,366) rotate(-90)" font-size="17" fill="#2e9e3a" font-weight="600">E-paper  BUSY</text>
+<circle cx="582" cy="464" r="15" fill="#4a4a4a" stroke="#f09000" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="582" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">17</text>
+<line x1="582" y1="480" x2="582" y2="498" stroke="#c26a00" stroke-width="2"/>
+<text transform="translate(577,504) rotate(90)" font-size="17" fill="#c26a00" font-weight="600">3.3 V (spare)</text>
+<circle cx="582" cy="420" r="15" fill="#2e9e3a" stroke="#fff" stroke-width="2"/>
+<text x="582" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">18</text>
+<line x1="582" y1="404" x2="582" y2="372" stroke="#2e9e3a" stroke-width="2"/>
+<text transform="translate(587,366) rotate(-90)" font-size="17" fill="#2e9e3a" font-weight="600">E-paper  DC</text>
+<circle cx="626" cy="464" r="15" fill="#2e9e3a" stroke="#fff" stroke-width="2"/>
+<text x="626" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">19</text>
+<line x1="626" y1="480" x2="626" y2="498" stroke="#2e9e3a" stroke-width="2"/>
+<text transform="translate(621,504) rotate(90)" font-size="17" fill="#2e9e3a" font-weight="600">E-paper  DIN</text>
+<circle cx="626" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="626" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">20</text>
+<line x1="626" y1="404" x2="626" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(631,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GND (spare)</text>
+<circle cx="670" cy="464" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="670" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">21</text>
+<line x1="670" y1="480" x2="670" y2="498" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(665,504) rotate(90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO9 SPI MISO</text>
+<circle cx="670" cy="420" r="15" fill="#2e9e3a" stroke="#fff" stroke-width="2"/>
+<text x="670" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">22</text>
+<line x1="670" y1="404" x2="670" y2="372" stroke="#2e9e3a" stroke-width="2"/>
+<text transform="translate(675,366) rotate(-90)" font-size="17" fill="#2e9e3a" font-weight="600">E-paper  RST</text>
+<circle cx="714" cy="464" r="15" fill="#2e9e3a" stroke="#fff" stroke-width="2"/>
+<text x="714" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">23</text>
+<line x1="714" y1="480" x2="714" y2="498" stroke="#2e9e3a" stroke-width="2"/>
+<text transform="translate(709,504) rotate(90)" font-size="17" fill="#2e9e3a" font-weight="600">E-paper  CLK</text>
+<circle cx="714" cy="420" r="15" fill="#2e9e3a" stroke="#fff" stroke-width="2"/>
+<text x="714" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">24</text>
+<line x1="714" y1="404" x2="714" y2="372" stroke="#2e9e3a" stroke-width="2"/>
+<text transform="translate(719,366) rotate(-90)" font-size="17" fill="#2e9e3a" font-weight="600">E-paper  CS</text>
+<circle cx="758" cy="464" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="758" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">25</text>
+<line x1="758" y1="480" x2="758" y2="498" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(753,504) rotate(90)" font-size="17" fill="#6b6b6b" font-weight="600">GND (spare)</text>
+<circle cx="758" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="758" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">26</text>
+<line x1="758" y1="404" x2="758" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(763,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO7 SPI CE1</text>
+<circle cx="802" cy="464" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="802" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">27</text>
+<line x1="802" y1="480" x2="802" y2="498" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(797,504) rotate(90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO0 HAT ID (leave)</text>
+<circle cx="802" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="802" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">28</text>
+<line x1="802" y1="404" x2="802" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(807,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO1 HAT ID (leave)</text>
+<circle cx="846" cy="464" r="15" fill="#14958f" stroke="#fff" stroke-width="2"/>
+<text x="846" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">29</text>
+<line x1="846" y1="480" x2="846" y2="498" stroke="#14958f" stroke-width="2"/>
+<text transform="translate(841,504) rotate(90)" font-size="17" fill="#14958f" font-weight="600">Select knob  CLK</text>
+<circle cx="846" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="846" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">30</text>
+<line x1="846" y1="404" x2="846" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(851,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GND (spare)</text>
+<circle cx="890" cy="464" r="15" fill="#14958f" stroke="#fff" stroke-width="2"/>
+<text x="890" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">31</text>
+<line x1="890" y1="480" x2="890" y2="498" stroke="#14958f" stroke-width="2"/>
+<text transform="translate(885,504) rotate(90)" font-size="17" fill="#14958f" font-weight="600">Select knob  DT</text>
+<circle cx="890" cy="420" r="15" fill="#0b6d8a" stroke="#fff" stroke-width="2"/>
+<text x="890" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">32</text>
+<line x1="890" y1="404" x2="890" y2="372" stroke="#0b6d8a" stroke-width="2"/>
+<text transform="translate(895,366) rotate(-90)" font-size="17" fill="#0b6d8a" font-weight="600">Volume knob  CLK</text>
+<circle cx="934" cy="464" r="15" fill="#14958f" stroke="#fff" stroke-width="2"/>
+<text x="934" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">33</text>
+<line x1="934" y1="480" x2="934" y2="498" stroke="#14958f" stroke-width="2"/>
+<text transform="translate(929,504) rotate(90)" font-size="17" fill="#14958f" font-weight="600">Select knob  SW</text>
+<circle cx="934" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="934" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">34</text>
+<line x1="934" y1="404" x2="934" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(939,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GND (spare)</text>
+<circle cx="978" cy="464" r="15" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>
+<text x="978" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">35</text>
+<line x1="978" y1="480" x2="978" y2="498" stroke="#1f5fd1" stroke-width="2"/>
+<text transform="translate(973,504) rotate(90)" font-size="17" fill="#1f5fd1" font-weight="600">Amp  LRC</text>
+<circle cx="978" cy="420" r="15" fill="#0b6d8a" stroke="#fff" stroke-width="2"/>
+<text x="978" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">36</text>
+<line x1="978" y1="404" x2="978" y2="372" stroke="#0b6d8a" stroke-width="2"/>
+<text transform="translate(983,366) rotate(-90)" font-size="17" fill="#0b6d8a" font-weight="600">Volume knob  DT</text>
+<circle cx="1022" cy="464" r="15" fill="#0b6d8a" stroke="#fff" stroke-width="2"/>
+<text x="1022" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">37</text>
+<line x1="1022" y1="480" x2="1022" y2="498" stroke="#0b6d8a" stroke-width="2"/>
+<text transform="translate(1017,504) rotate(90)" font-size="17" fill="#0b6d8a" font-weight="600">Volume knob  SW</text>
+<circle cx="1022" cy="420" r="15" fill="#4a4a4a" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 3"/>
+<text x="1022" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">38</text>
+<line x1="1022" y1="404" x2="1022" y2="372" stroke="#6b6b6b" stroke-width="2"/>
+<text transform="translate(1027,366) rotate(-90)" font-size="17" fill="#6b6b6b" font-weight="600">GPIO20 I2S DIN</text>
+<circle cx="1066" cy="464" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
+<text x="1066" y="469" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">39</text>
+<line x1="1066" y1="480" x2="1066" y2="498" stroke="#222222" stroke-width="2"/>
+<text transform="translate(1061,504) rotate(90)" font-size="17" fill="#222222" font-weight="600">Amp  GND</text>
+<circle cx="1066" cy="420" r="15" fill="#1f5fd1" stroke="#fff" stroke-width="2"/>
+<text x="1066" y="425" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">40</text>
+<line x1="1066" y1="404" x2="1066" y2="372" stroke="#1f5fd1" stroke-width="2"/>
+<text transform="translate(1071,366) rotate(-90)" font-size="17" fill="#1f5fd1" font-weight="600">Amp  DIN</text>
+<text x="212" y="560" font-size="0"></text>
+<path d="M 220 522 Q 170 594 160 614" fill="none" stroke="#111" stroke-width="0"/>
+<text x="40" y="866" font-size="17" fill="#222">Dashed white rings: not used by this build. "free" = no other job on that pin. "spare" = the second 3.3 V pin, or another ground pin.</text>
+<text x="40" y="892" font-size="17" fill="#222">The serial, SPI, I2S and HAT ID pins have a built-in job: use them only if you do not need that job (HAT ID pins: leave alone).</text>
+<text x="40" y="922" font-size="17" fill="#222">Pin 1 is the SQUARE pad, at the end of the header nearest the microSD slot. Pin 2 is right next to it, toward the board's edge.</text>
+<text x="40" y="948" font-size="17" fill="#222">Odd pins (1, 3, 5 ...) are the row nearer the middle of the board; even pins (2, 4, 6 ...) are the row at the edge. Count up away from pin 1.</text>
+<text x="40" y="974" font-size="17" fill="#222">In the finished case the Pi is turned half a turn (header on the lower edge, SD card on the right): turn this page upside down to see it that way.</text>
+</svg>

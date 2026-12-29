@@ -1,0 +1,20 @@
+[Unit]
+Description=playBOX setup web page and Wi-Fi manager
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/playbox/playbox
+Environment=PLAYBOX_CONFIG_DIR=/home/playbox/.config/playbox
+Environment=PLAYBOX_STATE_DIR=/home/playbox/.local/state/playbox
+Environment=PLAYBOX_MEDIA_DIR=/home/playbox/playbox-media
+Environment=PLAYBOX_GAMES_DIR=/home/playbox/playbox-games
+Environment=PLAYBOX_VIDEOS_DIR=/home/playbox/playbox-videos
+Environment=PLAYBOX_STORAGE_OWNER=playbox
+ExecStart=/usr/bin/python3 -m playbox.setup_server --ensure-wifi
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

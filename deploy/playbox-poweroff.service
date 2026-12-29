@@ -1,0 +1,7 @@
+[Unit]
+Description=Power off after a playBOX shutdown request
+
+[Service]
+Type=oneshot
+# The handler ignores the change unless the request inside is fresh and from this boot.
+ExecStart=/usr/bin/python3 /usr/local/sbin/playbox-poweroff /home/playbox/.local/state/playbox/shutdown-request

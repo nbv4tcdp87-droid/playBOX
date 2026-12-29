@@ -1,0 +1,5 @@
+# Installed by `install-raspberry-pi.sh --with-tv` as /etc/sudoers.d/playbox-tv.
+# While a game or video is on the TV, the player stops the setup page and its port 80 proxy to leave the memory and the
+# processor to the emulator or video player, and starts them again afterwards. Stopping a system service needs root, so
+# the service user may run exactly these four commands, and nothing else, without a password.
+playbox ALL=(root) NOPASSWD: /usr/bin/systemctl stop playbox-port80-forward.service, /usr/bin/systemctl start playbox-port80-forward.service, /usr/bin/systemctl stop playbox-setup.service, /usr/bin/systemctl start playbox-setup.service

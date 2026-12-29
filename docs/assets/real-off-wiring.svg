@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 720" width="1220" height="720" font-family="Helvetica, Arial, sans-serif">
+<title>playBOX real power-off wiring (optional)</title>
+<rect x="0" y="0" width="1220" height="720" fill="#ffffff"/>
+<text x="30" y="44" font-size="26" text-anchor="start" font-weight="bold" fill="#1a1a1a">playBOX real power-off wiring (optional)</text>
+<text x="30" y="66" font-size="12" text-anchor="start" font-weight="normal" fill="#1a1a1a">Replaces the latching power button. Drawn from docs/battery.md; check against it before soldering.</text>
+<text x="253" y="338" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Raspberry Pi Zero 2 W header</text>
+<text x="253" y="352" font-size="11" text-anchor="middle" font-weight="normal" fill="#555" font-style="italic">pins 11-14 only; 11 and 12 are used in the main diagram</text>
+<rect x="219" y="372" width="68" height="56" rx="4" fill="#2f2f2f" stroke="#111" stroke-width="1.4"/>
+<circle cx="233" cy="388" r="5" fill="#6b6b6b" stroke="#8a8a8a" stroke-width="1"/>
+<circle cx="273" cy="388" r="5" fill="#6b6b6b" stroke="#8a8a8a" stroke-width="1"/>
+<circle cx="233" cy="414" r="6" fill="#e8c766" stroke="#fff" stroke-width="1.2"/>
+<circle cx="273" cy="414" r="5" fill="#6b6b6b" stroke="#8a8a8a" stroke-width="1"/>
+<text x="214" y="383" font-size="11" text-anchor="end" font-weight="normal" fill="#6b6b6b">11 GPIO17</text>
+<text x="292" y="383" font-size="11" text-anchor="start" font-weight="normal" fill="#6b6b6b">12 GPIO18</text>
+<text x="214" y="409" font-size="11.5" text-anchor="end" font-weight="bold" fill="#1a1a1a">13 GPIO27 (power-off signal)</text>
+<text x="292" y="409" font-size="11" text-anchor="start" font-weight="normal" fill="#6b6b6b">14 GND (spare)</text>
+<rect x="410" y="112" width="240" height="294" rx="6" fill="#f7f7f7" stroke="#555555" stroke-width="1.4"/>
+<text x="530.0" y="131" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Pololu 2808 Mini Pushbutton</text>
+<text x="530.0" y="145" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Power Switch, LV</text>
+<text x="530.0" y="161" font-size="11" text-anchor="middle" font-weight="normal" fill="#1a1a1a">soft latch: remembers on/off</text>
+<rect x="646.5" y="192.5" width="7" height="7" fill="#444" />
+<text x="643" y="200" font-size="11.5" text-anchor="end" font-weight="bold" fill="#1a1a1a">VIN</text>
+<rect x="646.5" y="216.5" width="7" height="7" fill="#444" />
+<text x="643" y="224" font-size="11.5" text-anchor="end" font-weight="bold" fill="#1a1a1a">VOUT</text>
+<rect x="646.5" y="240.5" width="7" height="7" fill="#444" />
+<text x="643" y="248" font-size="11.5" text-anchor="end" font-weight="bold" fill="#1a1a1a">GND</text>
+<rect x="646.5" y="272.5" width="7" height="7" fill="#444" />
+<text x="643" y="280" font-size="11.5" text-anchor="end" font-weight="bold" fill="#1a1a1a">OFF</text>
+<rect x="646.5" y="300.5" width="7" height="7" fill="#444" />
+<text x="643" y="308" font-size="11.5" text-anchor="end" font-weight="bold" fill="#1a1a1a">A</text>
+<line x1="422" y1="326" x2="638" y2="326" stroke="#b0b0b0" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="424" y="372" font-size="11" text-anchor="start" font-weight="normal" fill="#9a9a9a" font-style="italic">not used:</text>
+<rect x="646.5" y="344.5" width="7" height="7" fill="#b8b8b8" />
+<text x="643" y="352" font-size="11.5" text-anchor="end" font-weight="bold" fill="#9a9a9a">ON</text>
+<rect x="646.5" y="364.5" width="7" height="7" fill="#b8b8b8" />
+<text x="643" y="372" font-size="11.5" text-anchor="end" font-weight="bold" fill="#9a9a9a">CTRL</text>
+<rect x="646.5" y="384.5" width="7" height="7" fill="#b8b8b8" />
+<text x="643" y="392" font-size="11.5" text-anchor="end" font-weight="bold" fill="#9a9a9a">B</text>
+<text x="410" y="424" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">Its own tiny red LED and push button</text>
+<text x="410" y="438" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">stay on the board; do not press the</text>
+<text x="410" y="452" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">board's button.</text>
+<rect x="760" y="348" width="350" height="112" rx="6" fill="#f7f7f7" stroke="#555555" stroke-width="1.4"/>
+<rect x="784.5" y="344.5" width="7" height="7" fill="#b8b8b8" />
+<text x="788" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#9a9a9a">5V</text>
+<rect x="826.5" y="344.5" width="7" height="7" fill="#b8b8b8" />
+<text x="830" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#9a9a9a">GND</text>
+<rect x="868.5" y="344.5" width="7" height="7" fill="#b8b8b8" />
+<text x="872" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#9a9a9a">LBO</text>
+<rect x="910.5" y="344.5" width="7" height="7" fill="#444" />
+<text x="914" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#1a1a1a">GND</text>
+<rect x="952.5" y="344.5" width="7" height="7" fill="#444" />
+<text x="956" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#1a1a1a">EN</text>
+<rect x="994.5" y="344.5" width="7" height="7" fill="#444" />
+<text x="998" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Vs</text>
+<rect x="1036.5" y="344.5" width="7" height="7" fill="#b8b8b8" />
+<text x="1040" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#9a9a9a">Bat</text>
+<rect x="1078.5" y="344.5" width="7" height="7" fill="#b8b8b8" />
+<text x="1082" y="367" font-size="11" text-anchor="middle" font-weight="bold" fill="#9a9a9a">USB</text>
+<text x="935.0" y="398" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">PowerBoost 1000C</text>
+<text x="935.0" y="413" font-size="11" text-anchor="middle" font-weight="normal" fill="#1a1a1a">Adafruit 2465, LiPo charger + 5 V boost</text>
+<text x="935.0" y="428" font-size="11" text-anchor="middle" font-weight="normal" fill="#1a1a1a">battery stays on the JST socket as before</text>
+<text x="935.0" y="444" font-size="11" text-anchor="middle" font-weight="normal" fill="#555" font-style="italic">wires 3, 4 and 6 all land on the GND pad next to EN</text>
+<rect x="760" y="128" width="350" height="44" rx="6" fill="#fff5f5" stroke="#d62728" stroke-width="1.8"/>
+<text x="935.0" y="147" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Take the old latching button's two wires</text>
+<text x="935.0" y="162" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">off EN and GND first.</text>
+<path d="M 650 196 L 998 196 L 998 348" fill="none" stroke="#8c564b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 650 220 L 956 220 L 956 348" fill="none" stroke="#c2185b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 650 244 L 914 244 L 914 348" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 233 414 L 208 414 L 208 482 L 672 482 L 672 276 L 650 276" fill="none" stroke="#455a64" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 650 304 L 667 304 A 5 5 0 0 1 677 304 L 728 304" fill="none" stroke="#c2185b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 762 304 L 914 304" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 914 282 L 921 282" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 921 282 L 925.6666666666666 276 L 930.3333333333334 288 L 935.0 276 L 939.6666666666666 288 L 944.3333333333334 276 L 949 282" fill="none" stroke="#333333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 949 282 L 956 282" fill="none" stroke="#c2185b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="935.0" y="270" font-size="11" text-anchor="middle" font-weight="bold" fill="#1a1a1a">10 k&#937;</text>
+<circle cx="956" cy="282" r="5" fill="#c2185b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="914" cy="282" r="5" fill="#1a1a1a" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="914" cy="304" r="5" fill="#1a1a1a" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="728" cy="304" r="3.6" fill="#ffffff" stroke="#333" stroke-width="1.8"/>
+<circle cx="762" cy="304" r="3.6" fill="#ffffff" stroke="#333" stroke-width="1.8"/>
+<line x1="731.6" y1="300.4" x2="758" y2="287" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>
+<text x="753.0" y="325" font-size="11" text-anchor="middle" font-weight="bold" fill="#1a1a1a">wake button (momentary)</text>
+<text x="753.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#555" font-style="italic">normally open</text>
+<circle cx="760" cy="196" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="760" y="199.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">1</text>
+<circle cx="760" cy="220" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="760" y="223.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">2</text>
+<circle cx="760" cy="244" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="760" y="247.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">4</text>
+<circle cx="935.0" cy="304" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="935.0" y="307.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">3</text>
+<circle cx="672" cy="400" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="672" y="403.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">5</text>
+<circle cx="702" cy="304" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="702" y="307.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">6</text>
+<rect x="30" y="512" width="410" height="172" rx="6" fill="#ffffff" stroke="#999" stroke-width="1.4"/>
+<text x="44" y="534" font-size="13" text-anchor="start" font-weight="bold" fill="#1a1a1a">Wires</text>
+<circle cx="56" cy="556" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="56" y="559.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">1</text>
+<line x1="72" y1="556" x2="92" y2="556" stroke="#8c564b" stroke-width="3"/>
+<text x="100" y="560" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">PowerBoost Vs -&gt; Pololu VIN</text>
+<circle cx="56" cy="576" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="56" y="579.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">2</text>
+<line x1="72" y1="576" x2="92" y2="576" stroke="#c2185b" stroke-width="3"/>
+<text x="100" y="580" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Pololu VOUT -&gt; PowerBoost EN</text>
+<circle cx="56" cy="596" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="56" y="599.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">3</text>
+<line x1="72" y1="596" x2="82" y2="596" stroke="#c2185b" stroke-width="3"/>
+<line x1="82" y1="596" x2="92" y2="596" stroke="#1a1a1a" stroke-width="3"/>
+<text x="100" y="600" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">10 k&#937; resistor from PowerBoost EN to PowerBoost GND</text>
+<circle cx="56" cy="616" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="56" y="619.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">4</text>
+<line x1="72" y1="616" x2="92" y2="616" stroke="#1a1a1a" stroke-width="3"/>
+<text x="100" y="620" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Pololu GND -&gt; PowerBoost GND (the pad next to EN)</text>
+<circle cx="56" cy="636" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="56" y="639.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">5</text>
+<line x1="72" y1="636" x2="92" y2="636" stroke="#455a64" stroke-width="3"/>
+<text x="100" y="640" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Pi pin 13 (GPIO27) -&gt; Pololu OFF</text>
+<circle cx="56" cy="656" r="8" fill="#ffffff" stroke="#333" stroke-width="1.3"/>
+<text x="56" y="659.8" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#1a1a1a">6</text>
+<line x1="72" y1="656" x2="82" y2="656" stroke="#c2185b" stroke-width="3"/>
+<line x1="82" y1="656" x2="92" y2="656" stroke="#1a1a1a" stroke-width="3"/>
+<text x="100" y="660" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Pololu A -&gt; wake button -&gt; PowerBoost GND</text>
+<rect x="454" y="512" width="400" height="172" rx="6" fill="#ffffff" stroke="#999" stroke-width="1.4"/>
+<text x="468" y="570.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a"><tspan font-weight="bold">How it works:</tspan> the Pololu switch remembers on or off. On: it joins Vs to EN,</text>
+<text x="468" y="586.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">so the PowerBoost makes 5 V. Wake button: pressing it only turns on (never</text>
+<text x="468" y="602.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">off). Off: when the Pi powers off, its kernel pulses GPIO27 high, the Pololu</text>
+<text x="468" y="618.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">turns off, EN falls to ground through the 10 k&#937; resistor and the PowerBoost</text>
+<text x="468" y="634.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1a1a1a">output goes dead. The charger keeps working while the player is off.</text>
+<rect x="868" y="512" width="322" height="172" rx="6" fill="#ffffff" stroke="#999" stroke-width="1.4"/>
+<text x="882" y="534" font-size="13" text-anchor="start" font-weight="bold" fill="#1a1a1a">Legend</text>
+<line x1="882" y1="552" x2="922" y2="552" stroke="#8c564b" stroke-width="3"/>
+<text x="932" y="556" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Battery and charging (Vs)</text>
+<line x1="882" y1="571" x2="922" y2="571" stroke="#c2185b" stroke-width="3"/>
+<text x="932" y="575" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Power switch (VOUT to EN, wake button)</text>
+<line x1="882" y1="590" x2="922" y2="590" stroke="#1a1a1a" stroke-width="3"/>
+<text x="932" y="594" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Ground</text>
+<line x1="882" y1="609" x2="922" y2="609" stroke="#455a64" stroke-width="3"/>
+<text x="932" y="613" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Power-off signal from the Pi (GPIO27 to OFF)</text>
+<circle cx="892" cy="628" r="6" fill="#e8c766"/>
+<circle cx="912" cy="628" r="5" fill="#6b6b6b"/>
+<text x="932" y="632" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Header pin: used (gold), unused (grey)</text>
+<line x1="882" y1="647" x2="922" y2="647" stroke="#444" stroke-width="2.4"/>
+<circle cx="902" cy="647" r="5" fill="#444" stroke="#fff" stroke-width="1.2"/>
+<text x="932" y="651" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Dot: splice or joint (connected)</text>
+<path d="M 882 666 L 897 666 A 5 5 0 0 1 907 666 L 922 666" fill="none" stroke="#444" stroke-width="2.4"/>
+<line x1="902" y1="657" x2="902" y2="675" stroke="#444" stroke-width="2.4"/>
+<text x="932" y="670" font-size="11.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">Hop: wires cross, not connected</text>
+</svg>

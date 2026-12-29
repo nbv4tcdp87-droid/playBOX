@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+"""Power the player off when the display service has just asked for it.
+
+playbox-poweroff.service runs this as root whenever the request file changes. The
+file is written by an unprivileged user and plenty of things can touch it (installs, resets, edits),
+so a change alone is never enough: the request inside must be fresh and made during this boot.
+"""
+from __future__ import annotations
+
+import json
+import os
+import stat
+import subprocess
+import sys
+import time
+
+
+MAX_AGE_SECONDS = 60.0
+MAX_BYTES = 4096
+
+
+def current_boot_id() -> str:
+    try:
+        with open("/proc/sys/kernel/random/boot_id", encoding="utf-8") as handle:
+            return handle.read().strip()
+    except OSError:
+        return ""
+
+
+def load_request(path: str) -> dict | None:
+    try:
+        info = os.stat(path)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES:
+            return None
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def is_fresh(request: dict, boot_id: str, now: float) -> bool:
+    """True for a request made earlier in this boot, no more than MAX_AGE_SECONDS ago.
+
+    Both sides use the monotonic clock, which is shared by every process and ignores clock changes.
+    """
+    try:
+        age = now - float(request["monotonic"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return bool(boot_id) and request.get("boot_id") == boot_id and 0.0 <= age <= MAX_AGE_SECONDS
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2:
+        print("usage: playbox-poweroff REQUEST_FILE", file=sys.stderr)
+        return 2
+    request = load_request(argv[1])
+    if request is None or not is_fresh(request, current_boot_id(), time.monotonic()):
+        return 0
+    subprocess.run(["/usr/bin/systemctl", "--no-block", "poweroff"], check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
