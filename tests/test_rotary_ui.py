@@ -8,18 +8,17 @@ from playbox.player_state import LastPlaybackState
 from playbox.rotary_ui import (
     ApplianceMenu,
     BluetoothDevicesFrame,
-    BluetoothMenuFrame,
     CommandType,
     HomeFrame,
     PLAYING_PLAY_INDEX,
-    PowerConfirmFrame,
+    MenuFrame,
+    PasswordFrame,
     PlayingFrame,
     ResumeChoiceFrame,
     Screen,
     SleepConfirmFrame,
     StartupResumeFrame,
     TvListFrame,
-    TvMenuFrame,
     TwoLineFrame,
     VolumeFrame,
     author_line,
@@ -478,6 +477,45 @@ class ApplianceMenuTest(unittest.TestCase):
         self.assertEqual(menu.screen, Screen.PLAYING)
         self.assertEqual([(c.type, c.chapter_index, c.seek_time) for c in commands], [(CommandType.SEEK_CHAPTER, 0, 0)])
 
+    def test_previous_goes_back_to_the_beginning_of_a_book_with_one_chapter(self) -> None:
+        for chapters in ([Chapter(1, "The whole book", 0, 300)], []):  # some books come without any chapter list
+            with self.subTest(chapters=len(chapters)):
+                session = make_session()
+                session.chapters = chapters
+                menu = ApplianceMenu(BOOKS)
+                menu.set_session(session)
+
+                menu.rotate_nav(-1)
+                commands = menu.click_nav()
+
+                self.assertEqual(menu.screen, Screen.PLAYING)
+                self.assertEqual([(c.type, c.chapter_index, c.seek_time) for c in commands], [(CommandType.SEEK_CHAPTER, 0, 0)])
+                self.assertEqual(menu.current_time, 0)
+
+    def test_next_does_nothing_in_a_book_with_one_chapter(self) -> None:
+        for chapters in ([Chapter(1, "The whole book", 0, 300)], []):
+            with self.subTest(chapters=len(chapters)):
+                session = make_session()
+                session.chapters = chapters
+                menu = ApplianceMenu(BOOKS)
+                menu.set_session(session)
+
+                menu.rotate_nav(1)
+
+                self.assertEqual(menu.click_nav(), [])
+                self.assertEqual(menu.current_time, 65)
+
+    def test_previous_in_the_first_of_several_chapters_does_nothing(self) -> None:
+        session = make_session()
+        session.current_time = 30
+        menu = ApplianceMenu(BOOKS)
+        menu.set_session(session)
+
+        menu.rotate_nav(-1)
+
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.current_time, 30)
+
     def test_clicking_next_at_the_last_chapter_does_nothing(self) -> None:
         menu = ApplianceMenu(BOOKS)
         menu.set_session(make_session())
@@ -581,56 +619,45 @@ class ApplianceMenuTest(unittest.TestCase):
         self.assertEqual(show_ip.type, CommandType.SHOW_IP)
         self.assertEqual(show_ip.display_seconds, 5)
 
-    def test_control_hold_opens_bluetooth_menu(self) -> None:
+    def test_control_hold_opens_the_menu(self) -> None:
         menu = ApplianceMenu(BOOKS)
 
         commands = menu.hold_nav(bluetooth_enabled=True)
-        frame = menu.render()
 
-        self.assertEqual(len(commands), 1)
-        self.assertEqual(commands[0].type, CommandType.PAUSE_PLAYBACK)
-        self.assertIsInstance(frame, BluetoothMenuFrame)
-        self.assertTrue(frame.enabled)
-        self.assertEqual(frame.options, ("Back", "Disable", "Pair", "TV", "Power"))
-        self.assertEqual(frame.selected_index, 2)
+        self.assertEqual([command.type for command in commands], [CommandType.PAUSE_PLAYBACK])
+        self.assertEqual(menu.render(), MenuFrame("Games and video", ("Back", "TV", "Settings"), 1))
+        self.assertEqual(menu.click_nav()[0].type, CommandType.REFRESH_TV_CATALOG)
 
-    def test_control_hold_shows_unpair_when_bluetooth_connected(self) -> None:
+    def test_the_menu_has_no_power_entry(self) -> None:
+        """Holding the Volume knob for 5 seconds does that from any screen."""
         menu = ApplianceMenu(BOOKS)
+        menu.set_music_enabled(True)
+        menu.hold_nav()
 
-        menu.hold_nav(bluetooth_enabled=True, bluetooth_connected=True)
-        frame = menu.render()
+        self.assertEqual(menu.menu_options, ("Back", "Music", "TV", "Settings"))
 
-        self.assertIsInstance(frame, BluetoothMenuFrame)
-        self.assertEqual(frame.options, ("Back", "Disable", "Unpair", "TV", "Power"))
-
-        command = menu.click_nav()[0]
-
-        self.assertEqual(command.type, CommandType.UNPAIR_BLUETOOTH_DEVICE)
-
-    def test_bluetooth_menu_can_disable_bluetooth(self) -> None:
+    def test_each_menu_entry_says_what_it_is(self) -> None:
         menu = ApplianceMenu(BOOKS)
-        menu.hold_nav(bluetooth_enabled=True)
+        menu.hold_nav()
+        menu.rotate_nav(-5)
+        self.assertEqual((menu.render().top, menu.spoken_selection().text), ("Menu", "Back"))
+        menu.rotate_nav(5)
+        self.assertEqual((menu.render().top, menu.spoken_selection().text), ("Bluetooth and quiet hours", "Settings"))
 
-        menu.rotate_nav(-1)
-        command = menu.click_nav()[0]
-        frame = menu.render()
-
-        self.assertEqual(command.type, CommandType.SET_BLUETOOTH_ENABLED)
-        self.assertFalse(command.bluetooth_enabled)
-        self.assertIsInstance(frame, BluetoothMenuFrame)
-        self.assertFalse(frame.enabled)
-        self.assertEqual(frame.options, ("Back", "Enable", "Pair", "TV", "Power"))
-
-    def test_bluetooth_pair_turns_bluetooth_on_when_disabled(self) -> None:
+    def test_back_leaves_the_menu_for_where_it_was_opened(self) -> None:
         menu = ApplianceMenu(BOOKS)
-        menu.hold_nav(bluetooth_enabled=False)
+        menu.set_session(make_session())
+        menu.hold_nav()
+        menu.rotate_nav(5)
+        menu.click_nav()  # Settings
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+        menu.hold_nav()  # back to the menu, from inside it
+        self.assertEqual(menu.screen, Screen.MENU)
 
-        menu.rotate_nav(1)
-        commands = menu.click_nav()
+        menu.rotate_nav(-5)
 
-        self.assertEqual(commands[0].type, CommandType.SET_BLUETOOTH_ENABLED)
-        self.assertTrue(commands[0].bluetooth_enabled)
-        self.assertEqual(commands[1].type, CommandType.START_BLUETOOTH_SCAN)
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.screen, Screen.PLAYING)
 
     def test_bluetooth_device_list_scrolls_and_selects_device(self) -> None:
         menu = ApplianceMenu(BOOKS)
@@ -749,82 +776,210 @@ class ApplianceMenuTest(unittest.TestCase):
         self.assertEqual(marquee_text("Short", 10, 5), "Short")
 
 
-class PowerOffMenuTest(unittest.TestCase):
-    def open_power_confirm(self) -> ApplianceMenu:
-        menu = ApplianceMenu(BOOKS)
-        menu.hold_nav(bluetooth_enabled=True)
-        menu.rotate_nav(2)  # Pair -> TV -> Power off
+def open_settings(option: str = "", bluetooth_enabled: bool = True, bluetooth_connected: bool = False) -> ApplianceMenu:
+    """The Settings menu with `option` selected."""
+    menu = ApplianceMenu(BOOKS)
+    menu.hold_nav(bluetooth_enabled=bluetooth_enabled, bluetooth_connected=bluetooth_connected)
+    menu.rotate_nav(5)
+    menu.click_nav()
+    if option:
+        menu.rotate_nav(menu.settings_options.index(option) - menu.settings_index)
+    return menu
+
+
+class SettingsMenuTest(unittest.TestCase):
+    def test_settings_holds_bluetooth_devices_and_quiet_hours(self) -> None:
+        menu = open_settings()
+
+        self.assertEqual(menu.render(), MenuFrame("Bluetooth on", ("Back", "Disable", "Pair", "Devices", "Quiet hours"), 2))
+
+    def test_the_title_follows_the_selection(self) -> None:
+        menu = open_settings("Back")
+        titles = [menu.render().top]
+        for _ in range(4):
+            menu.rotate_nav(1)
+            titles.append(menu.render().top)
+        self.assertEqual(titles, ["Settings", "Bluetooth on", "Bluetooth on", "Paired devices", "Quiet hours off"])
+        self.assertEqual(menu.spoken_selection().text, "Quiet hours")
+        menu.set_quiet_hours(True, True)
+        self.assertEqual(menu.render().top, "Quiet hours on")
+
+    def test_back_returns_to_the_menu(self) -> None:
+        menu = open_settings("Back")
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.screen, Screen.MENU)
+
+    def test_unpair_is_offered_while_a_speaker_is_connected(self) -> None:
+        menu = open_settings("Unpair", bluetooth_connected=True)
+        self.assertEqual([command.type for command in menu.click_nav()], [CommandType.UNPAIR_BLUETOOTH_DEVICE])
+
+    def test_bluetooth_can_be_switched_off(self) -> None:
+        menu = open_settings("Disable")
+
+        command = menu.click_nav()[0]
+
+        self.assertEqual((command.type, command.bluetooth_enabled), (CommandType.SET_BLUETOOTH_ENABLED, False))
+        self.assertEqual(menu.render(), MenuFrame("Bluetooth off", ("Back", "Enable", "Pair", "Devices", "Quiet hours"), 1))
+
+    def test_pair_turns_bluetooth_on_when_it_is_off(self) -> None:
+        menu = open_settings(bluetooth_enabled=False)
+        self.assertEqual(menu.render().options[menu.render().selected_index], "Enable")
+        menu.rotate_nav(1)
+
+        commands = menu.click_nav()
+
+        self.assertEqual([command.type for command in commands], [CommandType.SET_BLUETOOTH_ENABLED, CommandType.START_BLUETOOTH_SCAN])
+        self.assertTrue(commands[0].bluetooth_enabled)
+
+    def test_back_in_the_list_of_found_speakers_returns_to_settings(self) -> None:
+        menu = open_settings("Pair")
+        menu.click_nav()
+        menu.set_bluetooth_devices([("AA:BB:CC:DD:EE:FF", "Speaker")])
+        menu.rotate_nav(-1)
+        menu.click_nav()
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+
+
+class PairedDevicesTest(unittest.TestCase):
+    PAD = ("11:22:33:44:55:66", "8BitDo Pro 2", True)
+    SPEAKER = ("AA:BB:CC:DD:EE:FF", "Playroom Speaker", False)
+
+    def open_devices(self, *devices) -> ApplianceMenu:
+        menu = open_settings("Devices")
+        self.assertEqual([command.type for command in menu.click_nav()], [CommandType.LOAD_PAIRED_DEVICES])
+        self.assertEqual(menu.render(), TwoLineFrame("Paired devices", "Looking..."))
+        self.assertIsNone(menu.spoken_selection())
+        menu.set_paired_devices(list(devices))
+        return menu
+
+    def test_every_paired_device_can_be_seen(self) -> None:
+        menu = self.open_devices(self.PAD, self.SPEAKER)
+
+        self.assertEqual(menu.render(), TvListFrame("8BitDo Pro 2", 1, 3, title="Connected now"))
+        self.assertEqual(menu.spoken_selection().text, "8BitDo Pro 2")
+        menu.rotate_nav(5)
+        self.assertEqual(menu.render(), TvListFrame("Playroom Speaker", 2, 3, title="Paired devices"))
+        menu.rotate_nav(-5)
+        self.assertEqual((menu.render().bottom, menu.spoken_selection().text), ("Back 1/3", "Back"))
+        menu.click_nav()
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+
+    def test_a_device_is_forgotten_after_a_question(self) -> None:
+        menu = self.open_devices(self.PAD, self.SPEAKER)
+        menu.rotate_nav(1)
+
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.render(), MenuFrame("Forget Playroom Speaker?", ("Cancel", "Forget"), 0))
+        menu.rotate_nav(1)
+        self.assertEqual(menu.spoken_selection().text, "Forget")
+        command = menu.click_nav()[0]
+
+        self.assertEqual(
+            (command.type, command.bluetooth_device_address, command.bluetooth_device_name),
+            (CommandType.FORGET_BLUETOOTH_DEVICE, "AA:BB:CC:DD:EE:FF", "Playroom Speaker"),
+        )
+        self.assertEqual(menu.render(), TwoLineFrame("Paired devices", "Looking..."))
+        menu.set_paired_devices([self.PAD])
+        self.assertEqual(menu.render().total_count, 2)
+
+    def test_cancel_forgets_nothing(self) -> None:
+        menu = self.open_devices(self.PAD, self.SPEAKER)
+        menu.rotate_nav(1)
+        menu.click_nav()
+
+        self.assertEqual(menu.click_nav(), [])
+
+        self.assertEqual(menu.render().device_name, "Playroom Speaker")
+
+    def test_a_late_answer_does_not_change_which_device_is_asked_about(self) -> None:
+        menu = self.open_devices(self.PAD, self.SPEAKER)
+        menu.click_nav()
+        menu.set_paired_devices([self.SPEAKER])
+        self.assertEqual(menu.render().top, "Forget 8BitDo Pro 2?")
+
+    def test_a_second_answer_replaces_the_list_so_no_forgotten_device_stays_in_it(self) -> None:
+        menu = self.open_devices(self.PAD, self.SPEAKER)
+        menu.rotate_nav(1)
+        menu.set_paired_devices([self.PAD])
+        self.assertEqual(menu.render().device_name, "8BitDo Pro 2")
+        menu.set_paired_devices([])
+        self.assertEqual(menu.render(), TwoLineFrame("Paired devices", "None yet"))
+
+    def test_nothing_paired(self) -> None:
+        menu = self.open_devices()
+        self.assertEqual(menu.render(), TwoLineFrame("Paired devices", "None yet"))
+        menu.rotate_nav(3)
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+
+    def test_a_click_while_it_is_looking_goes_back(self) -> None:
+        menu = open_settings("Devices")
+        menu.click_nav()
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+
+
+class QuietHoursPasswordTest(unittest.TestCase):
+    def open_password(self) -> ApplianceMenu:
+        menu = open_settings("Quiet hours")
+        menu.set_quiet_hours(False, True)
         self.assertEqual(menu.click_nav(), [])
         return menu
 
-    def test_power_off_is_the_last_entry_of_the_hold_menu(self) -> None:
-        menu = ApplianceMenu(BOOKS)
-        menu.hold_nav(bluetooth_enabled=True)
+    def enter(self, menu: ApplianceMenu, digits: str) -> list:
+        commands = []
+        for digit in digits:
+            menu.rotate_nav(int(digit))
+            commands += menu.click_nav()
+        return commands
 
-        menu.rotate_nav(5)
-        frame = menu.render()
+    def test_four_digits_ask_to_switch_quiet_hours(self) -> None:
+        menu = self.open_password()
+        self.assertEqual(menu.render(), PasswordFrame(0, "0"))
 
-        self.assertIsInstance(frame, BluetoothMenuFrame)
-        self.assertEqual(frame.options[frame.selected_index], "Power")
-        self.assertEqual(frame.top, "Turn the player off")
+        self.assertEqual(self.enter(menu, "407"), [])
+        self.assertEqual(menu.render(), PasswordFrame(3, "0"))
+        commands = self.enter(menu, "2")
 
-    def test_other_entries_keep_the_bluetooth_heading(self) -> None:
-        menu = ApplianceMenu(BOOKS)
-        menu.hold_nav(bluetooth_enabled=True)
+        self.assertEqual([(command.type, command.password) for command in commands], [(CommandType.SWITCH_QUIET_HOURS, "4072")])
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+        self.assertEqual(menu.password_digits, "")
 
-        self.assertEqual(menu.render().top, "Bluetooth On")
+    def test_the_password_is_not_in_the_command_s_text_nor_on_the_screen_nor_spoken(self) -> None:
+        menu = self.open_password()
+        self.enter(menu, "49")
+        self.assertEqual(menu.render().bottom, "* * [0] _")
+        self.assertIsNone(menu.spoken_selection())
+        self.assertNotIn("4911", repr(self.enter(menu, "11")))
 
-    def test_choosing_power_off_asks_for_confirmation_with_cancel_selected(self) -> None:
-        menu = self.open_power_confirm()
-        frame = menu.render()
-
-        self.assertIsInstance(frame, PowerConfirmFrame)
-        self.assertEqual(frame.top, "Power off the player?")
-        self.assertEqual(frame.bottom, "[Cancel] Power off")
-        self.assertEqual(menu.screen, Screen.POWER_CONFIRM)
-
-    def test_cancel_returns_to_the_menu_without_shutting_down(self) -> None:
-        menu = self.open_power_confirm()
-
-        commands = menu.click_nav()
-
-        self.assertEqual(commands, [])
-        self.assertEqual(menu.screen, Screen.BLUETOOTH)
-
-    def test_confirming_asks_to_shut_down_and_leaves_the_menu(self) -> None:
-        menu = self.open_power_confirm()
-
-        menu.rotate_nav(1)
-        self.assertEqual(menu.render().bottom, "Cancel [Power off]")
-        commands = menu.click_nav()
-
-        self.assertEqual([command.type for command in commands], [CommandType.SHUT_DOWN])
-        self.assertEqual(menu.screen, Screen.LIBRARY)
-
-    def test_confirm_selection_cannot_leave_its_two_options(self) -> None:
-        menu = self.open_power_confirm()
-
-        menu.rotate_nav(5)
-        self.assertEqual(menu.power_confirm_index, 1)
-        menu.rotate_nav(-5)
-        self.assertEqual(menu.power_confirm_index, 0)
-
-    def test_holding_the_knob_again_does_not_leave_the_confirmation(self) -> None:
-        menu = self.open_power_confirm()
-
-        self.assertEqual(menu.hold_nav(), [])
-        self.assertEqual(menu.screen, Screen.POWER_CONFIRM)
-
-    def test_spoken_selection_names_the_power_choices(self) -> None:
-        menu = ApplianceMenu(BOOKS)
-        menu.hold_nav(bluetooth_enabled=True)
-        menu.rotate_nav(2)
-        self.assertEqual(menu.spoken_selection().text, "Power off")
-
+    def test_back_is_one_step_left_of_zero_and_takes_back_a_digit(self) -> None:
+        menu = self.open_password()
+        self.enter(menu, "12")
+        menu.rotate_nav(-1)
+        self.assertEqual(menu.render(), PasswordFrame(2, "Back"))
         menu.click_nav()
-        self.assertEqual(menu.spoken_selection().text, "Cancel")
-        menu.rotate_nav(1)
-        self.assertEqual(menu.spoken_selection().text, "Power off")
+        self.assertEqual(menu.render(), PasswordFrame(1, "0"))
+        self.assertEqual(self.enter(menu, "345")[0].password, "1345")
+
+    def test_back_before_the_first_digit_leaves(self) -> None:
+        menu = self.open_password()
+        menu.rotate_nav(-1)
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.screen, Screen.SETTINGS)
+
+    def test_holding_the_knob_forgets_the_digits(self) -> None:
+        menu = self.open_password()
+        self.enter(menu, "12")
+        menu.hold_nav()
+        self.assertEqual((menu.screen, menu.password_digits), (Screen.MENU, ""))
+
+    def test_without_a_password_the_screen_says_where_to_choose_one(self) -> None:
+        menu = open_settings("Quiet hours")
+        menu.click_nav()
+        self.assertEqual(menu.render(), TwoLineFrame("No password yet", "Choose one on the setup page"))
+        menu.rotate_nav(3)
+        self.assertEqual(menu.click_nav(), [])
+        self.assertEqual(menu.screen, Screen.SETTINGS)
 
 
 if __name__ == "__main__":
@@ -849,7 +1004,6 @@ class TvMenuTest(unittest.TestCase):
     def open_tv(self, **kwargs) -> ApplianceMenu:
         menu = ApplianceMenu(BOOKS)
         menu.hold_nav(bluetooth_enabled=True)
-        menu.rotate_nav(1)  # Pair -> TV
         self.assertEqual(menu.render().top, "Games and video")
         commands = menu.click_nav()
         self.assertEqual([command.type for command in commands], [CommandType.REFRESH_TV_CATALOG])
@@ -859,16 +1013,16 @@ class TvMenuTest(unittest.TestCase):
     def test_the_tv_entry_opens_the_games_and_video_choice_with_games_selected(self) -> None:
         menu = self.open_tv()
         frame = menu.render()
-        self.assertIsInstance(frame, TvMenuFrame)
+        self.assertIsInstance(frame, MenuFrame)
         self.assertEqual(frame.top, "Games and video")
         self.assertEqual(frame.options, ("Back", "Games", "Video", "Pad"))
         self.assertEqual(frame.selected_index, 1)
 
-    def test_back_returns_to_the_bluetooth_menu(self) -> None:
+    def test_back_returns_to_the_menu(self) -> None:
         menu = self.open_tv()
         menu.rotate_nav(-1)
         self.assertEqual(menu.click_nav(), [])
-        self.assertEqual(menu.screen, Screen.BLUETOOTH)
+        self.assertEqual(menu.screen, Screen.MENU)
 
     def test_games_lists_only_systems_that_have_games_with_counts(self) -> None:
         menu = self.open_tv()
@@ -991,7 +1145,9 @@ class TvMenuTest(unittest.TestCase):
         menu.rotate_nav(2)
         menu.click_nav()
         menu.hold_nav(bluetooth_enabled=True)  # leaves the TV screens
-        menu.hold_nav(bluetooth_enabled=True)  # opens the Bluetooth menu
+        menu.hold_nav(bluetooth_enabled=True)  # opens the menu
+        menu.rotate_nav(5)
+        menu.click_nav()  # Settings, with Pair selected
         self.assertEqual(menu.click_nav()[-1].type, CommandType.START_BLUETOOTH_SCAN)
         menu.set_bluetooth_devices([("AA:BB:CC:DD:EE:FF", "Speaker")])
         self.assertIsInstance(menu.render(), BluetoothDevicesFrame)

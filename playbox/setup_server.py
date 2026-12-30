@@ -91,7 +91,15 @@ from .battery_setup import (
     render_battery_card,
     save_battery_settings,
 )
-from .schedule_setup import overview_quiet_note, quiet_hours_from_fields, render_hours_card, save_quiet_hours
+from .quiet_password import PASSWORD_LENGTH, valid_password
+from .schedule_setup import (
+    overview_quiet_note,
+    quiet_hours_from_fields,
+    render_hours_card,
+    render_quiet_password_card,
+    save_quiet_hours,
+    save_quiet_password,
+)
 from .wifi import (
     SETUP_HOTSPOT_SSID,
     SETUP_HOTSPOT_URL,
@@ -457,6 +465,10 @@ PAGE = """<!doctype html>
       align-items: center;
       margin: 0;
     }}
+    .select-form button,
+    .quiet-password-forms button {{
+      margin-top: 0;
+    }}
     .settings-select {{
       min-width: 150px;
       border: 1px solid #d8d0c5;
@@ -719,6 +731,18 @@ PAGE = """<!doctype html>
       margin: 0;
       flex: 0 0 auto;
     }}
+    .quiet-password-forms {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+    .quiet-password-forms form {{
+      margin: 0;
+    }}
+    .quiet-password-input {{
+      width: 8em;
+    }}
     .hours-list {{
       margin-top: 12px;
       border: 1px solid #dfe6e3;
@@ -886,6 +910,7 @@ PAGE = """<!doctype html>
     <div class="tab-panel" id="panel-parental" role="tabpanel" aria-labelledby="tab-parental" data-tab-panel="parental" hidden>
       {sound_card}
       {hours_card}
+      {quiet_password_card}
     </div>
     <div class="tab-panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" data-tab-panel="cards" hidden>
       {cards_card}
@@ -1566,6 +1591,7 @@ class SetupHandler(BaseHTTPRequestHandler):
             "/settings/nfc": self.handle_nfc_setting_post,
             "/settings/tv": self.handle_tv_setting_post,
             "/settings/hours": self.handle_hours_post,
+            "/settings/quiet-password": self.handle_quiet_password_post,
             "/settings/battery": self.handle_battery_post,
             "/offline/download": self.handle_offline_download_post,
             "/offline/remove": self.handle_offline_remove_post,
@@ -2187,6 +2213,19 @@ class SetupHandler(BaseHTTPRequestHandler):
         save_quiet_hours(hours)
         self.redirect_home()
 
+    def handle_quiet_password_post(self) -> None:
+        fields = self.post_fields()
+        if fields is None:
+            return
+        password = one(fields, "password")
+        if one(fields, "action") == "remove":
+            password = ""
+        elif not valid_password(password):
+            self.send_page(message=f"The password must be {PASSWORD_LENGTH} digits.", is_error=True)
+            return
+        save_quiet_password(password)
+        self.redirect_home()
+
     def handle_battery_post(self) -> None:
         fields = self.post_fields()
         if fields is None:
@@ -2359,6 +2398,7 @@ class SetupHandler(BaseHTTPRequestHandler):
             auto_clean_card=render_auto_clean_card(config, csrf_input, auto_clean.preview(config)),
             bluetooth_panel=render_bluetooth_panel(csrf_token),
             hours_card=render_hours_card(config, csrf_input),
+            quiet_password_card=render_quiet_password_card(config, csrf_input),
             cards_card=render_cards_card(config, csrf_input),
             wifi_card=render_wifi_card(wifi, csrf_token),
             sound_card=render_sound_card(config, csrf_token),

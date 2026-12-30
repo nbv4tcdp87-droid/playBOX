@@ -37,7 +37,7 @@ After setup is complete, the playBOX should show the library or playback screen.
 
 - Turn: move through books, menu items, or playback actions.
 - Click: select the highlighted item.
-- Hold for 3 seconds: open the Bluetooth menu.
+- Hold for 3 seconds: open the menu (`Music`, `TV`, `Settings`).
 
 ### Volume Knob
 
@@ -50,9 +50,9 @@ After setup is complete, the playBOX should show the library or playback screen.
 - In any menu, turn the Select knob to move and click it to choose.
 - When choosing a book with listening history, select `Continue` or `Start over`.
 - During playback, use the Select knob to choose `Home`, `Prev`, `Play/Pause`, or `Next`.
-- `Prev` and `Next` may ask you to confirm before changing chapters.
-- In the Bluetooth menu, choose `Enable`, `Disable`, `Pair`, `Unpair`, or `Back`.
-- To pair Bluetooth audio, put the speaker or headphones in pairing mode, choose `Pair`, select the device name, and click to connect.
+- `Prev` and `Next` change chapters at once. In a book with only one chapter, `Prev` goes back to the beginning.
+- `Settings` in the menu has `Enable`/`Disable` and `Pair`/`Unpair` for Bluetooth, `Devices` (see and forget paired devices) and `Quiet hours` (needs the password chosen on the setup page).
+- To pair Bluetooth audio, put the speaker or headphones in pairing mode, choose `Settings`, then `Pair`, select the device name, and click to connect.
 
 ## If Setup Is Needed Later
 

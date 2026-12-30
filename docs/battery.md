@@ -61,7 +61,7 @@ The v7 case has an on/off button in the top wall, between the two knobs: a [DMWD
 Cut each wire to about 6 cm first. Check with a meter before closing the case: pushed in, `EN` to `GND` reads 0; popped out, they are not connected. The [case notes](../hardware/case/DESIGN-NOTES.md#top-wall-the-power-button) say how to fit it.
 
 - **Turning it on:** push the button so it pops out. The Pi starts; the e-paper shows its first picture after about half a minute.
-- **Turning it off:** choose Power off on the player first (below), wait for `Powered off` on the screen, then push the button in. That cuts the power at once, so pushing it in while the player runs does not shut it down cleanly: the player loses at most the last 5 seconds of its place in a book (it saves its place every 5 seconds), and there is a small chance of damage to the files on the microSD card.
+- **Turning it off:** power the player off first with the Volume knob (hold it for 5 seconds; see below), wait for `Powered off` on the screen, then push the button in. That cuts the power at once, so pushing it in while the player runs does not shut it down cleanly: the player loses at most the last 5 seconds of its place in a book (it saves its place every 5 seconds), and there is a small chance of damage to the files on the microSD card.
 - The button's own position shows whether the player has power: popped out, the PowerBoost is still on, even with `Powered off` on the screen (its blue `PWR` LED is lit, but it is inside the case, so it is seen only with the cover off). The small hole in the front cover shows the PowerBoost's red `LOW` LED, which lights when the battery runs low. After an automatic low-battery shutdown the PowerBoost stays on until the button is pushed in, so push it in then too.
 - Charging with the button in (off) should work: Adafruit's schematic shows the charger chip's enable pin tied to the USB input, not to `EN`. It has not been tried, so check it once: with the button pushed in and a charger plugged into the USB-C port, the PowerBoost's charging LED should light.
 
@@ -75,7 +75,7 @@ Cut each wire to about 6 cm first. Check with a meter before closing the case: p
 
 | What happens | Before | With the real power-off |
 | --- | --- | --- |
-| Power off, from the knob, the setup page or the Volume knob's 5-second hold | the Pi halts, the PowerBoost keeps feeding it | the Pi halts and the power is cut; `Powered off` stays on the e-paper screen |
+| Power off, from the setup page or the Volume knob's 5-second hold | the Pi halts, the PowerBoost keeps feeding it | the Pi halts and the power is cut; `Powered off` stays on the e-paper screen |
 | Automatic low-battery shutdown | the same, until you push the button in | the same as above: the cell stops draining at once |
 | Turning it on | pop the latching button out | press the wake button once |
 | Wake button pressed while it is on | nothing | nothing (the button can only turn it on) |
@@ -110,7 +110,7 @@ Why these choices:
 - **`A` to ground, not `A` to `B`.** Pololu: "Connect through momentary switch to ground for on-only operation." The button can then only turn the player on, so a knock on it cannot cut the power under a running player.
 - **Cost while on:** the Pololu's LED and electronics draw about 0.8 mA at 3.7 V (Pololu quotes about 210 microamps per volt, mostly the LED) plus the resistor's 0.4 mA: about 1 % of the player's idle draw. Off, the Pololu draws about 0.01 microamps.
 
-*Reusing the old latching button.* The Pololu's `A` and `B` pads expect a momentary switch, and a latching button closes only on every second push, so wired as the on/off toggle (`A` to `B`) the button and the power would drift apart: push in turns the player on, pop out does nothing, push in turns it off, pop out does nothing. Do not do that. Wired as the wake button (`A` to ground) it may work for waking, but that is unverified: Pololu does not say whether the switch reacts only to the moment the contact closes. If you try it, push the button in to start the player, choose Power off, and watch what happens with the button still in: if the player stays off, it works as a wake-only button (to wake it after a power-off, pop the button out and push it in again; its position says nothing about the power state). If the player starts again by itself, the switch reacts to the level, and a momentary button is the only choice. Whatever you do, do not leave the latching button's wires on `EN` and `GND`: with the switch on, a closed button there shorts the Pololu's output to ground.
+*Reusing the old latching button.* The Pololu's `A` and `B` pads expect a momentary switch, and a latching button closes only on every second push, so wired as the on/off toggle (`A` to `B`) the button and the power would drift apart: push in turns the player on, pop out does nothing, push in turns it off, pop out does nothing. Do not do that. Wired as the wake button (`A` to ground) it may work for waking, but that is unverified: Pololu does not say whether the switch reacts only to the moment the contact closes. If you try it, push the button in to start the player, power it off with the Volume knob, and watch what happens with the button still in: if the player stays off, it works as a wake-only button (to wake it after a power-off, pop the button out and push it in again; its position says nothing about the power state). If the player starts again by itself, the switch reacts to the level, and a momentary button is the only choice. Whatever you do, do not leave the latching button's wires on `EN` and `GND`: with the switch on, a closed button there shorts the Pololu's output to ground.
 
 *Variant: a button that turns it off too.* Wire the button between `A` and `B` instead of `A` and ground. It then toggles: pressing it while the player runs cuts the power at once, like the old latching button did, which is your escape from a frozen player and your way to lose the last few seconds of a book position if you press it by mistake.
 
@@ -118,7 +118,7 @@ Why these choices:
 
 1. *Nothing happens at first.* Plug the battery in, with no USB power. The PowerBoost's blue `PWR` LED must stay off and the Pololu's red LED must stay off. With a meter, `EN` to `GND` reads under 0.5 V.
 2. *Wake.* Press the wake button. The Pololu's LED and the PowerBoost's blue LED light and the Pi boots; `EN` to `GND` now reads the same as `Vs` (3.5 to 5 V). Press the button again: nothing changes.
-3. *Halt without cutting.* With the new overlay not yet installed, choose Power off. The Pi halts but the PowerBoost stays on (as before).
+3. *Halt without cutting.* With the new overlay not yet installed, power the player off. The Pi halts but the PowerBoost stays on (as before).
 4. *The switch's own OFF.* Touch a jumper wire from the Pololu's `VIN` to its `OFF` for one second. Everything goes dark. Press the wake button to start again.
 5. *Connect the Pi.* With the battery unplugged, make wire 5 (the Pi end on header pin 13). Plug the battery in and wake the player.
 6. *Turn the software on.* Install with `--real-off` ([below](#installing-the-software-side)). After the restart, `sudo -u playbox python3 -m playbox.real_off` must end with `Real power-off is on` and show GPIO 27 reading LOW.
@@ -196,7 +196,6 @@ Not handled, except with a power board: the player does not know whether a charg
 
 ## Powering off safely
 
-- **From the knob:** hold the Select knob for 3 seconds, turn to the right as far as it goes (`Power`), click, turn to `Power off` and click again. The confirmation screen starts on `Cancel`.
 - **From the Volume knob:** hold it for 5 seconds. At 3 seconds the screen first shows the setup address; keep holding. There is no confirmation, and letting go before 5 seconds does nothing.
 - **From the setup page:** System tab, Shut Down, confirm.
 

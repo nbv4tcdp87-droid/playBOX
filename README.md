@@ -11,7 +11,7 @@ An audio player for kids that you build yourself: put a card in the slot and the
 - **E-paper screen.** 2.13 inch, black and white: the library, the cover and chapter of what is playing, and a clock.
 - **Works away from home.** Books, music and videos are stored on the player and play with no Wi-Fi. Listening progress goes back to Audiobookshelf when it is online again.
 - **Setup page.** Open the player's address on a phone to manage cards, downloads, Wi-Fi and Bluetooth.
-- **Parental controls.** A maximum volume, and quiet hours when nothing plays.
+- **Parental controls.** A maximum volume, and quiet hours when nothing plays. A parent can switch quiet hours on and off at the player with a password.
 - **Battery.** Shuts itself down cleanly before the battery runs out.
 - **TV mode (optional).** Videos (yours, or downloaded from Jellyfin) and NES, SNES and arcade games over mini-HDMI, with a USB or Bluetooth controller. You supply the games.
 

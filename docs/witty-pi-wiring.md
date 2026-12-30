@@ -90,7 +90,7 @@ The player works the board itself. **Do not install UUGear's own software** (`in
 4. On the setup page (System tab, Battery card) choose **Witty Pi 4 L3V7 power board** and save. The player then sets the board up; there is nothing to set on the board.
 5. See what the board says: `sudo -u playbox python3 -m playbox.witty_pi`, run in `/home/playbox/playbox`. It should show the battery's voltage, and `power cut delay: 250`.
 6. Correct the voltage, which can be 5% off (0.2 V, or a third of the battery's range in the middle). With the charger unplugged, measure the battery with a meter and run the same command with the reading, for example `--meter 3.92`.
-7. After the player has been on for a minute, choose Power off. About 25 seconds after the Pi has halted, the board should cut the power (its white light starts blinking every few seconds).
+7. After the player has been on for a minute, power it off by holding the Volume knob for 5 seconds. About 25 seconds after the Pi has halted, the board should cut the power (its white light starts blinking every few seconds).
 8. Press the button to start, wait a minute, then press it again: `Shutting down` should appear at once, and the power should go 25 seconds after the press.
 9. Restart the Pi (`sudo reboot`). It must come back by itself, and a power-off a minute later must cut the power again.
 10. Plug the charger in while the player is off: it should stay off. While it is on, the battery picture should turn into one with a bolt.

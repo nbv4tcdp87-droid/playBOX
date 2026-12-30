@@ -228,8 +228,7 @@ class TvLoopTest(KnobLoop, LoopCase):
         self.clock.at(seconds, lambda: self.events.put(InputEvent(name, steps)))
 
     def choose_a_game(self, start: float = 10.0) -> None:
-        self.press(start, "nav_hold")  # opens the menu on Pair
-        self.press(start + 1, "nav", 2)  # Enable -> Pair -> TV (Bluetooth starts switched off)
+        self.press(start, "nav_hold")  # opens the menu on TV
         self.press(start + 2, "nav_click")
         self.press(start + 3, "nav_click")  # Games
         self.press(start + 4, "nav_click")  # NES
@@ -478,8 +477,7 @@ class ControllerPairingLoopTest(KnobLoop, LoopCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         put(10, "nav_hold")
-        put(11, "nav", 2)  # Enable -> Pair -> TV
-        put(12, "nav_click")
+        put(12, "nav_click")  # TV
         put(13, "nav", 2)  # Pad
         put(14, "nav_click")
         self.run_with_knobs()

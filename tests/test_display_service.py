@@ -76,7 +76,7 @@ from playbox.player_control import load_web_player_status, queue_web_player_comm
 from playbox.rotary_ui import (
     ApplianceMenu,
     BluetoothDevicesFrame,
-    BluetoothMenuFrame,
+    MenuFrame,
     MenuCommand,
     CommandType,
     HomeFrame,
@@ -1137,7 +1137,7 @@ class OledServiceTest(unittest.TestCase):
         self.assertEqual(rendered.options, ("Home", "Start"))
         self.assertEqual(rendered.selected_index, 1)
 
-    def test_nav_hold_opens_bluetooth_menu(self) -> None:
+    def test_nav_hold_opens_the_menu(self) -> None:
         events = queue.SimpleQueue()
         events.put(InputEvent("nav_hold"))
         menu = ApplianceMenu()
@@ -1155,9 +1155,8 @@ class OledServiceTest(unittest.TestCase):
         self.assertFalse(pause_playback)
         self.assertFalse(resume_playback)
         rendered = menu.render()
-        self.assertIsInstance(rendered, BluetoothMenuFrame)
-        self.assertFalse(rendered.enabled)
-        self.assertEqual(rendered.options, ("Back", "Enable", "Pair", "TV", "Power"))
+        self.assertEqual(rendered, MenuFrame("Games and video", ("Back", "TV", "Settings"), 1))
+        self.assertFalse(menu.bluetooth_enabled)
 
     def test_bluetooth_scan_command_starts_worker_and_returns_pairing_frame(self) -> None:
         menu = ApplianceMenu()

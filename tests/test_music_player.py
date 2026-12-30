@@ -17,7 +17,7 @@ from playbox.nfc_cards import NfcCard
 from playbox.playback import GStreamerPlayback
 from playbox.player_control import PlayNowRequest
 from playbox.player_state import LastPlaybackState
-from playbox.rotary_ui import ApplianceMenu, CommandType, PlayingFrame, Screen, TvListFrame, TvMenuFrame, TwoLineFrame
+from playbox.rotary_ui import ApplianceMenu, CommandType, PlayingFrame, Screen, MenuFrame, TvListFrame, TwoLineFrame
 from playbox.schedule import QuietStatus
 
 from tests.fake_navidrome import song
@@ -105,19 +105,19 @@ class ApplianceMenuTest(unittest.TestCase):
         self.menu.set_music_enabled(True)
 
     def open(self) -> None:
-        self.menu.open_bluetooth_menu(True, False)
-        self.menu.bluetooth_index = self.menu.bluetooth_options.index("Music")
+        self.menu.open_menu(True, False)
+        self.menu.menu_index = self.menu.menu_options.index("Music")
         self.menu.click_nav()
 
     def test_music_is_in_the_menu_only_when_there_can_be_any(self) -> None:
-        self.assertEqual(self.menu.bluetooth_options, ("Back", "Disable", "Pair", "Music", "TV", "Power"))
+        self.assertEqual(self.menu.menu_options, ("Back", "Music", "TV", "Settings"))
         self.open()
         self.menu.set_music_enabled(False)
-        self.assertEqual((self.menu.screen, "Music" in self.menu.bluetooth_options), (Screen.LIBRARY, False))
+        self.assertEqual((self.menu.screen, "Music" in self.menu.menu_options), (Screen.LIBRARY, False))
 
     def test_the_screens_and_commands_on_the_way_to_an_album(self) -> None:
         self.open()
-        self.assertEqual(self.menu.render(), TvMenuFrame(enabled=True, selected_index=1, options=("Back", "Playlists", "Artists", "Albums"), title="Music"))
+        self.assertEqual(self.menu.render(), MenuFrame("Music", ("Back", "Playlists", "Artists", "Albums"), 1))
         command = self.menu.click_nav()[0]
         self.assertEqual((command.type, command.music_target), (CommandType.LOAD_MUSIC, "playlists"))
         self.assertEqual(self.menu.render(), TwoLineFrame("Playlists", "Looking..."))

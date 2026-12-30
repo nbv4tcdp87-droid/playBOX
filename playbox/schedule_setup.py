@@ -5,6 +5,7 @@ from dataclasses import replace
 from datetime import datetime
 
 from .config import AppConfig, load_config, save_config
+from .quiet_password import PASSWORD_LENGTH, hash_password
 from .schedule import (
     DAY_KEYS,
     DAY_NAMES,
@@ -49,6 +50,13 @@ def quiet_hours_from_fields(fields: dict[str, list[str]]) -> QuietHours:
 
 def save_quiet_hours(hours: QuietHours) -> AppConfig:
     updated = replace(load_config(), quiet_hours=hours)
+    save_config(updated)
+    return updated
+
+
+def save_quiet_password(password: str) -> AppConfig:
+    """Keep a new password, or none when it is empty. Raises ValueError when it is not made of four digits."""
+    updated = replace(load_config(), quiet_password=hash_password(password) if password else "")
     save_config(updated)
     return updated
 
@@ -118,3 +126,29 @@ def render_day_row(key: str, day: QuietDay) -> str:
             <input type="time" name="{key}_end" value="{day.end}" aria-label="{name} quiet time ends">
           </div>
         </div>"""
+
+
+def render_quiet_password_card(config: AppConfig, csrf_input: str) -> str:
+    saved = bool(config.quiet_password)
+    remove = f"""
+        <form method="post" action="/settings/quiet-password">
+          {csrf_input}
+          <input type="hidden" name="action" value="remove">
+          <button class="small-button secondary" type="submit">Remove password</button>
+        </form>""" if saved else ""
+    return f"""
+    <section class="card" aria-labelledby="quiet-password-heading">
+      <h2 id="quiet-password-heading">Password for the player</h2>
+      <p class="hint">With this password, quiet hours can be switched on and off at the player: hold the Select knob, then choose <strong>Settings</strong> and <strong>Quiet hours</strong>. Without a password they can only be changed on this page.</p>
+      <p class="hours-status">{"A password is set." if saved else "No password is set."}</p>
+      <div class="quiet-password-forms">
+        <form class="select-form" method="post" action="/settings/quiet-password">
+          {csrf_input}
+          <input type="hidden" name="action" value="save">
+          <input class="quiet-password-input" type="password" name="password" inputmode="numeric" pattern="[0-9]{{{PASSWORD_LENGTH}}}" maxlength="{PASSWORD_LENGTH}" autocomplete="new-password" required placeholder="{PASSWORD_LENGTH} digits" title="{PASSWORD_LENGTH} digits" aria-label="{"New password" if saved else "Password"}, {PASSWORD_LENGTH} digits">
+          <button class="small-button secondary" type="submit">{"Change password" if saved else "Save password"}</button>
+        </form>{remove}
+      </div>
+      <p class="hint">After five wrong tries in a row the player asks to wait five minutes.</p>
+    </section>
+    """

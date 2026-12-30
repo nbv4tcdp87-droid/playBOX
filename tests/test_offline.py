@@ -37,7 +37,7 @@ from playbox.offline_library import (
     with_local_progress,
 )
 from playbox.player_state import LastPlaybackState
-from playbox.rotary_ui import ApplianceMenu, Screen
+from playbox.rotary_ui import SETTINGS_SCREENS, ApplianceMenu, Screen
 
 
 class TempMediaTestCase(unittest.TestCase):
@@ -518,7 +518,7 @@ class ReplaceMenuBooksTest(unittest.TestCase):
         self.assertEqual(menu.screen, Screen.PLAYING)
 
     def test_menus_stay_open_when_the_list_is_rebuilt_empty(self) -> None:
-        for screen in (Screen.BLUETOOTH, Screen.BLUETOOTH_DEVICES, Screen.POWER_CONFIRM, Screen.SLEEP_CONFIRM):
+        for screen in (Screen.MENU, *SETTINGS_SCREENS, Screen.SLEEP_CONFIRM):
             menu = ApplianceMenu([book("a")])
             menu.screen = screen
             replace_menu_books(menu, [])

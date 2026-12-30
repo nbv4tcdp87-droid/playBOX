@@ -53,13 +53,13 @@ class ConfigTests(unittest.TestCase):
 class MenuTests(unittest.TestCase):
     def open_tv(self, menu: ApplianceMenu) -> None:
         menu.hold_nav(bluetooth_enabled=True)
-        menu.rotate_nav(menu.bluetooth_options.index("TV") - menu.bluetooth_index)
+        menu.rotate_nav(menu.menu_options.index("TV") - menu.menu_index)
         menu.click_nav()
         menu.set_tv_catalog(CATALOG)
 
-    def test_the_default_menu_is_unchanged(self) -> None:
+    def test_the_default_menu_offers_the_tv(self) -> None:
         menu = ApplianceMenu([])
-        self.assertEqual(menu.bluetooth_options, ("Back", "Disable", "Pair", "TV", "Power"))
+        self.assertEqual(menu.menu_options, ("Back", "TV", "Settings"))
         self.assertEqual(menu.tv_menu_options, ("Back", "Games", "Video", "Pad"))
 
     def test_with_games_off_the_tv_menu_offers_video_first(self) -> None:
@@ -83,10 +83,9 @@ class MenuTests(unittest.TestCase):
     def test_with_both_off_the_tv_entry_is_gone_from_the_hold_menu(self) -> None:
         menu = ApplianceMenu([])
         menu.set_tv_enabled(False, False)
-        self.assertEqual(menu.bluetooth_options, ("Back", "Disable", "Pair", "Power"))
+        self.assertEqual(menu.menu_options, ("Back", "Settings"))
         menu.hold_nav(bluetooth_enabled=True)
-        menu.rotate_nav(1)
-        self.assertEqual(menu.spoken_selection().text, "Power off")
+        self.assertEqual(menu.spoken_selection().text, "Settings")
 
     def test_switching_off_what_is_open_steps_out(self) -> None:
         menu = ApplianceMenu([])
@@ -110,10 +109,9 @@ class MenuTests(unittest.TestCase):
     def test_the_selection_stays_in_range_when_entries_disappear(self) -> None:
         menu = ApplianceMenu([])
         menu.hold_nav(bluetooth_enabled=True)
-        menu.rotate_nav(2)  # TV
-        menu.rotate_nav(1)  # Power
+        menu.rotate_nav(1)  # TV -> Settings
         menu.set_tv_enabled(False, False)
-        self.assertEqual(menu.render().options[menu.render().selected_index], "Power")
+        self.assertEqual(menu.render().options[menu.render().selected_index], "Settings")
 
 
 class StartingTests(unittest.TestCase):
@@ -197,7 +195,6 @@ class RunningSessionTests(KnobLoop, LoopCase):
             self.clock.at(seconds, lambda: self.events.put(InputEvent(name, steps)))
 
         press(10, "nav_hold")
-        press(11, "nav", 2)
         press(12, "nav_click")
         press(13, "nav_click")
         press(14, "nav_click")

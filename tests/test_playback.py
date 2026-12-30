@@ -8,7 +8,6 @@ from unittest.mock import patch
 from playbox.playback import (
     GStreamerPlayback,
     PlaybackBlockedError,
-    PREROLL_VOLUME_FLOOR,
     SILENCE_VOLUME,
     SPOKEN_NAVIGATION_DUCK_FACTOR,
     smart_resume_rewind_seconds,
@@ -126,9 +125,11 @@ class FakeClient:
 
 
 class PlaybackTest(unittest.TestCase):
-    def test_start_sets_volume_floor_before_preroll(self) -> None:
+    def test_the_first_words_of_a_book_are_at_full_volume(self) -> None:
+        """The start used to be nearly silent, then faded up, while the recording was already running: about 0.6 s of it
+        could not be heard and it took 0.9 s to reach full volume (measured on the Pi, 29 December 2026)."""
         playback = GStreamerPlayback()
-        playback.Gst = FakeGst()
+        playback.volume_percent = 40
         session = SimpleNamespace(
             library_item_id="book-1",
             is_music=False,
@@ -138,22 +139,37 @@ class PlaybackTest(unittest.TestCase):
         )
 
         with patch("playbox.playback.load_gstreamer", return_value=FakeGst()):
-            with patch("playbox.playback.time.sleep"):
+            with patch("playbox.playback.time.sleep", side_effect=lambda _seconds: playback.playbin.events.append(("wait", 0))):
                 playback.start(session, FakeClient())
 
-        self.assertAlmostEqual(playback.playbin.volume_values[0], PREROLL_VOLUME_FLOOR)
+        self.assertEqual(set(playback.playbin.volume_values), {0.4})
         self.assertEqual(playback.playbin.states[0], FakeGst.State.NULL)
         self.assertEqual(playback.playbin.states[-1], FakeGst.State.PLAYING)
         self.assertEqual(playback.playbin.seeks[-1], (FakeGst.Format.TIME, 3, 42))
         playing_index = playback.playbin.events.index(("state", FakeGst.State.PLAYING))
         preroll_seek_index = playback.playbin.events.index(("seek", 42))
-        first_audible_volume_index = next(
-            index
-            for index, event in enumerate(playback.playbin.events)
-            if event[0] == "volume" and event[1] > PREROLL_VOLUME_FLOOR
-        )
+        self.assertLess(playback.playbin.events.index(("volume", 0.4)), playback.playbin.events.index(("state", FakeGst.State.PAUSED)))
         self.assertLess(preroll_seek_index, playing_index)
-        self.assertLess(playing_index, first_audible_volume_index)
+        # The sound device gets a moment to wake up before the recording runs, not while it runs.
+        self.assertLess(preroll_seek_index, playback.playbin.events.index(("wait", 0)))
+        self.assertNotIn(("wait", 0), playback.playbin.events[playing_index:])
+
+    def test_a_book_started_while_muted_stays_silent(self) -> None:
+        playback = GStreamerPlayback()
+        playback.set_volume_state(40, muted=True)
+        session = SimpleNamespace(
+            library_item_id="book-1",
+            is_music=False,
+            duration=300,
+            current_time=0,
+            tracks=[SimpleNamespace(seekable=True, start_offset=0, duration=300, url="http://example.test/book.mp3")],
+        )
+
+        with patch("playbox.playback.load_gstreamer", return_value=FakeGst()):
+            with patch("playbox.playback.time.sleep"):
+                playback.start(session, FakeClient())
+
+        self.assertEqual(set(playback.playbin.volume_values), {SILENCE_VOLUME})
 
     def test_start_uses_bluetooth_alsa_sink_when_connected(self) -> None:
         playback = GStreamerPlayback()
@@ -350,7 +366,7 @@ class PlaybackTest(unittest.TestCase):
         self.assertEqual(playback.current_time, 42)
         self.assertEqual(playback.playbin.seeks[-1], (FakeGst.Format.TIME, 3, 42))
 
-    def test_soft_pause_resume_owns_fade_up_to_new_volume(self) -> None:
+    def test_going_on_after_a_pause_starts_at_full_volume_from_the_first_word(self) -> None:
         playback = GStreamerPlayback()
         playback.Gst = FakeGst()
         playback.playbin = FakePlaybin()
@@ -368,13 +384,37 @@ class PlaybackTest(unittest.TestCase):
         playback.soft_pause_time = 42
         playback._effective_volume = SILENCE_VOLUME
 
-        with patch("playbox.playback.time.sleep"):
+        playback.soft_paused_at = 100.0
+
+        with patch("playbox.playback.time.sleep"), patch("playbox.playback.time.monotonic", return_value=101.0):
             playback.resume(sync=False, percent=50, muted=False)
 
-        self.assertEqual(playback.playbin.volume_values[0], PREROLL_VOLUME_FLOOR)
+        self.assertEqual(set(playback.playbin.volume_values), {0.5})
+        # Before the jump back: what was made in silence is thrown away by the jump, so nothing else is heard.
+        self.assertLess(playback.playbin.events.index(("volume", 0.5)), playback.playbin.events.index(("seek", 42)))
         self.assertEqual(playback.playbin.states[-1], FakeGst.State.PLAYING)
-        self.assertAlmostEqual(playback.playbin.volume_values[-1], 0.5)
         self.assertFalse(playback.muted)
+
+    def test_a_new_audio_output_goes_on_at_full_volume(self) -> None:
+        playback = GStreamerPlayback()
+        playback.Gst = FakeGst()
+        playback.playbin = FakePlaybin()
+        playback.session = SimpleNamespace(
+            library_item_id="book-1", is_music=False, duration=300, tracks=[SimpleNamespace(seekable=True, start_offset=0, duration=300, url="file:///book.mp3")]
+        )
+        playback.volume_percent = 50
+        playback.current_time = 42
+        for playing in (True, False):
+            with self.subTest(playing=playing):
+                playback.playbin.events.clear()
+                playback.playbin.volume_values.clear()
+                playback.is_playing, playback.soft_paused = playing, not playing
+
+                with patch("playbox.playback.time.sleep"):
+                    playback.refresh_audio_output()
+
+                self.assertEqual(set(playback.playbin.volume_values), {0.5 if playing else SILENCE_VOLUME})
+                self.assertEqual(playback.playbin.states[-1], FakeGst.State.PLAYING if playing else FakeGst.State.PAUSED)
 
     def test_soft_pause_fades_volume_down_to_true_silence(self) -> None:
         playback = GStreamerPlayback()

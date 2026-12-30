@@ -110,7 +110,7 @@ Middle:      the book's name (15 to 12 pixels), a short line, "3/12" (20 pixels)
 Right edge:  the buttons stacked: Home, Prev, Play/Pause, Next (52 x 21 pixels each, from under the battery icon down)
 ```
 
-The Select knob moves down and up through the stack of buttons (Home first, Next last, as in the old row), stopping at the ends. Click it to choose the focused action. `Play/Pause` is focused by default when playback starts. `Prev` and `Next` go to the previous or next chapter at once, and the highlight stays on the button so another click jumps again. Returning to `Home` while audio continues playing automatically returns to this playback screen after five seconds without input.
+The Select knob moves down and up through the stack of buttons (Home first, Next last, as in the old row), stopping at the ends. Click it to choose the focused action. `Play/Pause` is focused by default when playback starts. `Prev` and `Next` go to the previous or next chapter at once, and the highlight stays on the button so another click jumps again. In a book with only one chapter, `Prev` goes back to the beginning. Returning to `Home` while audio continues playing automatically returns to this playback screen after five seconds without input.
 
 Long chapter titles are not scrolled: the e-paper never scrolls, it wraps the title (in sizes 17 to 12 pixels beside a cover, never splitting a word while a smaller size would keep it whole) and shortens it with `...` when it still does not fit. Without a cover the text is centred in the width left of the buttons and may be larger.
 
@@ -134,7 +134,7 @@ The Volume knob is global:
 - Turn counter-clockwise: volume down
 - Short click: mute/unmute
 - Hold for 3 seconds: show the setup web page IP address on the display for 5 seconds
-- Keep holding to 5 seconds (counted from the press): power off, the same clean shutdown as the menu's `Power off`, from any screen, a game or video included
+- Keep holding to 5 seconds (counted from the press): power off with a clean shutdown, from any screen, a game or video included
 
 The long holds should not also toggle mute, and letting go between the 3 and the 5 seconds powers nothing off.
 
@@ -203,7 +203,7 @@ USB-C VBUS -> optional power switch -> Pi 5V / amp 5V
 USB-C GND  -> Pi GND / amp GND
 ```
 
-In the battery build the on/off switch is not in this line. A latching push button in the top of the case is wired straight across the PowerBoost's `EN` and `GND` pins: pushed in it grounds `EN`, which turns the PowerBoost's 5 V output off, and popped out the player is on; choose Power off on the player before pushing it in ([battery.md](battery.md#the-power-switch)).
+In the battery build the on/off switch is not in this line. A latching push button in the top of the case is wired straight across the PowerBoost's `EN` and `GND` pins: pushed in it grounds `EN`, which turns the PowerBoost's 5 V output off, and popped out the player is on; power the player off with the Volume knob before pushing it in ([battery.md](battery.md#the-power-switch)).
 
 Adafruit specifies this breakout arrangement for 5 V at up to 1.5 A. Raspberry Pi recommends a 2 A-capable supply for the Zero 2 W, so the tested 5993 is the limiting part of this power path. If playBOX reports undervoltage, reboots at high volume, or behaves unreliably, replace the input path with a regulated 5 V solution rated for at least 2 A.
 

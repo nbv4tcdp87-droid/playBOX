@@ -287,7 +287,7 @@ PowerBoost EN pad  -> one of the button's two wires
 PowerBoost GND pad -> the button's other wire   (the GND pad next to EN; the USB-C board's ground uses it too; either way round; cut each wire to about 6 cm)
 ```
 
-To turn the player off, choose Power off on the player first, wait for `Powered off` on the screen, then push the button in; the button alone cuts the power without a clean shutdown. The button's part, its hole and how to fit it are in [battery.md](battery.md#the-power-switch) and the [case notes](../hardware/case/DESIGN-NOTES.md#top-wall-the-power-button).
+To turn the player off, hold the Volume knob for 5 seconds first, wait for `Powered off` on the screen, then push the button in; the button alone cuts the power without a clean shutdown. The button's part, its hole and how to fit it are in [battery.md](battery.md#the-power-switch) and the [case notes](../hardware/case/DESIGN-NOTES.md#top-wall-the-power-button).
 
 **Next version: an all-in-one power board.** `--witty-pi` prepares the Pi for a Witty Pi 4 L3V7 and moves the card reader to pins 15 and 13 (`--nfc-own-bus` does only that); see [witty-pi-wiring.md](witty-pi-wiring.md). Leave both out on the present wiring.
 

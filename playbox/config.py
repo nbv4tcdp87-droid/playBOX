@@ -84,6 +84,7 @@ class AppConfig:
     auto_clean_min_free_gb: int = DEFAULT_AUTO_CLEAN_MIN_FREE_GB
     podcasts: list[PodcastConfig] = field(default_factory=default_podcasts)
     quiet_hours: QuietHours = field(default_factory=QuietHours)
+    quiet_password: str = ""  # a hash of the password that switches quiet hours on and off at the player (quiet_password.py)
     battery_mode: str = BATTERY_MODE_NONE
     battery_gpio_pin: int = DEFAULT_GPIO_PIN
     battery_gpio_active_low: bool = True
@@ -154,6 +155,7 @@ def load_config() -> AppConfig:
         auto_clean_min_free_gb=valid_auto_clean_min_free_gb(data.get("auto_clean_min_free_gb")),
         podcasts=podcast_configs_from_json(data["podcasts"]) if "podcasts" in data else default_podcasts(),
         quiet_hours=quiet_hours_from_json(data.get("quiet_hours")),
+        quiet_password=str(data.get("quiet_password", "")),
         battery_mode=valid_battery_mode(data.get("battery_mode")),
         battery_gpio_pin=valid_battery_gpio_pin(data.get("battery_gpio_pin")),
         battery_gpio_active_low=bool(data.get("battery_gpio_active_low", True)),

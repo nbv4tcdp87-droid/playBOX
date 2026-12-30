@@ -37,11 +37,11 @@ from .appliance_io import (
 )
 from .rotary_ui import (
     BluetoothDevicesFrame,
-    BluetoothMenuFrame,
     DisplayFrame,
     HomeFrame,
     PlayingFrame,
-    PowerConfirmFrame,
+    MenuFrame,
+    PasswordFrame,
     ResumeChoiceFrame,
     ScreenSaverFrame,
     SleepConfirmFrame,
@@ -684,10 +684,10 @@ class EpaperDisplay:
             self.draw_prompt(frame.title, frame.options, frame.selected_index)
         elif isinstance(frame, StartupResumeFrame):
             self.draw_startup_resume(frame)
-        elif isinstance(frame, BluetoothMenuFrame):
+        elif isinstance(frame, MenuFrame):
             self.draw_prompt(frame.top, frame.options, frame.selected_index)
-        elif isinstance(frame, PowerConfirmFrame):
-            self.draw_prompt(frame.top, frame.options, frame.selected_index)
+        elif isinstance(frame, PasswordFrame):
+            self.draw_password(frame)
         elif isinstance(frame, BluetoothDevicesFrame):
             self.draw_bluetooth_devices(frame)
         elif isinstance(frame, WifiSetupFrame):
@@ -1143,6 +1143,26 @@ class EpaperDisplay:
     def draw_bluetooth_devices(self, frame: BluetoothDevicesFrame) -> None:
         self.draw_lines([frame.top], self.font(20), 22)
         self.draw_text_block(frame.bottom, (26, 22, 18), 52, self.height - 8, 2)
+
+    def draw_password(self, frame: PasswordFrame) -> None:
+        """One box for each digit: a dot for the ones that are entered, the one being chosen in white on black."""
+        self.draw_lines([frame.top], self.font(20), 20)
+        size, gap, top = 42, 10, 50
+        left = (self.width - frame.length * size - (frame.length - 1) * gap) // 2
+        for index in range(frame.length):
+            current = index == frame.entered
+            box = (left, top, left + size - 1, top + size - 1)
+            self.draw.rounded_rectangle(box, radius=4, fill=0 if current else 255, outline=0, width=2)
+            middle_x, middle_y = left + size // 2, top + size // 2
+            if index < frame.entered:
+                self.draw.ellipse((middle_x - 5, middle_y - 5, middle_x + 5, middle_y + 5), fill=0)
+            elif current:
+                font = self.fit_block(frame.choice, (30, 15, 14, 13, 12, 11), size - 6, size, 1)[0]
+                x0, y0, x1, y1 = text_bbox(self.draw, frame.choice, font)
+                self.draw.text((middle_x - (x1 - x0) // 2 - x0, middle_y - (y1 - y0) // 2 - y0), frame.choice, font=font, fill=255)
+            left += size + gap
+        font, lines = self.fit_block("Turn to choose, click to enter", (14, 13, 12), self.width - 2 * self.margin, 22, 1)
+        self.draw_lines(lines, font, self.height - 23)
 
     def draw_wifi_setup(self, frame: WifiSetupFrame) -> None:
         middle = 66

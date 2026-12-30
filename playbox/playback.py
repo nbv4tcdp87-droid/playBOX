@@ -14,12 +14,11 @@ from .schedule import QuietHoursGuard, QuietStatus
 PROGRESS_SYNC_SECONDS = 15
 VOLUME_FADE_SECONDS = 0.35
 VOLUME_FADE_STEPS = 16
-PREROLL_VOLUME_FLOOR = 0.001
 SILENCE_VOLUME = 0.0
 MAX_EFFECTIVE_VOLUME = 1.0
 SPOKEN_NAVIGATION_DUCK_FACTOR = 0.18
+# How long the sound device is open before the recording runs, so that waking up costs none of its first words.
 PLAY_START_SETTLE_SECONDS = 0.20
-RESUME_SETTLE_SECONDS = 0.20
 STATE_CHANGE_TIMEOUT_SECONDS = 5
 SMART_RESUME_SHORT_PAUSE_SECONDS = 10.0
 SMART_RESUME_LONG_PAUSE_SECONDS = 300.0
@@ -84,13 +83,14 @@ class GStreamerPlayback:
         self.soft_pause_time = 0.0
         self.soft_paused_at = 0.0
         self.spoken_navigation_ducked = False
-        self.set_output_volume(PREROLL_VOLUME_FLOOR)
+        # The volume is right before the first sample is made: sound that is faded up while the recording already runs
+        # loses its first words (0.6 s of them, measured on the Pi).
+        self.set_output_volume(self.target_effective_volume())
         self.load_current_track(apply_audio=False)
-        self.set_output_volume(PREROLL_VOLUME_FLOOR)
+        time.sleep(PLAY_START_SETTLE_SECONDS)
         self.playbin.set_state(self.Gst.State.PLAYING)
         self.is_playing = True
-        time.sleep(PLAY_START_SETTLE_SECONDS)
-        self.apply_audio_state()
+        self.apply_audio_state()  # in case the knob was turned meanwhile
         self.last_sync = time.monotonic()
 
     def stop(self) -> None:
@@ -126,18 +126,17 @@ class GStreamerPlayback:
             self.quiet_blocked_attempts += 1
             return
         resume_time = self.smart_resume_time() if self.soft_paused else None
-        self.set_output_volume(PREROLL_VOLUME_FLOOR)
-        if resume_time is not None:
-            self.forget_end_of_track()
-            self.seek_without_sync(resume_time)
         self.soft_paused = False
         self.soft_pause_time = 0.0
         self.soft_paused_at = 0.0
+        # At once, and before the jump: what was made in silence is thrown away by the jump, so the first words that are
+        # heard are the ones it was paused at, at full volume.
+        self.set_output_volume(self.target_effective_volume())
+        if resume_time is not None:
+            self.forget_end_of_track()
+            self.seek_without_sync(resume_time)
         self.playbin.set_state(self.Gst.State.PLAYING)
         self.is_playing = True
-        if resume_time is not None:
-            time.sleep(RESUME_SETTLE_SECONDS)
-        self.apply_audio_state()
         if sync:
             self.request_progress_sync()
 
@@ -318,12 +317,11 @@ class GStreamerPlayback:
         if self.session is None or self.playbin is None or self.Gst is None:
             return
         was_playing = self.is_playing
-        self.set_output_volume(PREROLL_VOLUME_FLOOR)
+        self.set_output_volume(self.target_effective_volume())
         self.load_current_track(apply_audio=False)
-        self.playbin.set_state(self.Gst.State.PLAYING if was_playing else self.Gst.State.PAUSED)
         if was_playing:
-            time.sleep(RESUME_SETTLE_SECONDS)
-        self.apply_audio_state()
+            time.sleep(PLAY_START_SETTLE_SECONDS)
+        self.playbin.set_state(self.Gst.State.PLAYING if was_playing else self.Gst.State.PAUSED)
 
     def advance_within_session(self) -> bool:
         if self.session is None or self.playbin is None or self.Gst is None:

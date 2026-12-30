@@ -4,6 +4,11 @@ All notable changes to playBOX for Audiobookshelf are documented here. (Before 9
 
 ## Unreleased
 
+- The menu (hold the Select knob) is shorter: **Back**, **Music**, **TV** and **Settings**. **Settings** holds Bluetooth's **Enable**/**Disable** and **Pair**/**Unpair**, and two new entries. **Power** is gone from the menu: hold the Volume knob for 5 seconds to power off from any screen.
+  - **Devices** lists every paired Bluetooth device, controllers too, and can forget one after asking.
+  - **Quiet hours** switches quiet hours on and off at the player with a 4-digit password, entered with the knob. Choose the password on the setup page's Parental controls tab. After five wrong tries the player asks to wait five minutes. See docs/quiet-hours.md.
+- **Prev** now goes back to the beginning in a book with only one chapter. It did nothing there before.
+- Fix the first words of a book being lost. A book started almost silent and was faded up while the recording was already running: on the Pi the first 0.6 seconds could not be heard, and full volume came after 0.9 (1.05 when the player was busy). The volume is now right before the recording starts, and the sound device gets its moment to wake up before it, not during it. Going on after a pause lost as much and starts at the exact word now.
 - Fix both screen savers being cut off: "Turn a knob to wake the player" lost its end, and the clock lost its AM or PM. Raspberry Pi OS has a wider font than the one the screens were drawn with while they were designed. The text is now made small enough to fit.
 - Make room in the v2b case for the Witty Pi 4 L3V7 power board, in place of the PowerBoost 1000C. The case with the PowerBoost is saved as **v2a**, with its own model, print files and [guide](docs/case-build-guide-v2a.md).
   - **Witty Pi:** flat on the back wall under the Pi, with two screws at one end and two printed hooks over the other, which is behind the speaker. Its socket is just below the Pi's header, so 10 cm jumper leads reach. It can be taken out with the speaker and the reader in place.

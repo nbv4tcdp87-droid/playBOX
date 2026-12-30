@@ -71,6 +71,7 @@ from .config import (
     SCREEN_SAVER_CLOCK,
     AppConfig,
     load_config,
+    save_config,
 )
 from .library_cache import load_cached_books
 from .library_cache import cached_books_fetched_at
@@ -124,6 +125,7 @@ from .podcast import (
     podcast_books,
 )
 from .playback import GStreamerPlayback, PlaybackBlockedError, PlaybackError
+from .quiet_password import PasswordTries, password_matches
 from .rotary_ui import (
     ApplianceMenu,
     CommandType,
@@ -142,7 +144,7 @@ from .rotary_ui import (
     book_is_podcast,
     title_sort_text,
 )
-from .schedule import QuietStatus, format_moment
+from .schedule import QuietStatus, format_moment, next_quiet_start, quiet_status
 from .spoken_navigation import SpokenNavigationFeedback
 from .wifi import SETUP_HOTSPOT_SSID, SETUP_HOTSPOT_URL, WifiStatus, wifi_status
 from .witty_pi import PowerBoard
@@ -219,6 +221,15 @@ class MusicListResult:
     target: str
     choices: tuple[MusicChoice, ...] = ()
     error_frame: DisplayFrame | None = None
+
+
+@dataclass(frozen=True)
+class PairedDevicesResult:
+    """The paired devices after a lookup, or after one was forgotten (then `frame` says how that went)."""
+
+    devices: tuple[tuple[str, str, bool], ...] = ()  # address, name, connected
+    frame: DisplayFrame | None = None
+    sound_output_gone: bool = False  # the forgotten device is the one the sound went to
 
 
 @dataclass(frozen=True)
@@ -509,6 +520,63 @@ def start_bluetooth_status_worker(
             traceback.print_exc()
 
     threading.Thread(target=run, daemon=True).start()
+
+
+def paired_devices_result(forget: BluetoothDevice | None = None) -> PairedDevicesResult:
+    """Forget one device if asked to, then list what is paired. Slow (bluetoothctl): for a worker thread."""
+    from .bluetooth_manage import bluetooth_state, forget_device, list_paired_devices  # only needed in this menu
+
+    frame: DisplayFrame | None = None
+    sound_output_gone = False
+    if forget is not None:
+        speaker = connected_bluetooth_audio_device()
+        answer = forget_device(forget.address)
+        sound_output_gone = answer["ok"] and speaker is not None and speaker.address.upper() == forget.address.upper()
+        frame = TwoLineFrame("Forgotten" if answer["ok"] else "Could not forget", forget.name)
+    devices = tuple((row["address"], row["name"], row["connected"]) for row in list_paired_devices())
+    if not devices and frame is None and not bluetooth_state()["available"]:
+        frame = TwoLineFrame("Bluetooth failed", "It is not answering")
+    return PairedDevicesResult(devices, frame, sound_output_gone)
+
+
+def start_paired_devices_worker(results: queue.SimpleQueue[PairedDevicesResult], forget: BluetoothDevice | None = None) -> None:
+    def run() -> None:
+        try:
+            results.put(paired_devices_result(forget))
+        except Exception:
+            print("Paired devices worker failed:")
+            traceback.print_exc()
+            results.put(PairedDevicesResult(frame=TwoLineFrame("Bluetooth failed", "Try again")))
+
+    threading.Thread(target=run, daemon=True).start()
+
+
+def switch_quiet_hours(password: str, tries: PasswordTries, now: float, clock: datetime | None = None) -> DisplayFrame:
+    """Switch quiet hours on or off, whichever they are not, if the password is right. Returns what to show."""
+    wait = tries.seconds_to_wait(now)
+    if wait > 0:
+        minutes = max(1, math.ceil(wait / 60))
+        return TwoLineFrame("Too many tries", f"Wait {minutes} minute{'' if minutes == 1 else 's'}")
+    config = load_config()
+    right = password_matches(password, config.quiet_password)
+    tries.note(right, now)
+    if not right:
+        return TwoLineFrame("Wrong password", "Nothing was changed")
+    hours = replace(config.quiet_hours, enabled=not config.quiet_hours.enabled)
+    try:
+        save_config(replace(config, quiet_hours=hours))
+    except OSError as error:
+        print(f"Quiet hours could not be saved: {error}")
+        return TwoLineFrame("Could not save", "Nothing was changed")
+    print(f"Quiet hours switched {'on' if hours.enabled else 'off'} at the player", flush=True)
+    if not hours.enabled:
+        return TwoLineFrame("Quiet hours off", "Playback is allowed")
+    clock = clock or datetime.now()
+    status = quiet_status(hours, clock)
+    if status.blocked:
+        return quiet_frame(status, clock)
+    start = next_quiet_start(hours, clock)
+    return TwoLineFrame("Quiet hours on", f"Next at {format_moment(start, clock)}" if start else "No days are chosen yet")
 
 
 def home_frame_for_books(books: list[Book]) -> DisplayFrame:
@@ -1188,6 +1256,9 @@ def run_display_service(
         bluetooth_results: queue.SimpleQueue[BluetoothActionResult] = queue.SimpleQueue()
         bluetooth_status_results: queue.SimpleQueue[BluetoothStatusResult] = queue.SimpleQueue()
         start_bluetooth_status_worker(bluetooth_status_results)
+        paired_devices_results: queue.SimpleQueue[PairedDevicesResult] = queue.SimpleQueue()
+        password_tries = PasswordTries()
+        menu.set_quiet_hours(startup_config.quiet_hours.enabled, bool(startup_config.quiet_password))
         last_input_at = last_used_at = time.monotonic()
         battery_warned_at = 0.0
         last_loop_at = last_input_at
@@ -1253,6 +1324,7 @@ def run_display_service(
                     menu.set_tv_enabled(runtime_config.games_enabled, runtime_config.video_enabled)
                     menu.set_music_enabled(music_library.music_available(runtime_config.navidrome_ready))
                     playback.quiet_guard.update(runtime_config.quiet_hours)
+                    menu.set_quiet_hours(runtime_config.quiet_hours.enabled, bool(runtime_config.quiet_password))
                     battery_watcher.configure(runtime_config.battery_settings)
                     power_board.configure(runtime_config.battery_settings.mode == BATTERY_MODE_WITTY)
                 quiet_blocked = playback.quiet_status().blocked
@@ -1520,9 +1592,22 @@ def run_display_service(
                         ):
                             bluetooth_connected = True
                             menu.set_bluetooth_connected(True)
-                            menu.close_bluetooth_menu()
+                            menu.close_menu()
                         overlay = bluetooth_result_frame(bluetooth_result)
                     if bluetooth_result.success:
+                        run_playback_action(playback.refresh_audio_output, "Bluetooth audio output refresh")
+                while True:
+                    try:
+                        paired_result = paired_devices_results.get_nowait()
+                    except queue.Empty:
+                        break
+                    menu.set_paired_devices(list(paired_result.devices))
+                    overlay = paired_result.frame or overlay
+                    menu_changed = True
+                    if paired_result.sound_output_gone:
+                        bluetooth_connected = False
+                        menu.set_bluetooth_connected(False)
+                        playback.set_bluetooth_output_enabled(False)
                         run_playback_action(playback.refresh_audio_output, "Bluetooth audio output refresh")
                 playback_volume_state = (software_volume, software_muted)
                 if playback_volume_state != last_playback_volume_state and not resume_playback:
@@ -1589,8 +1674,23 @@ def run_display_service(
                     cached_home_frame = None
                     home_frame_loaded_at = now
                 for command in commands:
-                    if command.type == CommandType.SHUT_DOWN:
-                        begin_shutdown(shutdown_ctl, playback, menu, software_volume, software_muted, "knob", now)
+                    if command.type == CommandType.LOAD_PAIRED_DEVICES:
+                        start_paired_devices_worker(paired_devices_results)
+                        menu_changed = True
+                        continue
+                    if command.type == CommandType.FORGET_BLUETOOTH_DEVICE:
+                        start_paired_devices_worker(
+                            paired_devices_results,
+                            forget=BluetoothDevice(command.bluetooth_device_address, command.bluetooth_device_name),
+                        )
+                        menu_changed = True
+                        continue
+                    if command.type == CommandType.SWITCH_QUIET_HOURS:
+                        overlay = switch_quiet_hours(command.password, password_tries, now)
+                        runtime_config = load_config()  # in force at once, not at the next look at the settings
+                        playback.quiet_guard.update(runtime_config.quiet_hours)
+                        menu.set_quiet_hours(runtime_config.quiet_hours.enabled, bool(runtime_config.quiet_password))
+                        menu_changed = True
                         continue
                     if command.type == CommandType.REFRESH_TV_CATALOG:
                         menu.set_tv_catalog(scan_catalog())

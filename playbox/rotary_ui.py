@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Union
 
@@ -10,14 +10,17 @@ from .config import LIBRARY_SORT_AUTHOR, LIBRARY_SORT_TITLE, valid_library_sort_
 from .models import MUSIC_ID_PREFIX, Book, Chapter, PlaybackSession, is_music_id
 from .music_menu import LEAVE, LOAD, START, MusicChoice, MusicMenu
 from .player_state import LastPlaybackState
+from .quiet_password import PASSWORD_LENGTH
 from .tv_catalog import SYSTEMS, TvCatalog, TvItem
 
 
 BLUETOOTH_DEVICE_NAME_MAX_CHARS = 20
-# The menu entry is short because four labels share one row of the display; the confirmation
-# screen, which has only two choices, can spell it out.
-POWER_MENU_OPTION = "Power"
-POWER_OFF_OPTION = "Power off"
+SETTINGS_MENU_OPTION = "Settings"
+DEVICES_OPTION = "Devices"
+QUIET_HOURS_OPTION = "Quiet hours"
+FORGET_OPTION = "Forget"
+# What the knob offers for each digit of the password. "Back", one step left of 0, takes back a digit or leaves.
+PASSWORD_CHOICES = (*"0123456789", "Back")
 # TV mode (games and video on a TV) is one entry in the menu; its own screens spell things out.
 TV_MENU_OPTION = "TV"
 MUSIC_MENU_OPTION = "Music"
@@ -31,9 +34,12 @@ class Screen(str, Enum):
     RESUME_CHOICE = "resume_choice"
     PLAYING = "playing"
     SLEEP_CONFIRM = "sleep_confirm"
-    BLUETOOTH = "bluetooth"
-    BLUETOOTH_DEVICES = "bluetooth_devices"
-    POWER_CONFIRM = "power_confirm"
+    MENU = "menu"
+    SETTINGS = "settings"
+    BLUETOOTH_DEVICES = "bluetooth_devices"  # what a search found, to pair with
+    PAIRED_DEVICES = "paired_devices"
+    FORGET_DEVICE = "forget_device"
+    QUIET_PASSWORD = "quiet_password"
     TV_MENU = "tv_menu"
     TV_SYSTEMS = "tv_systems"
     TV_LIST = "tv_list"
@@ -41,18 +47,22 @@ class Screen(str, Enum):
 
 
 TV_SCREENS = (Screen.TV_MENU, Screen.TV_SYSTEMS, Screen.TV_LIST)
+SETTINGS_SCREENS = (
+    Screen.SETTINGS,
+    Screen.BLUETOOTH_DEVICES,
+    Screen.PAIRED_DEVICES,
+    Screen.FORGET_DEVICE,
+    Screen.QUIET_PASSWORD,
+)
 
 
 SCREENS_THAT_NEED_NO_BOOKS = (
     Screen.STARTUP_RESUME,
     Screen.PLAYING,
     Screen.SLEEP_CONFIRM,
-    Screen.BLUETOOTH,
-    Screen.BLUETOOTH_DEVICES,
-    Screen.POWER_CONFIRM,
-    Screen.TV_MENU,
-    Screen.TV_SYSTEMS,
-    Screen.TV_LIST,
+    Screen.MENU,
+    *SETTINGS_SCREENS,
+    *TV_SCREENS,
     Screen.MUSIC,
 )
 
@@ -72,7 +82,9 @@ class CommandType(str, Enum):
     PAIR_BLUETOOTH_DEVICE = "pair_bluetooth_device"
     UNPAIR_BLUETOOTH_DEVICE = "unpair_bluetooth_device"
     CONFIRM_STILL_LISTENING = "confirm_still_listening"
-    SHUT_DOWN = "shut_down"
+    LOAD_PAIRED_DEVICES = "load_paired_devices"
+    FORGET_BLUETOOTH_DEVICE = "forget_bluetooth_device"
+    SWITCH_QUIET_HOURS = "switch_quiet_hours"
     REFRESH_TV_CATALOG = "refresh_tv_catalog"
     START_TV = "start_tv"
     LOAD_MUSIC = "load_music"
@@ -97,6 +109,7 @@ class MenuCommand:
     tv_path: str = ""
     bluetooth_kind: str = ""
     music_target: str = ""
+    password: str = field(default="", repr=False)  # never in the log
 
 
 @dataclass(frozen=True)
@@ -264,30 +277,14 @@ class StartupResumeFrame:
 
 
 @dataclass(frozen=True)
-class BluetoothMenuFrame:
-    enabled: bool
-    selected_index: int = 2
-    options: tuple[str, ...] = ("Back", "Disable", "Pair", TV_MENU_OPTION, POWER_MENU_OPTION)
+class MenuFrame:
+    """A title and a row of buttons (two rows when they do not fit): the menu, its Settings, TV and Music, and questions."""
+
+    title: str
+    options: tuple[str, ...]
+    selected_index: int = 1
     muted: bool = False
     bluetooth_connected: bool = False
-
-    @property
-    def top(self) -> str:
-        option = self.options[self.selected_index]
-        if option == POWER_MENU_OPTION:
-            return "Turn the player off"
-        if option == TV_MENU_OPTION:
-            return "Games and video"
-        if option == MUSIC_MENU_OPTION:
-            return "Albums and playlists"
-        return "Bluetooth On" if self.enabled else "Bluetooth Off"
-
-
-@dataclass(frozen=True)
-class TvMenuFrame(BluetoothMenuFrame):
-    """The Back / Games / Video choice, or one of the Music menu's. Drawn like the Bluetooth menu (a title and a row of buttons)."""
-
-    title: str = "Games and video"
 
     @property
     def top(self) -> str:
@@ -301,21 +298,22 @@ class TvMenuFrame(BluetoothMenuFrame):
 
 
 @dataclass(frozen=True)
-class PowerConfirmFrame:
-    selected_index: int = 0
-    options: tuple[str, str] = ("Cancel", POWER_OFF_OPTION)
+class PasswordFrame:
+    """The password for quiet hours, one digit at a time. Digits that are already entered are not shown."""
+
+    entered: int
+    choice: str
+    length: int = PASSWORD_LENGTH
     muted: bool = False
     bluetooth_connected: bool = False
 
     @property
     def top(self) -> str:
-        return "Power off the player?"
+        return "Password"
 
     @property
     def bottom(self) -> str:
-        parts = list(self.options)
-        parts[self.selected_index] = f"[{parts[self.selected_index]}]"
-        return " ".join(parts)
+        return " ".join((*("*" * self.entered), f"[{self.choice}]", *("_" * (self.length - self.entered - 1))))
 
 
 @dataclass(frozen=True)
@@ -378,16 +376,21 @@ DisplayFrame = Union[
     SleepConfirmFrame,
     ResumeChoiceFrame,
     StartupResumeFrame,
-    BluetoothMenuFrame,
+    MenuFrame,
+    PasswordFrame,
     BluetoothDevicesFrame,
-    TvMenuFrame,
     TvListFrame,
-    PowerConfirmFrame,
     WifiSetupFrame,
 ]
 
 
 PLAYING_ACTIONS = ["Home", "Prev", "Play", "Next"]
+# What the menu says above its buttons while one of these is selected.
+MENU_TITLES = {
+    MUSIC_MENU_OPTION: "Albums and playlists",
+    TV_MENU_OPTION: "Games and video",
+    SETTINGS_MENU_OPTION: "Bluetooth and quiet hours",
+}
 PLAYING_PLAY_INDEX = 2
 VOLUME_OVERLAY_SECONDS = 3
 PLAYING_TITLE_WIDTH = 18
@@ -423,9 +426,16 @@ class ApplianceMenu:
         self.sleep_confirm_seconds = 30
         self.bluetooth_enabled = True
         self.bluetooth_connected = False
-        self.bluetooth_index = 2
-        self.bluetooth_return_screen = Screen.LIBRARY
-        self.power_confirm_index = 0
+        self.menu_index = 1
+        self.menu_return_screen = Screen.LIBRARY
+        self.settings_index = 2
+        self.paired_devices: list[tuple[str, str, bool]] | None = None  # (address, name, connected); None while they are looked up
+        self.paired_device_index = 0
+        self.forget_index = 0
+        self.quiet_hours_enabled = False
+        self.quiet_password_set = False
+        self.password_digits = ""
+        self.password_choice_index = 0
         self.bluetooth_devices: list[tuple[str, str]] = []
         self.bluetooth_device_index = 0
         self.bluetooth_scan_kind = "audio"
@@ -546,10 +556,16 @@ class ApplianceMenu:
                 0,
                 len(PLAYING_ACTIONS) - 1,
             )
-        elif self.screen == Screen.BLUETOOTH:
-            self.bluetooth_index = clamp(self.bluetooth_index + direction, 0, len(self.bluetooth_options) - 1)
-        elif self.screen == Screen.POWER_CONFIRM:
-            self.power_confirm_index = clamp(self.power_confirm_index + direction, 0, 1)
+        elif self.screen == Screen.MENU:
+            self.menu_index = clamp(self.menu_index + direction, 0, len(self.menu_options) - 1)
+        elif self.screen == Screen.SETTINGS:
+            self.settings_index = clamp(self.settings_index + direction, 0, len(self.settings_options) - 1)
+        elif self.screen == Screen.PAIRED_DEVICES:
+            self.paired_device_index = clamp(self.paired_device_index + direction, 0, len(self.paired_devices or ()))
+        elif self.screen == Screen.FORGET_DEVICE:
+            self.forget_index = clamp(self.forget_index + direction, 0, 1)
+        elif self.screen == Screen.QUIET_PASSWORD:
+            self.password_choice_index = wrap_index(self.password_choice_index + direction, len(PASSWORD_CHOICES))
         elif self.screen == Screen.BLUETOOTH_DEVICES:
             self.bluetooth_device_index = clamp(
                 self.bluetooth_device_index + direction,
@@ -619,49 +635,48 @@ class ApplianceMenu:
             self.screen = Screen.PLAYING if self.session is not None else Screen.LIBRARY
             return [MenuCommand(CommandType.CONFIRM_STILL_LISTENING)]
 
-        if self.screen == Screen.BLUETOOTH:
-            option = self.bluetooth_options[self.bluetooth_index]
-            if option == "Back":
-                self.screen = self.bluetooth_return_screen
-                return []
-            if option in ("Enable", "Disable"):
-                self.bluetooth_enabled = option == "Enable"
-                return [
-                    MenuCommand(
-                        CommandType.SET_BLUETOOTH_ENABLED,
-                        bluetooth_enabled=self.bluetooth_enabled,
-                    )
-                ]
-            if option == "Pair":
-                self.bluetooth_scan_kind = "audio"
-                commands = []
-                if not self.bluetooth_enabled:
-                    self.bluetooth_enabled = True
-                    commands.append(
-                        MenuCommand(CommandType.SET_BLUETOOTH_ENABLED, bluetooth_enabled=True)
-                    )
-                commands.append(MenuCommand(CommandType.START_BLUETOOTH_SCAN))
-                return commands
-            if option == "Unpair":
-                return [MenuCommand(CommandType.UNPAIR_BLUETOOTH_DEVICE)]
+        if self.screen == Screen.MENU:
+            option = self.menu_options[self.menu_index]
             if option == TV_MENU_OPTION:
                 self.open_tv_menu()
                 return [MenuCommand(CommandType.REFRESH_TV_CATALOG)]
             if option == MUSIC_MENU_OPTION:
                 self.music.open()
                 self.screen = Screen.MUSIC
-                return []
-            if option == POWER_MENU_OPTION:
-                self.power_confirm_index = 0
-                self.screen = Screen.POWER_CONFIRM
-                return []
+            elif option == SETTINGS_MENU_OPTION:
+                self.settings_index = 2 if self.bluetooth_enabled else 1  # Pair, or Enable when Bluetooth is off
+                self.screen = Screen.SETTINGS
+            else:
+                self.close_menu()
+            return []
 
-        if self.screen == Screen.POWER_CONFIRM:
-            if self.power_confirm_index == 0:
-                self.screen = Screen.BLUETOOTH
+        if self.screen == Screen.SETTINGS:
+            return self.click_settings()
+
+        if self.screen == Screen.PAIRED_DEVICES:
+            if self.paired_devices is None or self.paired_device_index == 0:
+                self.screen = Screen.SETTINGS
                 return []
-            self.screen = self.bluetooth_return_screen
-            return [MenuCommand(CommandType.SHUT_DOWN)]
+            self.forget_index = 0
+            self.screen = Screen.FORGET_DEVICE
+            return []
+
+        if self.screen == Screen.FORGET_DEVICE:
+            self.screen = Screen.PAIRED_DEVICES
+            if self.forget_index == 0:
+                return []
+            address, name, _connected = self.chosen_paired_device
+            self.paired_devices = None  # looked up again once it is forgotten
+            return [
+                MenuCommand(
+                    CommandType.FORGET_BLUETOOTH_DEVICE,
+                    bluetooth_device_address=address,
+                    bluetooth_device_name=name,
+                )
+            ]
+
+        if self.screen == Screen.QUIET_PASSWORD:
+            return self.click_password()
 
         if self.screen in TV_SCREENS:
             return self.click_tv()
@@ -673,7 +688,7 @@ class ApplianceMenu:
             address, name = self.bluetooth_device_options[self.bluetooth_device_index]
             controller = self.bluetooth_scan_kind == "controller"
             if not address:
-                self.screen = Screen.TV_MENU if controller else Screen.BLUETOOTH
+                self.screen = Screen.TV_MENU if controller else Screen.SETTINGS
                 return []
             return [
                 MenuCommand(
@@ -700,39 +715,127 @@ class ApplianceMenu:
         return [MenuCommand(CommandType.SHOW_IP, display_seconds=5)]
 
     def hold_nav(self, bluetooth_enabled: bool = True, bluetooth_connected: bool = False) -> list[MenuCommand]:
-        if self.screen in (Screen.SLEEP_CONFIRM, Screen.POWER_CONFIRM):
+        if self.screen == Screen.SLEEP_CONFIRM:
             return []
         if self.screen in TV_SCREENS or self.screen == Screen.MUSIC:
             self.screen = Screen.LIBRARY
             return []
-        self.open_bluetooth_menu(bluetooth_enabled, bluetooth_connected)
+        self.open_menu(bluetooth_enabled, bluetooth_connected)
         return [MenuCommand(CommandType.PAUSE_PLAYBACK)]
 
-    def open_bluetooth_menu(self, bluetooth_enabled: bool = True, bluetooth_connected: bool = False) -> None:
-        if self.screen != Screen.BLUETOOTH:
-            self.bluetooth_return_screen = self.screen
+    def open_menu(self, bluetooth_enabled: bool = True, bluetooth_connected: bool = False) -> None:
+        if self.screen != Screen.MENU and self.screen not in SETTINGS_SCREENS:
+            self.menu_return_screen = self.screen
         self.bluetooth_enabled = bluetooth_enabled
         self.bluetooth_connected = bluetooth_connected
-        self.bluetooth_index = 2 if bluetooth_enabled else 1
-        self.screen = Screen.BLUETOOTH
+        self.password_digits = ""
+        self.menu_index = 1
+        self.screen = Screen.MENU
 
     def set_bluetooth_enabled(self, enabled: bool) -> None:
         self.bluetooth_enabled = enabled
         if not enabled:
             self.bluetooth_connected = False
-        self.bluetooth_index = min(self.bluetooth_index, len(self.bluetooth_options) - 1)
 
     def set_bluetooth_connected(self, connected: bool) -> None:
         self.bluetooth_connected = connected
-        self.bluetooth_index = min(self.bluetooth_index, len(self.bluetooth_options) - 1)
 
     def set_bluetooth_devices(self, devices: list[tuple[str, str]]) -> None:
         self.bluetooth_devices = devices
         self.bluetooth_device_index = 1 if devices else 0
         self.screen = Screen.BLUETOOTH_DEVICES
 
-    def close_bluetooth_menu(self) -> None:
-        self.screen = self.bluetooth_return_screen
+    def close_menu(self) -> None:
+        self.screen = self.menu_return_screen
+
+    # --- settings: Bluetooth, the paired devices, and quiet hours behind a password ---
+
+    def click_settings(self) -> list[MenuCommand]:
+        option = self.settings_options[self.settings_index]
+        if option == "Back":
+            self.screen = Screen.MENU
+        elif option in ("Enable", "Disable"):
+            self.bluetooth_enabled = option == "Enable"
+            return [MenuCommand(CommandType.SET_BLUETOOTH_ENABLED, bluetooth_enabled=self.bluetooth_enabled)]
+        elif option == "Pair":
+            self.bluetooth_scan_kind = "audio"
+            commands = []
+            if not self.bluetooth_enabled:
+                self.bluetooth_enabled = True
+                commands.append(MenuCommand(CommandType.SET_BLUETOOTH_ENABLED, bluetooth_enabled=True))
+            commands.append(MenuCommand(CommandType.START_BLUETOOTH_SCAN))
+            return commands
+        elif option == "Unpair":
+            return [MenuCommand(CommandType.UNPAIR_BLUETOOTH_DEVICE)]
+        elif option == DEVICES_OPTION:
+            self.paired_devices = None
+            self.paired_device_index = 0
+            self.screen = Screen.PAIRED_DEVICES
+            return [MenuCommand(CommandType.LOAD_PAIRED_DEVICES)]
+        elif option == QUIET_HOURS_OPTION:
+            self.password_digits = ""
+            self.password_choice_index = 0
+            self.screen = Screen.QUIET_PASSWORD
+        return []
+
+    def set_paired_devices(self, devices: list[tuple[str, str, bool]]) -> None:
+        """What a lookup found. While the player asks "Forget ...?" the list stays, so the question keeps its device."""
+        if self.screen == Screen.FORGET_DEVICE:
+            return
+        first = self.paired_devices is None
+        self.paired_devices = devices
+        self.paired_device_index = min(1 if first else self.paired_device_index, len(devices))
+
+    @property
+    def chosen_paired_device(self) -> tuple[str, str, bool]:
+        return (self.paired_devices or [])[self.paired_device_index - 1]
+
+    def set_quiet_hours(self, enabled: bool, password_set: bool) -> None:
+        self.quiet_hours_enabled = enabled
+        self.quiet_password_set = password_set
+
+    def click_password(self) -> list[MenuCommand]:
+        choice = PASSWORD_CHOICES[self.password_choice_index]
+        self.password_choice_index = 0
+        if not self.quiet_password_set or choice == "Back" and not self.password_digits:
+            self.password_digits = ""
+            self.screen = Screen.SETTINGS
+            return []
+        if choice == "Back":
+            self.password_digits = self.password_digits[:-1]
+            return []
+        self.password_digits += choice
+        if len(self.password_digits) < PASSWORD_LENGTH:
+            return []
+        password, self.password_digits = self.password_digits, ""
+        self.screen = Screen.SETTINGS
+        return [MenuCommand(CommandType.SWITCH_QUIET_HOURS, password=password)]
+
+    def render_settings(self) -> DisplayFrame:
+        if self.screen == Screen.PAIRED_DEVICES:
+            if self.paired_devices is None:
+                return TwoLineFrame("Paired devices", "Looking...")
+            if not self.paired_devices:
+                return TwoLineFrame("Paired devices", "None yet")
+            _address, name, connected = self.chosen_paired_device if self.paired_device_index else ("", "Back", False)
+            title = "Connected now" if connected else "Paired devices"
+            return TvListFrame(name, self.paired_device_index, len(self.paired_devices) + 1, title=title)
+        if self.screen == Screen.FORGET_DEVICE:
+            return MenuFrame(f"Forget {self.chosen_paired_device[1]}?", ("Cancel", FORGET_OPTION), self.forget_index)
+        if self.screen == Screen.QUIET_PASSWORD:
+            if not self.quiet_password_set:
+                return TwoLineFrame("No password yet", "Choose one on the setup page")
+            return PasswordFrame(len(self.password_digits), PASSWORD_CHOICES[self.password_choice_index])
+        option = self.settings_options[self.settings_index]
+        if option == "Back":
+            title = SETTINGS_MENU_OPTION
+        elif option == DEVICES_OPTION:
+            title = "Paired devices"
+        elif option == QUIET_HOURS_OPTION:
+            title = f"Quiet hours {'on' if self.quiet_hours_enabled else 'off'}"
+        else:
+            title = f"Bluetooth {'on' if self.bluetooth_enabled else 'off'}"
+        return MenuFrame(title, self.settings_options, self.settings_index)
 
     def render(self) -> DisplayFrame:
         if self.volume_overlay_remaining > 0:
@@ -777,11 +880,11 @@ class ApplianceMenu:
         if self.screen == Screen.SLEEP_CONFIRM:
             return SleepConfirmFrame(self.sleep_confirm_seconds)
 
-        if self.screen == Screen.BLUETOOTH:
-            return BluetoothMenuFrame(
-                enabled=self.bluetooth_enabled,
-                selected_index=self.bluetooth_index,
-                options=self.bluetooth_options,
+        if self.screen == Screen.MENU:
+            return MenuFrame(
+                MENU_TITLES.get(self.menu_options[self.menu_index], "Menu"),
+                self.menu_options,
+                self.menu_index,
             )
 
         if self.screen == Screen.BLUETOOTH_DEVICES:
@@ -792,8 +895,8 @@ class ApplianceMenu:
                 return TvListFrame(name, index, len(options), title="Controllers")
             return BluetoothDevicesFrame(name, index, len(options))
 
-        if self.screen == Screen.POWER_CONFIRM:
-            return PowerConfirmFrame(selected_index=self.power_confirm_index)
+        if self.screen in SETTINGS_SCREENS:
+            return self.render_settings()
 
         if self.screen in TV_SCREENS:
             return self.render_tv()
@@ -819,11 +922,15 @@ class ApplianceMenu:
             return SpokenSelection(spoken_playing_action(self.playing_actions[self.playing_action_index]))
         if self.screen == Screen.SLEEP_CONFIRM:
             return SpokenSelection("Yes")
-        if self.screen == Screen.BLUETOOTH:
-            option = self.bluetooth_options[self.bluetooth_index]
-            return SpokenSelection(POWER_OFF_OPTION if option == POWER_MENU_OPTION else option)
-        if self.screen == Screen.POWER_CONFIRM:
-            return SpokenSelection(("Cancel", POWER_OFF_OPTION)[self.power_confirm_index])
+        if self.screen == Screen.MENU:
+            return SpokenSelection(self.menu_options[self.menu_index])
+        if self.screen == Screen.SETTINGS:
+            return SpokenSelection(self.settings_options[self.settings_index])
+        if self.screen == Screen.PAIRED_DEVICES and self.paired_devices:
+            return SpokenSelection(self.chosen_paired_device[1] if self.paired_device_index else "Back")
+        if self.screen == Screen.FORGET_DEVICE:
+            return SpokenSelection(("Cancel", FORGET_OPTION)[self.forget_index])
+        # Screen.QUIET_PASSWORD says nothing: whoever is in the room would hear the password.
         if self.screen == Screen.BLUETOOTH_DEVICES:
             options = self.bluetooth_device_options
             index = min(self.bluetooth_device_index, max(0, len(options) - 1))
@@ -839,17 +946,20 @@ class ApplianceMenu:
         return None
 
     @property
-    def bluetooth_options(self) -> tuple[str, ...]:
+    def menu_options(self) -> tuple[str, ...]:
         # The TV entry goes when a parent has switched both games and video off.
         tv = (TV_MENU_OPTION,) if self.tv_games_enabled or self.tv_video_enabled else ()
         music = (MUSIC_MENU_OPTION,) if self.music_enabled else ()
+        return ("Back", *music, *tv, SETTINGS_MENU_OPTION)
+
+    @property
+    def settings_options(self) -> tuple[str, ...]:
         return (
             "Back",
             "Disable" if self.bluetooth_enabled else "Enable",
             "Unpair" if self.bluetooth_connected else "Pair",
-            *music,
-            *tv,
-            POWER_MENU_OPTION,
+            DEVICES_OPTION,
+            QUIET_HOURS_OPTION,
         )
 
     @property
@@ -866,7 +976,7 @@ class ApplianceMenu:
         if (games, video) == (self.tv_games_enabled, self.tv_video_enabled):
             return
         self.tv_games_enabled, self.tv_video_enabled = games, video
-        self.bluetooth_index = min(self.bluetooth_index, len(self.bluetooth_options) - 1)
+        self.menu_index = min(self.menu_index, len(self.menu_options) - 1)
         self.tv_menu_index = min(self.tv_menu_index, len(self.tv_menu_options) - 1)
         if self.screen in TV_SCREENS and not (games or video):
             self.screen = Screen.LIBRARY
@@ -882,14 +992,14 @@ class ApplianceMenu:
         if enabled == self.music_enabled:
             return
         self.music_enabled = enabled
-        self.bluetooth_index = min(self.bluetooth_index, len(self.bluetooth_options) - 1)
+        self.menu_index = min(self.menu_index, len(self.menu_options) - 1)
         if self.screen == Screen.MUSIC:
             self.screen = Screen.LIBRARY
 
     def click_music(self) -> list[MenuCommand]:
         action, target = self.music.click()
         if action == LEAVE:
-            self.screen = Screen.BLUETOOTH
+            self.screen = Screen.MENU
         elif action == LOAD:
             return [MenuCommand(CommandType.LOAD_MUSIC, music_target=target)]
         elif action == START:
@@ -905,7 +1015,7 @@ class ApplianceMenu:
             return TwoLineFrame(self.music.waiting_for.label, "Looking...")
         page = self.music.page
         if page.buttons:
-            return TvMenuFrame(enabled=True, selected_index=page.index, options=tuple(choice.label for choice in page.choices), title=page.title)
+            return MenuFrame(page.title, tuple(choice.label for choice in page.choices), page.index)
         return TvListFrame(page.chosen.label, page.index, len(page.choices), title=page.title)
 
     # --- TV mode: games and videos played on a TV through the Pi's HDMI port ---
@@ -949,7 +1059,7 @@ class ApplianceMenu:
         if self.screen == Screen.TV_MENU:
             option = self.tv_menu_options[min(self.tv_menu_index, len(self.tv_menu_options) - 1)]
             if option == "Back":
-                self.screen = Screen.BLUETOOTH
+                self.screen = Screen.MENU
             elif option == "Games":
                 self.tv_system_index = 1 if self.tv_catalog.systems_with_games else 0
                 self.screen = Screen.TV_SYSTEMS
@@ -989,7 +1099,7 @@ class ApplianceMenu:
 
     def render_tv(self) -> DisplayFrame:
         if self.screen == Screen.TV_MENU:
-            return TvMenuFrame(enabled=True, selected_index=min(self.tv_menu_index, len(self.tv_menu_options) - 1), options=self.tv_menu_options)
+            return MenuFrame(MENU_TITLES[TV_MENU_OPTION], self.tv_menu_options, min(self.tv_menu_index, len(self.tv_menu_options) - 1))
         if self.screen == Screen.TV_SYSTEMS:
             options = self.tv_system_options
             if len(options) == 1:
@@ -1121,9 +1231,15 @@ class ApplianceMenu:
         self._section_letter_elapsed = 0.0
 
     def jump_chapter(self, direction: int) -> list[MenuCommand]:
-        """Go straight to the previous or next chapter. Nothing happens before the first or after the last."""
-        if not self.session or not self.chapters:
+        """Go straight to the previous or next chapter. Nothing happens before the first or after the last, but in a book
+        with one chapter (or none listed) "previous" goes back to the beginning."""
+        if not self.session:
             return []
+        if len(self.chapters) <= 1:
+            if direction >= 0:
+                return []
+            self.current_time = 0.0
+            return [MenuCommand(CommandType.SEEK_CHAPTER, chapter_index=0, seek_time=0.0)]
         current_index = self.current_chapter_index
         next_index = min(max(current_index + direction, 0), len(self.chapters) - 1)
         if next_index == current_index:
