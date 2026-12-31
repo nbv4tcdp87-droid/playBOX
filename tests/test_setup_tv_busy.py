@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -168,16 +169,25 @@ class SavingACardWhileBusyTests(BusyCase):
         self.downloads.enqueue.assert_called_once_with("book1")
 
 
+def wait_for_call(mocked, seconds: float = 5.0) -> None:
+    """The page answers first and acts right after, in the server's thread, so the answer can be here before the call is."""
+    end = time.monotonic() + seconds
+    while not mocked.called and time.monotonic() < end:
+        time.sleep(0.01)
+
+
 class RemoteControlWhileBusyTests(BusyCase):
     def test_reboot_and_shutdown_still_work(self) -> None:
         self.start_tv()
         with patch.object(setup_server, "schedule_system_reboot") as reboot:
             status, body, _ = self.post_form("/system/reboot", {"csrf_token": TOKEN})
+            wait_for_call(reboot)
         self.assertEqual(status, 200)
         self.assertIn("Rebooting the playBOX", body)
         reboot.assert_called_once()
         with patch.object(setup_server, "schedule_system_shutdown") as shutdown:
             status, body, _ = self.post_form("/system/shutdown", {"csrf_token": TOKEN})
+            wait_for_call(shutdown)
         self.assertEqual(status, 200)
         self.assertIn("Shutting down", body)
         shutdown.assert_called_once()

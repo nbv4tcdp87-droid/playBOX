@@ -1,0 +1,4 @@
+# Installed by `install-raspberry-pi.sh` (and `push-to-pi.sh`) as /etc/sudoers.d/playbox-bluetooth.
+# Lets the player ask for the Pi, not the headphones, to set the timing of a Bluetooth connection, which keeps the sound from
+# breaking up. That needs root, so the service user may run exactly this one program, without any arguments ("").
+playbox ALL=(root) NOPASSWD: /usr/local/sbin/playbox-bluetooth-lead ""

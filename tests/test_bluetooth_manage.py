@@ -555,7 +555,7 @@ class PairingModeTests(PairingFixture):
         scanner = RoundScanner(self.clock, [[BluetoothDevice(SPEAKER, "Kitchen Speaker")]])
         self.assertTrue(self.mode.start(12, ctl, scanner))
         status = self.finish()
-        self.assertEqual(scanner.chunks, [5.0, 5.0, 2.0])  # 5-second rounds; the last one is what is left
+        self.assertEqual(scanner.chunks, [5.0, 7.0])  # a low-energy round, then a classic one of what is left
         self.assertEqual(status["state"], "done")
         self.assertEqual(status["seconds_left"], 0)
         self.assertIn("Found 2 devices", status["message"])
@@ -563,6 +563,38 @@ class PairingModeTests(PairingFixture):
         for command in (("agent", "NoInputNoOutput"), ("default-agent",), ("pairable", "on"), ("scan", "off")):
             self.assertIn(command, ctl.calls)
         json.dumps(status)
+
+    def test_a_whole_search_has_several_full_length_classic_rounds(self) -> None:
+        """A classic search takes 10.24 s, and slow headphones needed two. The old 5-second rounds found no classic device at all."""
+        rounds = []
+
+        def scan(seconds: float, runner: Any, transport: str, stop: Any) -> List[BluetoothDevice]:
+            rounds.append((transport, seconds))
+            self.assertFalse(stop.is_set())
+            self.clock.sleep(seconds + 2.5)  # the questions after each round take time too
+            return []
+
+        with patch("playbox.bluetooth_manage.scan_for_devices", scan):
+            self.mode.start(runner=self.nearby_ctl())
+            self.finish()
+        self.assertEqual([transport for transport, _ in rounds[:4]], ["le", "bredr", "bredr", "le"])
+        self.assertGreaterEqual(len([seconds for transport, seconds in rounds if transport == "bredr" and seconds > 10.24]), 3)
+
+    def test_stopping_tells_the_running_round_to_stop(self) -> None:
+        running, ended = threading.Event(), threading.Event()
+
+        def scan(seconds: float, runner: Any, transport: str, stop: threading.Event) -> List[BluetoothDevice]:
+            running.set()
+            if stop.wait(5):
+                ended.set()
+            return []
+
+        with patch("playbox.bluetooth_manage.scan_for_devices", scan):
+            self.mode.start(runner=self.nearby_ctl())
+            self.assertTrue(running.wait(5))
+            self.mode.stop()
+            self.assertTrue(self.mode.wait(5))
+        self.assertTrue(ended.is_set())
 
     def test_found_devices_are_classified_and_shown_in_the_order_they_were_first_seen(self) -> None:
         ctl = self.nearby_ctl()
@@ -616,7 +648,7 @@ class PairingModeTests(PairingFixture):
             self.mode.start(30, FakeCtl(), failing)
             status = self.finish()
         self.assertEqual(status["state"], "done")  # a failed round is not the end of the world
-        self.assertEqual(len(calls), 6)  # one try per 5 seconds of the 30, not thousands
+        self.assertEqual(len(calls), 3)  # one try per round of the 30 seconds (5, 13 and 12), not thousands
 
     def test_bluetooth_that_will_not_power_on_is_an_error(self) -> None:
         ctl = FakeCtl(powered=False)
@@ -958,6 +990,23 @@ class RediscoveryTests(PairingFixture):
             result = self.mode.pair(PAD, ctl)
         self.assertTrue(result["ok"], result)
         self.assertEqual(rounds, [0])
+
+    def test_forgotten_headphones_are_looked_for_with_two_classic_searches(self) -> None:
+        ctl = self.scanned()
+        del ctl.devices[SPEAKER]
+        self.mode._scanner = None
+        rounds = []
+
+        def scan(seconds: float, runner: Any, transport: str, stop: Any) -> List[BluetoothDevice]:
+            rounds.append(transport)
+            if len(rounds) == 2:  # slow to answer, like the real ones
+                ctl.add(SPEAKER, "Kitchen Speaker", icon="audio-card", uuids=(SINK,))
+            return []
+
+        with patch("sys.stdout", io.StringIO()), patch("playbox.bluetooth_manage.scan_for_devices", scan):
+            result = self.mode.pair(SPEAKER, ctl)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(rounds, ["bredr", "bredr"])
 
     def test_a_device_that_does_not_come_back_is_reported_as_gone(self) -> None:
         ctl = self.scanned()

@@ -67,7 +67,8 @@ if [[ "$restart_display" -eq 1 ]]; then
 fi
 
 echo "==> Installing it into ${install_dir} and restarting"
-# The port 80 forwarder lives outside the project folder, so it is copied separately when it changed.
+# The port 80 forwarder and the Bluetooth timing helper (with the sudo rule that lets the player run it) live outside the
+# project folder, so they are copied separately when they changed. A sudo rule that visudo does not accept is not installed.
 ssh -t "${ssh_options[@]}" "$host" "
   set -e
   sudo rsync -a --delete --chown=${service_user}:${service_user} --exclude __pycache__ ~/playbox-src/playbox/ '${install_dir}/playbox/'
@@ -76,6 +77,19 @@ ssh -t "${ssh_options[@]}" "$host" "
     sudo install -m 0755 ~/playbox-src/deploy/playbox-port80-proxy /usr/local/sbin/playbox-port80-proxy
     sudo systemctl restart playbox-port80-forward.service
     echo 'The port 80 forwarder was updated and restarted.'
+  fi
+  if ! cmp -s ~/playbox-src/deploy/playbox-bluetooth-lead /usr/local/sbin/playbox-bluetooth-lead; then
+    sudo install -o root -g root -m 0755 ~/playbox-src/deploy/playbox-bluetooth-lead /usr/local/sbin/playbox-bluetooth-lead
+    echo 'The Bluetooth timing helper was installed.'
+  fi
+  sed 's|^playbox ALL=|${service_user} ALL=|' ~/playbox-src/deploy/playbox-bluetooth-sudoers > ~/playbox-src/bluetooth-sudoers
+  if ! sudo cmp -s ~/playbox-src/bluetooth-sudoers /etc/sudoers.d/playbox-bluetooth; then
+    if sudo visudo -cf ~/playbox-src/bluetooth-sudoers >/dev/null; then
+      sudo install -o root -g root -m 0440 ~/playbox-src/bluetooth-sudoers /etc/sudoers.d/playbox-bluetooth
+      echo 'The sudo rule for the Bluetooth timing helper was installed.'
+    else
+      echo 'The sudo rule for the Bluetooth timing helper did not pass the check, so it was not installed.'
+    fi
   fi
   ${restart_commands}
   systemctl is-active playbox-setup.service $( [[ ${restart_display} -eq 1 ]] && echo playbox-display.service )

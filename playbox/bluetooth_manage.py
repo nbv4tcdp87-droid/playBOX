@@ -23,11 +23,13 @@ import threading
 import time
 import weakref
 from collections import deque
-from typing import Any, Callable, Deque, Dict, List, Optional
+from typing import Any, Callable, Deque, Dict, List, Optional, Sequence, Tuple
 
 from .bluetooth_audio import (
+    CLASSIC_ROUND,
     KIND_AUDIO,
     KIND_CONTROLLER,
+    LOW_ENERGY_ROUND,
     MAC_ADDRESS_PATTERN,
     BluetoothActionResult,
     BluetoothctlRunner,
@@ -74,13 +76,18 @@ STATE_SCANNING = "scanning"
 STATE_DONE = "done"
 STATE_ERROR = "error"
 
-DEFAULT_SCAN_SECONDS = 30
+DEFAULT_SCAN_SECONDS = 75
 MIN_SCAN_SECONDS = 5
 MAX_SCAN_SECONDS = 120
-# One `bluetoothctl scan` round. Short, so the list fills in while the user watches instead of appearing after 30 s.
-DEFAULT_ROUND_SECONDS = 5.0
-# How long pair() waits for a scan round that is still running before it pairs anyway.
-ROUND_JOIN_SLACK_SECONDS = 4.0
+# The rounds of a search, over and over until the time is up; the list on the page grows after each. Low-energy devices (most new
+# controllers) are found in seconds. Classic ones (headphones, speakers) need whole searches, and often more than one. Rounds of 5 s
+# that looked for both, which this used to do, never got as far as the classic ones: see bluetooth_audio.py.
+DEFAULT_ROUNDS = (LOW_ENERGY_ROUND, CLASSIC_ROUND, CLASSIC_ROUND)
+# Looking again for one listed device that BlueZ has forgotten.
+AGAIN_CONTROLLER_ROUNDS = (LOW_ENERGY_ROUND, CLASSIC_ROUND)
+AGAIN_OTHER_ROUNDS = (CLASSIC_ROUND, CLASSIC_ROUND)
+# How long pair() waits for a scan round that was told to stop (and for the `info` calls after it) before it pairs anyway.
+ROUND_JOIN_SECONDS = 9.0
 
 # Exit codes run_bluetoothctl gives when there is nothing to talk to: not installed (127) or no answer in time (124).
 UNREACHABLE_CODES = (124, 127)
@@ -604,7 +611,7 @@ class PairingMode:
     so the list fills in while the user watches. `status()`, `stop()` and `pair()` take the lock only to read or write a
     few fields and never while bluetoothctl runs, so a slow scan can not make the page wait.
 
-    `clock` and `sleep` are injectable (tests use an instant clock); `round_seconds` is the length of one scan round.
+    `clock` and `sleep` are injectable (tests use an instant clock); `rounds` are the (radio, seconds) of the scan rounds.
     Devices stay in the list in the order they were first seen, so it does not shuffle under the user's finger.
 
     The agent: while the search window is open and while a pair() runs, and for `grace_seconds` after either, one
@@ -619,7 +626,7 @@ class PairingMode:
         self,
         clock: Callable[[], float] = time.monotonic,
         sleep: Optional[Callable[[float], None]] = None,
-        round_seconds: float = DEFAULT_ROUND_SECONDS,
+        rounds: Sequence[Tuple[str, float]] = DEFAULT_ROUNDS,
         agent_factory: Optional[Callable[[], Any]] = None,
         grace_seconds: float = AGENT_GRACE_SECONDS,
         hard_limit_seconds: float = AGENT_HARD_LIMIT_SECONDS,
@@ -632,7 +639,7 @@ class PairingMode:
         self._bond_poll = max(0.05, float(bond_poll_seconds))
         self._clock = clock
         self._sleep = sleep
-        self._round_seconds = max(0.1, float(round_seconds))
+        self._rounds = tuple(rounds)
         self._agent_factory = agent_factory
         self._agent = BluetoothAgent(agent_factory or start_agent_process)
         self._grace = max(0.0, float(grace_seconds))
@@ -820,8 +827,8 @@ class PairingMode:
     def _pair_locked(self, mac: str, runner: BluetoothctlRunner) -> Dict[str, Any]:
         thread = self._halt_scan()
         if thread is not None and thread is not threading.current_thread():
-            # The round that is running can not be cancelled; let it end so two bluetoothctl runs do not fight.
-            thread.join(self._round_seconds + ROUND_JOIN_SLACK_SECONDS)
+            # The round that is running is told to stop; let it end so two bluetoothctl runs do not fight.
+            thread.join(ROUND_JOIN_SECONDS)
         # `scan off` is a no-op for our own rounds (each is a separate bluetoothctl process whose discovery ended with
         # it) but it is cheap and stops a scan somebody else left running.
         runner(["scan", "off"], 3.0)
@@ -860,20 +867,34 @@ class PairingMode:
     def _known_to_bluez(self, entry: Dict[str, Any], runner: BluetoothctlRunner) -> Optional[Dict[str, Any]]:
         """BlueZ forgets a device it has not seen for a while (TemporaryTimeout), and with it the address to connect to.
 
-        A listed device that is gone from BlueZ is looked for again with one short scan round before pairing; an LE
-        controller that is still advertising turns up again at the same address.
+        A listed device that is gone from BlueZ is looked for again before pairing, for as many rounds as it takes to see it
+        (two at most); one that is still in pairing mode turns up again at the same address.
         """
         mac = entry["address"]
         if not _info_says_missing(runner(["info", mac], 5.0)):
             return entry
         _say(f"{mac} {entry['name']} is no longer known to BlueZ, scanning once more")
-        try:
-            (self._scanner or scan_for_devices)(self._round_seconds, runner)
-        except Exception:
-            log.warning("The scan before pairing failed", exc_info=True)
-        if _info_says_missing(runner(["info", mac], 5.0)):
-            return None
-        return entry
+        rounds = AGAIN_CONTROLLER_ROUNDS if entry["kind"] == KIND_CONTROLLER else AGAIN_OTHER_ROUNDS
+        for transport, seconds in rounds:
+            try:
+                self._scan_round(self._scanner, seconds, runner, transport)
+            except Exception:
+                log.warning("The scan before pairing failed", exc_info=True)
+            if not _info_says_missing(runner(["info", mac], 5.0)):
+                return entry
+        return None
+
+    @staticmethod
+    def _scan_round(
+        scanner: Optional[BluetoothScanner],
+        seconds: float,
+        runner: BluetoothctlRunner,
+        transport: str,
+        stop: Optional[threading.Event] = None,
+    ) -> List[BluetoothDevice]:
+        if scanner is not None:
+            return list(scanner(seconds, runner))
+        return list(scan_for_devices(seconds, runner, transport, stop))
 
     def _outcome(self, entry: Dict[str, Any], result: BluetoothActionResult, runner: BluetoothctlRunner) -> Dict[str, Any]:
         """Turn the pairing steps into the page's answer, and claim success only if the bond really exists.
@@ -994,15 +1015,17 @@ class PairingMode:
                 return
             deadline = self._clock() + seconds
             self._begin_scanning(generation, deadline)
-            scan = scanner or scan_for_devices
+            done = 0
             while not stop.is_set():
                 started = self._clock()
                 remaining = deadline - started
                 if remaining <= 0:
                     break
-                chunk = min(self._round_seconds, remaining)
+                transport, seconds_wanted = self._rounds[done % len(self._rounds)]
+                chunk = min(seconds_wanted, remaining)
+                done += 1
                 try:
-                    found = list(scan(chunk, runner))
+                    found = self._scan_round(scanner, chunk, runner, transport, stop)
                 except Exception:
                     log.warning("A Bluetooth scan round failed", exc_info=True)
                     found = []
@@ -1010,7 +1033,7 @@ class PairingMode:
                     break
                 entries = _round_devices(found, runner, known, ignored)
                 self._add_devices(generation, entries)
-                _say(f"pairing mode: {len(entries)} listed after a {chunk:g} s round")
+                _say(f"pairing mode: {len(entries)} listed after a {chunk:.0f} s round ({transport})")
                 spent = self._clock() - started
                 if spent < chunk and not stop.is_set():
                     # A scan that returns at once (bluetoothctl failing) must not turn into a busy loop.

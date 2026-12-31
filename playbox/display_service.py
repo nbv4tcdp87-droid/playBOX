@@ -56,7 +56,6 @@ from .bluetooth_audio import (
     KIND_AUDIO,
     KIND_CONTROLLER,
     BluetoothDevice,
-    bluetooth_powered,
     connected_bluetooth_audio_device,
     pair_bluetooth_device,
     preferred_bluetooth_alsa_device,
@@ -64,6 +63,7 @@ from .bluetooth_audio import (
     set_bluetooth_power,
     unpair_connected_bluetooth_audio_device,
 )
+from .bluetooth_links import BluetoothLinks, BluetoothStatusResult, LeadKeeper, bluetooth_status
 from .config import (
     LIBRARY_SORT_AUTHOR,
     LIBRARY_SORT_TITLE,
@@ -185,6 +185,8 @@ SHUTTING_DOWN_FRAME = TwoLineFrame("Shutting down", "Please wait...")
 SHUTDOWN_FAILED_FRAME = TwoLineFrame("Could not shut down", "Use the setup page")
 BATTERY_SHUTDOWN_FRAME = TwoLineFrame("Battery empty", "Shutting down...")
 BLUETOOTH_PAIRING_FRAME = TwoLineFrame("Pair Bluetooth", "Put device in pair mode")
+# Longer than the longest search (DEFAULT_PAIR_SCAN_SECONDS and the questions between its rounds): the result replaces it.
+BLUETOOTH_SEARCH_OVERLAY_SECONDS = 120.0
 BLUETOOTH_POWER_FRAME = TwoLineFrame("Bluetooth", "Updating...")
 
 
@@ -230,12 +232,6 @@ class PairedDevicesResult:
     devices: tuple[tuple[str, str, bool], ...] = ()  # address, name, connected
     frame: DisplayFrame | None = None
     sound_output_gone: bool = False  # the forgotten device is the one the sound went to
-
-
-@dataclass(frozen=True)
-class BluetoothStatusResult:
-    enabled: bool
-    connected: bool
 
 
 @dataclass
@@ -502,21 +498,16 @@ def start_book_load_worker(
     threading.Thread(target=run, daemon=True).start()
 
 
-def bluetooth_status_result() -> BluetoothStatusResult:
-    enabled = bluetooth_powered()
-    connected = connected_bluetooth_audio_device() is not None if enabled else False
-    return BluetoothStatusResult(enabled=enabled, connected=connected)
-
-
 def start_bluetooth_status_worker(
     results: queue.SimpleQueue[BluetoothStatusResult],
-    status_loader: Callable[[], BluetoothStatusResult] = bluetooth_status_result,
+    links: frozenset[str] = frozenset(),
+    status_loader: Callable[[frozenset[str]], BluetoothStatusResult] = bluetooth_status,
 ) -> None:
     def run() -> None:
         try:
-            results.put(status_loader())
+            results.put(status_loader(links))
         except Exception:
-            print("Bluetooth startup status worker failed:")
+            print("Bluetooth status worker failed:")
             traceback.print_exc()
 
     threading.Thread(target=run, daemon=True).start()
@@ -1255,7 +1246,9 @@ def run_display_service(
         book_load_results: queue.SimpleQueue[BookLoadResult] = queue.SimpleQueue()
         bluetooth_results: queue.SimpleQueue[BluetoothActionResult] = queue.SimpleQueue()
         bluetooth_status_results: queue.SimpleQueue[BluetoothStatusResult] = queue.SimpleQueue()
-        start_bluetooth_status_worker(bluetooth_status_results)
+        bluetooth_links = BluetoothLinks()
+        bluetooth_lead = LeadKeeper()
+        bluetooth_known = False  # whether the first answer is in: what is connected at the start is not news
         paired_devices_results: queue.SimpleQueue[PairedDevicesResult] = queue.SimpleQueue()
         password_tries = PasswordTries()
         menu.set_quiet_hours(startup_config.quiet_hours.enabled, bool(startup_config.quiet_password))
@@ -1534,19 +1527,44 @@ def run_display_service(
                         )
                     elif book_result.error_frame is not None and not menu.books:
                         books_error_frame = book_result.error_frame
-                while True:
+                if bluetooth_links.changed(now):
+                    start_bluetooth_status_worker(bluetooth_status_results, bluetooth_links.current)
+                if bluetooth_connected and playback.is_playing:
+                    bluetooth_lead.look(now)
+                while not bluetooth_pairing_in_progress:  # pairing at the player says itself how it went
                     try:
-                        bluetooth_status = bluetooth_status_results.get_nowait()
+                        status_result = bluetooth_status_results.get_nowait()
                     except queue.Empty:
                         break
-                    bluetooth_enabled = bluetooth_status.enabled
-                    bluetooth_connected = bluetooth_status.connected
+                    if status_result.links != bluetooth_links.current:
+                        continue  # something connected or disconnected since: that has its own worker
+                    was_connected = bluetooth_connected
+                    if bluetooth_known and (status_result.enabled, status_result.connected) == (bluetooth_enabled, was_connected):
+                        # Nothing new for the menu (a controller, or headphones that were paired at the player).
+                        if was_connected and not playback.audio_output_device:
+                            playback.set_bluetooth_output_enabled(True)
+                            run_playback_action(playback.refresh_audio_output, "Bluetooth audio output refresh")
+                        continue
+                    bluetooth_enabled = status_result.enabled
+                    bluetooth_connected = status_result.connected
                     menu.set_bluetooth_enabled(bluetooth_enabled)
                     menu.set_bluetooth_connected(bluetooth_connected)
-                    playback.set_bluetooth_output_enabled(bluetooth_connected)
                     if bluetooth_connected:
-                        run_playback_action(playback.refresh_audio_output, "Bluetooth startup audio output refresh")
+                        print(f"Bluetooth sound output connected: {status_result.name}")
+                        playback.set_bluetooth_output_enabled(True)
+                        run_playback_action(playback.refresh_audio_output, "Bluetooth audio output refresh")
+                    elif was_connected:
+                        print("Bluetooth sound output disconnected")
+                        try:
+                            playback.lose_bluetooth_output()
+                        except PlaybackError as error:
+                            print(f"Could not go back to the speaker: {error}")
                     menu_changed = True
+                    if bluetooth_known and bluetooth_connected:
+                        overlay = TwoLineFrame("Bluetooth connected", status_result.name)
+                    elif was_connected:
+                        overlay = TwoLineFrame("Bluetooth disconnected", "Sound is on the speaker")
+                    bluetooth_known = True
                 while True:
                     try:
                         bluetooth_result = bluetooth_results.get_nowait()
@@ -1845,8 +1863,10 @@ def run_display_service(
                 if overlay is not None:
                     overlay_frame = overlay
                     overlay_seconds = (
-                        60.0
-                        if overlay in (*LOADING_FRAMES, BLUETOOTH_PAIRING_FRAME)
+                        BLUETOOTH_SEARCH_OVERLAY_SECONDS
+                        if overlay == BLUETOOTH_PAIRING_FRAME
+                        else 60.0
+                        if overlay in LOADING_FRAMES
                         or is_bluetooth_pairing_overlay(overlay)
                         else DEFAULT_IP_OVERLAY_SECONDS
                         if isinstance(overlay, TwoLineFrame)

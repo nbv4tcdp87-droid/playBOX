@@ -1,0 +1,54 @@
+#!/usr/bin/python3 -I
+"""Make the Pi set the timing of its Bluetooth connections, instead of the headphones.
+
+One side of a Bluetooth connection leads: it says when each side may send. Some headphones take the lead when the sound
+starts, and then it breaks up every few seconds. When the Pi leads the same connection the sound is smooth (measured). The
+likely reason: the Pi's one radio is shared with Wi-Fi, and it can not plan around a timing that is not its own.
+
+Only root may ask for the change, and the player does not run as root. The installer therefore allows the player's user to
+run this one program through sudo, without any arguments. It changes nothing that outlasts the connection.
+
+Exit status 0: the Pi leads every classic Bluetooth connection. 1: a device refused, or the question could not be asked.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+
+HCITOOL = "/usr/bin/hcitool"
+TIMEOUT_SECONDS = 15.0
+
+
+def run(arguments: list[str]) -> str:
+    completed = subprocess.run(
+        [HCITOOL, *arguments], stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", check=False, timeout=TIMEOUT_SECONDS
+    )
+    return completed.stdout
+
+
+def led_by_the_device(listing: str) -> list[str]:
+    """The addresses in `hcitool con` that lead their connection. Low-energy connections (LE) can not be changed."""
+    addresses = []
+    for line in listing.splitlines():
+        match = re.search(r"\bACL ((?:[0-9A-F]{2}:){5}[0-9A-F]{2})\b(.*)", line)
+        if match and not re.search(r"\b(CENTRAL|MASTER)\b", match[2]):
+            addresses.append(match[1])
+    return addresses
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1:
+        print("usage: playbox-bluetooth-lead", file=sys.stderr)
+        return 2
+    try:
+        for address in led_by_the_device(run(["con"])):
+            run(["sr", address, "master"])  # the older word, which every version of hcitool understands
+        return 1 if led_by_the_device(run(["con"])) else 0
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(f"Could not ask for the Bluetooth timing: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

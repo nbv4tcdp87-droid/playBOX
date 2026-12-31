@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import os
+import tempfile
+import threading
+import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from playbox.bluetooth_audio import (
+    CLASSIC_ROUND_SECONDS,
+    DEFAULT_PAIR_SCAN_SECONDS,
     BluetoothDevice,
     CommandResult,
     audio_candidates,
@@ -16,6 +23,7 @@ from playbox.bluetooth_audio import (
     pair_bluetooth_device,
     paired_bluetooth_audio_device,
     parse_bluetooth_devices,
+    run_timed_scan,
     scan_bluetooth_devices,
     scan_for_devices,
     set_bluetooth_power,
@@ -248,7 +256,7 @@ class BluetoothAudioTest(unittest.TestCase):
             ),
         )
 
-    def test_scan_bluetooth_devices_runs_extra_scan_for_preferred_audio_name(self) -> None:
+    def test_a_search_goes_on_for_a_second_round_because_the_first_to_answer_may_be_a_neighbours(self) -> None:
         runner = FakeBluetoothctl()
         calls = []
 
@@ -258,10 +266,10 @@ class BluetoothAudioTest(unittest.TestCase):
                 return [BluetoothDevice("33:44:55:66:77:88", "ProSmart 236142E")]
             return [BluetoothDevice("44:55:66:77:88:99", "Bose SoundLink Wireless Mobile speaker")]
 
-        result = scan_bluetooth_devices(scan_seconds=0.1, runner=runner, scanner=scanner)
+        result = scan_bluetooth_devices(runner=runner, scanner=scanner)
 
         self.assertTrue(result.success)
-        self.assertEqual(calls, [0.1, 15])
+        self.assertEqual(calls, [CLASSIC_ROUND_SECONDS] * 2)
         self.assertEqual(
             result.devices,
             (
@@ -269,6 +277,68 @@ class BluetoothAudioTest(unittest.TestCase):
                 BluetoothDevice("33:44:55:66:77:88", "ProSmart 236142E"),
             ),
         )
+
+    def headphones_search(self, heard_in_round: int) -> tuple:
+        """The menu's search with headphones that answer late and a controller that was paired long ago."""
+        headphones, pad = "FC:F1:52:00:00:01", "E4:17:D8:00:00:01"
+
+        class Runner(FakeBluetoothctl):
+            def __call__(self, args, timeout: float) -> CommandResult:
+                if tuple(args) == ("info", headphones):  # no profiles yet, and a name that does not say what it is
+                    return CommandResult(0, "Name: MDR-ZX770BN\nClass: 0x00240404\nIcon: audio-headset\nPaired: no\nConnected: no")
+                if tuple(args) == ("info", pad):
+                    return CommandResult(0, "Name: 8BitDo Ultimate 2C\nIcon: input-gaming\nPaired: yes\nConnected: no")
+                return super().__call__(args, timeout)
+
+        rounds = []
+
+        def scan(seconds, _runner, transport):
+            rounds.append((transport, seconds))
+            found = [BluetoothDevice(pad, "8BitDo Ultimate 2C")]
+            return found + ([BluetoothDevice(headphones, "MDR-ZX770BN")] if len(rounds) == heard_in_round else [])
+
+        with patch("playbox.bluetooth_audio.scan_for_devices", scan), patch("builtins.print"):
+            result = scan_bluetooth_devices(runner=Runner())
+        return result, rounds
+
+    def test_headphones_that_answer_late_are_found_with_full_length_classic_rounds(self) -> None:
+        for heard, expected in ((1, 2), (2, 2), (4, 4)):
+            with self.subTest(heard_in_round=heard):
+                result, rounds = self.headphones_search(heard)
+                self.assertEqual([device.name for device in result.devices], ["MDR-ZX770BN"])
+                self.assertEqual(rounds, [("bredr", CLASSIC_ROUND_SECONDS)] * expected)
+        self.assertGreater(CLASSIC_ROUND_SECONDS, 10.24)  # one whole classic search
+
+    def test_a_search_that_hears_nothing_new_ends_and_does_not_offer_a_paired_controller(self) -> None:
+        result, rounds = self.headphones_search(99)
+        self.assertEqual((result.success, result.message), (False, "No devices found"))
+        self.assertEqual(sum(seconds for _transport, seconds in rounds), DEFAULT_PAIR_SCAN_SECONDS)
+
+    def test_a_controller_search_looks_for_both_kinds(self) -> None:
+        rounds = []
+
+        def scan(_seconds, _runner, transport):
+            rounds.append(transport)
+            return []
+
+        with patch("playbox.bluetooth_audio.scan_for_devices", scan), patch("builtins.print"):
+            scan_bluetooth_devices(runner=FakeBluetoothctl(), kind="controller")
+        self.assertEqual(rounds[:4], ["le", "bredr", "le", "bredr"])
+
+    def test_a_scan_asks_for_its_kind_of_device_and_can_be_stopped(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "bluetoothctl"
+            script.write_text('#!/bin/sh\necho "$@" > "$0.args"\necho "[NEW] Device FC:F1:52:00:00:01 MDR-ZX770BN"\n[ "$4" = le ] && exec sleep 30\nexit 0\n')
+            script.chmod(0o755)
+            with patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
+                output = run_timed_scan(13.0, "bredr")
+                self.assertEqual(Path(f"{script}.args").read_text().split(), ["--timeout", "13", "scan", "bredr"])
+                self.assertEqual([device.name for device in parse_bluetooth_devices(output)], ["MDR-ZX770BN"])
+                stop = threading.Event()
+                threading.Timer(0.3, stop.set).start()
+                started = time.monotonic()
+                run_timed_scan(30.0, "le", stop)
+                self.assertLess(time.monotonic() - started, 5)
 
     def test_pair_bluetooth_device_pairs_selected_device(self) -> None:
         runner = FakeBluetoothctl()

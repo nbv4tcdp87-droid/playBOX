@@ -23,6 +23,7 @@ from playbox.display_service import (
     BookLoadResult,
     DEFAULT_SCREEN_SAVER_IDLE_SECONDS,
     DEFAULT_UNMUTE_VOLUME_PERCENT,
+    BLUETOOTH_SEARCH_OVERLAY_SECONDS,
     ListeningSleepTimer,
     begin_shutdown,
     bluetooth_pairing_frame,
@@ -69,7 +70,7 @@ from playbox.appliance_io import (
     display_safe_text,
 )
 from playbox.audio import AudioError, VolumeState
-from playbox.bluetooth_audio import BluetoothActionResult
+from playbox.bluetooth_audio import DEFAULT_PAIR_SCAN_SECONDS, BluetoothActionResult
 from playbox.playback import PlaybackBlockedError, PlaybackError
 from playbox.schedule import QuietStatus
 from playbox.player_control import load_web_player_status, queue_web_player_command
@@ -1227,6 +1228,9 @@ class OledServiceTest(unittest.TestCase):
         self.assertIsInstance(rendered, BluetoothDevicesFrame)
         self.assertEqual(rendered.top, "Bluetooth Devices")
         self.assertEqual(rendered.bottom, "Playroom Speaker 2/3")
+
+    def test_the_searching_screen_outlasts_the_longest_search(self) -> None:
+        self.assertGreater(BLUETOOTH_SEARCH_OVERLAY_SECONDS, DEFAULT_PAIR_SCAN_SECONDS + 30)
 
     def test_bluetooth_scanning_frame_animates_dots(self) -> None:
         first = bluetooth_scanning_frame(0.0)

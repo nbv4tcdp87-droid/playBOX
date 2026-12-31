@@ -3,11 +3,12 @@ from __future__ import annotations
 from datetime import datetime
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from playbox.playback import (
     GStreamerPlayback,
     PlaybackBlockedError,
+    PlaybackError,
     SILENCE_VOLUME,
     SPOKEN_NAVIGATION_DUCK_FACTOR,
     smart_resume_rewind_seconds,
@@ -193,6 +194,64 @@ class PlaybackTest(unittest.TestCase):
         self.assertEqual(len(FakeGstWithSink.sinks), 1)
         self.assertEqual(FakeGstWithSink.sinks[0].properties["device"], device)
         self.assertIs(playback.playbin.properties["audio-sink"], FakeGstWithSink.sinks[0])
+
+    def with_headphones(self, **track) -> GStreamerPlayback:
+        """A book that plays on Bluetooth headphones and has got to 50 seconds."""
+        playback = GStreamerPlayback()
+        playback.set_bluetooth_output_enabled(True)
+        tracks = [SimpleNamespace(**dict(dict(seekable=True, start_offset=0, duration=300, url="http://example.test/book.mp3"), **track))]
+        session = SimpleNamespace(library_item_id="book-1", id="s", is_music=False, duration=300, current_time=42, tracks=tracks)
+        for patcher in (
+            patch("playbox.playback.load_gstreamer", return_value=FakeGstWithSink()),
+            patch("playbox.playback.preferred_bluetooth_alsa_device", return_value="bluealsa:DEV=AA:BB:CC:DD:EE:FF,PROFILE=a2dp"),
+            patch("playbox.playback.time.sleep"),
+            patch("builtins.print"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        playback.start(session, FakeClient())
+        playback.current_time = 50
+        playback.request_progress_sync = Mock()
+        playback.playbin.states.clear()
+        playback.playbin.seeks.clear()
+        return playback
+
+    def test_headphones_that_go_away_leave_the_book_paused_at_its_place_on_the_speaker(self) -> None:
+        playback = self.with_headphones()
+        playback.lose_bluetooth_output()
+        self.assertEqual((playback.is_playing, playback.audio_output_device, playback.current_time), (False, "", 50))
+        self.assertIsNone(playback.playbin.properties["audio-sink"])
+        self.assertEqual(playback.playbin.states, ["null", "paused"])
+        self.assertEqual([seek[2] for seek in playback.playbin.seeks], [50])
+        playback.request_progress_sync.assert_called_once_with()
+        playback.resume()
+        self.assertEqual((playback.is_playing, playback.playbin.states[-1]), (True, "playing"))
+        self.assertGreater(playback.playbin.properties["volume"], 0.1)
+        self.assertEqual(playback.audio_output_device, "")
+
+    def test_losing_headphones_that_were_not_in_use_changes_nothing(self) -> None:
+        playback = self.with_headphones()
+        playback.select_default_audio_sink()
+        playback.lose_bluetooth_output()
+        self.assertTrue(playback.is_playing)
+        self.assertEqual(playback.playbin.states, [])
+
+    def test_an_error_from_the_headphones_is_not_a_playback_error(self) -> None:
+        playback = self.with_headphones()
+        source = SimpleNamespace(get_name=lambda: "playbox-bluetooth-sink")
+        playback.playbin.messages = [SimpleNamespace(type=FakeGst.MessageType.ERROR, src=source)]
+        playback.poll()
+        self.assertEqual((playback.is_playing, playback.current_time, playback.audio_output_device), (False, 50, ""))
+        self.assertIsNotNone(playback.session)
+
+    def test_any_other_error_still_stops_the_book_with_headphones_on(self) -> None:
+        for source in (SimpleNamespace(get_name=lambda: "source"), None):
+            with self.subTest(source=source):
+                playback = self.with_headphones()
+                playback.playbin.messages = [SimpleNamespace(type=FakeGst.MessageType.ERROR, src=source)]
+                with self.assertRaises(PlaybackError):
+                    playback.poll()
+                self.assertIsNone(playback.session)
 
     def test_start_uses_internal_speaker_without_probing_bluetooth(self) -> None:
         playback = GStreamerPlayback()

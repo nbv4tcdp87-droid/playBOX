@@ -38,6 +38,17 @@ class PlaybackBlockedError(PlaybackError):
         self.status = status
 
 
+BLUETOOTH_SINK_NAME = "playbox-bluetooth-sink"
+
+
+def error_source_name(message: Any) -> str:
+    """The name of the GStreamer element that reported an error, "" if it can not be told."""
+    try:
+        return str(message.src.get_name())
+    except Exception:
+        return ""
+
+
 class GStreamerPlayback:
     def __init__(self) -> None:
         self.Gst: Any | None = None
@@ -60,6 +71,7 @@ class GStreamerPlayback:
         self._effective_volume = 0.5
         self.bluetooth_output_enabled = False
         self.audio_output_device = ""
+        self._output_lock = threading.RLock()  # one change of output at a time: they come from different threads
         self.quiet_guard = QuietHoursGuard()
         self.quiet_blocked_attempts = 0
 
@@ -288,7 +300,7 @@ class GStreamerPlayback:
             return
 
         try:
-            sink = self.Gst.ElementFactory.make("alsasink", "playbox-bluetooth-sink")
+            sink = self.Gst.ElementFactory.make("alsasink", BLUETOOTH_SINK_NAME)
             if sink is None:
                 print("GStreamer alsasink is unavailable; using default speaker output.")
                 self.audio_output_device = ""
@@ -316,12 +328,31 @@ class GStreamerPlayback:
     def refresh_audio_output(self) -> None:
         if self.session is None or self.playbin is None or self.Gst is None:
             return
-        was_playing = self.is_playing
-        self.set_output_volume(self.target_effective_volume())
-        self.load_current_track(apply_audio=False)
-        if was_playing:
-            time.sleep(PLAY_START_SETTLE_SECONDS)
-        self.playbin.set_state(self.Gst.State.PLAYING if was_playing else self.Gst.State.PAUSED)
+        with self._output_lock:
+            was_playing = self.is_playing
+            self.set_output_volume(self.target_effective_volume())
+            self.load_current_track(apply_audio=False)
+            if was_playing:
+                time.sleep(PLAY_START_SETTLE_SECONDS)
+            self.playbin.set_state(self.Gst.State.PLAYING if was_playing else self.Gst.State.PAUSED)
+
+    def lose_bluetooth_output(self) -> None:
+        """The headphones or speaker went away. Keep the place, paused, with the sound back on the built-in speaker: a book
+        that someone listened to with headphones must not go on out loud by itself."""
+        with self._output_lock:
+            self.bluetooth_output_enabled = False
+            if not self.audio_output_device or self.session is None or self.playbin is None or self.Gst is None:
+                return
+            print(f"Bluetooth audio output lost: {self.audio_output_device}")
+            was_playing = self.is_playing
+            self.is_playing = False
+            self.soft_paused = False
+            self.soft_pause_time = 0.0
+            self.soft_paused_at = 0.0
+            self.load_current_track(apply_audio=False)  # leaves it paused
+            self.set_output_volume(self.target_effective_volume())
+            if was_playing:
+                self.request_progress_sync()
 
     def advance_within_session(self) -> bool:
         if self.session is None or self.playbin is None or self.Gst is None:
@@ -350,6 +381,9 @@ class GStreamerPlayback:
                 if not self.advance_within_session():
                     return
             elif message.type == self.Gst.MessageType.ERROR:
+                if self.audio_output_device and error_source_name(message) == BLUETOOTH_SINK_NAME:
+                    self.lose_bluetooth_output()
+                    return
                 self.stop()
                 raise PlaybackError("GStreamer playback error.")
 

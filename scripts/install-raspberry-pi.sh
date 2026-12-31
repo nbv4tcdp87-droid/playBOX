@@ -407,6 +407,23 @@ install_tv_sudoers() {
   rm -f "$rendered"
 }
 
+install_bluetooth_sudoers() {
+  log "Allowing ${INSTALL_USER} to have the Pi set the timing of Bluetooth sound"
+  local source="${INSTALL_DIR}/deploy/playbox-bluetooth-sudoers"
+  sudo_run test -f "$source" || { warn "Missing ${source}; sound on Bluetooth headphones may break up."; return 0; }
+  local rendered
+  rendered="$(mktemp)"
+  sed -e "s|^playbox ALL=|$(sed_replacement "$INSTALL_USER") ALL=|" "$source" >"$rendered"
+  if command -v visudo >/dev/null 2>&1 && ! visudo -cf "$rendered" >/dev/null 2>&1; then
+    warn "The Bluetooth sudo rule did not pass visudo's check, so it was not installed. Sound on Bluetooth headphones may break up."
+    rm -f "$rendered"
+    return 0
+  fi
+  sudo_run install -d -m 0755 /etc/sudoers.d
+  sudo_run install -m 0440 "$rendered" /etc/sudoers.d/playbox-bluetooth
+  rm -f "$rendered"
+}
+
 sync_project() {
   log "Installing project into ${INSTALL_DIR}"
   sudo_run install -d -o "$INSTALL_USER" -g "$INSTALL_USER" "$(dirname "$INSTALL_DIR")"
@@ -737,6 +754,7 @@ install_services() {
   sudo_run install -m 0644 "${tmpdir}/playbox-poweroff.service" /etc/systemd/system/
   sudo_run install -m 0755 "${deploy_dir}/playbox-port80-proxy" /usr/local/sbin/playbox-port80-proxy
   sudo_run install -m 0755 "${deploy_dir}/playbox-poweroff" /usr/local/sbin/playbox-poweroff
+  sudo_run install -o root -g root -m 0755 "${deploy_dir}/playbox-bluetooth-lead" /usr/local/sbin/playbox-bluetooth-lead
   sudo_run install -m 0644 "${deploy_dir}/playbox-port80-forward.service" /etc/systemd/system/
 
   sudo_run install -d /etc/NetworkManager/dnsmasq-shared.d
@@ -818,6 +836,7 @@ main() {
   install_tv_mode
   sync_project
   install_tv_sudoers
+  install_bluetooth_sudoers
   configure_spi_and_i2s
   configure_nfc
   configure_persistent_journal

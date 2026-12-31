@@ -515,7 +515,7 @@ def render_bluetooth_panel(csrf_token: str = "") -> str:
       </section>
       <section class="card bt-card" aria-labelledby="bt-pair-heading">
         <h2 id="bt-pair-heading">Pair a new device</h2>
-        <p class="hint">Press Enter pairing mode, then put the speaker, headphones or controller into its own pairing mode (usually hold its Bluetooth or pair button until its light flashes). The player looks for about 30 seconds and lists what it finds. Choose Pair next to the one you want.</p>
+        <p class="hint">Press Enter pairing mode, then put the speaker, headphones or controller into its own pairing mode (usually hold its Bluetooth or pair button until its light flashes). Headphones and speakers can take half a minute to show up. The player looks for a little over a minute and lists what it finds. Choose Pair next to the one you want.</p>
         <div class="bt-pair-actions">
           <button type="button" data-bt-scan-start>Enter pairing mode</button>
           <button type="button" class="secondary hidden" data-bt-scan-stop>Stop looking</button>

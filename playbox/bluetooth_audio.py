@@ -3,14 +3,34 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import threading
 import time
 from dataclasses import dataclass, replace
 from typing import Callable, Sequence
 
 
-DEFAULT_PAIR_SCAN_SECONDS = 30
-EXTRA_AUDIO_NAME_SCAN_SECONDS = 15
+# A search is made of rounds, each one `bluetoothctl scan` for one kind of radio. A plain `scan on` is no good for headphones:
+# the Pi's chip can not look for both kinds at once, so Linux listens for low-energy devices for the first 5.1 seconds and only
+# then asks for classic ones, for 5.1 seconds, and then rests for 5. A classic device that is slow to answer is missed. (A pair of
+# Sony MDR-ZX770BN at -42 dBm answered only in the second full-length classic search.)
+TRANSPORT_ANY = "on"
+TRANSPORT_CLASSIC = "bredr"
+TRANSPORT_LOW_ENERGY = "le"
+# One full classic search is 10.24 s; the rest is for starting it and for asking a device its name.
+CLASSIC_ROUND_SECONDS = 13.0
+LOW_ENERGY_ROUND_SECONDS = 5.0
+CLASSIC_ROUND = (TRANSPORT_CLASSIC, CLASSIC_ROUND_SECONDS)
+LOW_ENERGY_ROUND = (TRANSPORT_LOW_ENERGY, LOW_ENERGY_ROUND_SECONDS)
+# Sound goes out over A2DP, which only classic devices have. A controller can be either kind.
+AUDIO_ROUNDS = (CLASSIC_ROUND,)
+CONTROLLER_ROUNDS = (LOW_ENERGY_ROUND, CLASSIC_ROUND)
+# The longest the player's menu searches. It stops earlier, but not before MIN_ROUNDS, once a new device of the right kind is there:
+# the first one to answer may be a neighbour's.
+DEFAULT_PAIR_SCAN_SECONDS = 65
+MIN_ROUNDS = 2
+SCAN_POLL_SECONDS = 0.25
 AUDIO_UUID_MARKERS = (
+    "icon: audio-",
     "audio sink",
     "audio source",
     "a2dp",
@@ -256,28 +276,20 @@ def scan_bluetooth_devices(
     runner(["default-agent"], 5.0)
     runner(["pairable", "on"], 5.0)
 
-    scan = scanner or scan_for_devices
-    devices = named_devices(enrich_device_names(scan(scan_seconds, runner), runner))
+    devices = search_in_rounds(scan_seconds, runner, scanner, kind)
+    runner(["scan", "off"], 3.0)
     if kind == KIND_CONTROLLER:
         controllers = controller_candidates(devices, runner)
-        runner(["scan", "off"], 3.0)
         if controllers:
             devices = sorted(controllers, key=lambda device: device.name.lower())
         if not devices:
             return BluetoothActionResult(False, "No controller found", enabled=True, kind=kind)
         return BluetoothActionResult(True, "Choose a controller", enabled=True, devices=tuple(devices), kind=kind)
     audio_devices = audio_candidates(devices, runner)
-    if audio_devices and not preferred_named_audio_devices(audio_devices, runner):
-        devices = named_devices(
-            enrich_device_names(
-                merged_devices(devices, scan(EXTRA_AUDIO_NAME_SCAN_SECONDS, runner)),
-                runner,
-            )
-        )
-        audio_devices = audio_candidates(devices, runner)
     if audio_devices:
         devices = sorted(audio_devices, key=lambda device: audio_device_sort_key(device, runner))
-    runner(["scan", "off"], 3.0)
+    else:
+        devices = unpaired_devices(devices, runner)  # a paired controller is not a speaker that was just found
     if not devices:
         return BluetoothActionResult(False, "No devices found", enabled=True)
 
@@ -287,6 +299,39 @@ def scan_bluetooth_devices(
         enabled=True,
         devices=tuple(devices),
     )
+
+
+def search_in_rounds(
+    scan_seconds: float,
+    runner: BluetoothctlRunner,
+    scanner: BluetoothScanner | None,
+    kind: str,
+) -> list[BluetoothDevice]:
+    """Every named device seen in up to `scan_seconds` of rounds; ends early once a new device of `kind` has been found."""
+    rounds = CONTROLLER_ROUNDS if kind == KIND_CONTROLLER else AUDIO_ROUNDS
+    candidates = controller_candidates if kind == KIND_CONTROLLER else audio_candidates
+    devices: list[BluetoothDevice] = []
+    spent = 0.0
+    done = 0
+    while spent < scan_seconds:
+        transport, seconds = rounds[done % len(rounds)]
+        seconds = min(seconds, scan_seconds - spent)
+        found = scanner(seconds, runner) if scanner else scan_for_devices(seconds, runner, transport)
+        devices = merged_devices(devices, named_devices(enrich_device_names(found, runner)))
+        spent += seconds
+        done += 1
+        new = unpaired_devices(candidates(devices, runner), runner)
+        print(f"Bluetooth search: {len(devices)} known, {len(new)} new of kind {kind} after round {done} ({transport}, {seconds:g} s)")
+        if new and done >= MIN_ROUNDS:
+            break
+    return devices
+
+
+def unpaired_devices(
+    devices: list[BluetoothDevice],
+    runner: BluetoothctlRunner = run_bluetoothctl,
+) -> list[BluetoothDevice]:
+    return [device for device in devices if "paired: yes" not in runner(["info", device.address], 5.0).output.lower()]
 
 
 def pair_bluetooth_device(
@@ -463,8 +508,10 @@ def pair_bluetooth_device_with_live_scan(device: BluetoothDevice) -> CommandResu
 def scan_for_devices(
     scan_seconds: float,
     runner: BluetoothctlRunner = run_bluetoothctl,
+    transport: str = TRANSPORT_ANY,
+    stop: threading.Event | None = None,
 ) -> list[BluetoothDevice]:
-    scan_output = run_timed_scan(scan_seconds)
+    scan_output = run_timed_scan(scan_seconds, transport, stop)
     return named_devices(
         enrich_device_names(
             merged_devices(
@@ -476,19 +523,30 @@ def scan_for_devices(
     )
 
 
-def run_timed_scan(scan_seconds: float) -> str:
+def run_timed_scan(scan_seconds: float, transport: str = TRANSPORT_ANY, stop: threading.Event | None = None) -> str:
+    """What `bluetoothctl scan` prints in `scan_seconds`. Setting `stop` ends it at once (BlueZ stops searching with it)."""
     timeout_seconds = max(1, int(scan_seconds))
     try:
-        completed = subprocess.run(
-            ["bluetoothctl", "--timeout", str(timeout_seconds), "scan", "on"],
-            capture_output=True,
-            check=False,
+        process = subprocess.Popen(
+            ["bluetoothctl", "--timeout", str(timeout_seconds), "scan", transport],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             text=True,
-            timeout=timeout_seconds + 5,
+            errors="replace",
         )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    except FileNotFoundError:
         return ""
-    return combine_output(completed.stdout, completed.stderr)
+    deadline = time.monotonic() + timeout_seconds + 5
+    while True:
+        try:
+            output, _ = process.communicate(timeout=SCAN_POLL_SECONDS)
+            return (output or "").strip()
+        except subprocess.TimeoutExpired:
+            if (stop is not None and stop.is_set()) or time.monotonic() >= deadline:
+                process.kill()
+                output, _ = process.communicate()
+                return (output or "").strip()
 
 
 def parse_bluetooth_devices(output: str) -> list[BluetoothDevice]:
@@ -592,19 +650,6 @@ def audio_candidates(
         if audio_device_info(info) or audio_device_name(name):
             candidates.append(device)
     return candidates
-
-
-def preferred_named_audio_devices(
-    devices: list[BluetoothDevice],
-    runner: BluetoothctlRunner = run_bluetoothctl,
-) -> list[BluetoothDevice]:
-    preferred = []
-    for device in devices:
-        info = runner(["info", device.address], 5.0).output
-        name = name_from_info(info) or device.name
-        if audio_device_name(name):
-            preferred.append(device)
-    return preferred
 
 
 def audio_device_sort_key(
