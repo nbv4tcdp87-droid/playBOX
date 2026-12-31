@@ -87,6 +87,8 @@ BLUETOOTH_JS = """
       };
       var lastGamepads = [];
       var seenJobRunning = false;
+      var pairing = null;  // the device that was last asked to pair, until it is paired
+      var outdated = "";  // an error that is not true any more: the player keeps it until the next search
       var scanning = false;
       var testRunning = false;
       var tick = 0;
@@ -150,6 +152,13 @@ BLUETOOTH_JS = """
         clear(els.paired);
         els.paired.hidden = !devices.length;
         els.empty.hidden = devices.length > 0 || !state.available;
+        // Pairing failed here, and then it worked on the player itself: do not leave the error standing.
+        if (pairing && pairing.failed && devices.some(function(device) { return device.address === pairing.address; })) {
+          outdated = pairing.failed;
+          els.scanStatus.textContent = "";
+          say(pairing.label + " is paired now.", false);
+          pairing = null;
+        }
         devices.forEach(function(device) {
           var label = device.name || device.address;
           var row = el("div", "settings-row media-row");
@@ -202,7 +211,7 @@ BLUETOOTH_JS = """
         var text = "";
         if (scanning) {
           text = "Looking for devices... " + (data.seconds_left || 0) + " seconds left. Put your device into pairing mode now.";
-        } else if (data.message) {
+        } else if (data.message && data.message !== outdated) {
           text = data.message;
         }
         els.scanStatus.textContent = text;
@@ -220,10 +229,10 @@ BLUETOOTH_JS = """
           pair.type = "button";
           pair.setAttribute("aria-label", "Pair " + label);
           pair.addEventListener("click", function() {
-            say("Pairing with " + label + "... this can take up to half a minute.", false);
+            say("Pairing with " + label + "... this can take a minute or more.", false);
             request("POST", "/bluetooth/pair", {address: device.address}, function(status, reply) {
               if (!reply || !reply.ok) { say((reply && reply.message) || "Could not start pairing.", true); }
-              else { seenJobRunning = true; }
+              else { seenJobRunning = true; pairing = {address: device.address, label: label, failed: ""}; outdated = ""; }
             });
           });
           actions.appendChild(pair);
@@ -242,6 +251,7 @@ BLUETOOTH_JS = """
           } else if (job.state === "done" && seenJobRunning) {
             seenJobRunning = false;
             say(job.message || (job.ok ? "Done." : "That did not work."), !job.ok);
+            if (pairing) { if (job.ok) { pairing = null; } else { pairing.failed = job.message; } }
             loadDevices();
           }
         });

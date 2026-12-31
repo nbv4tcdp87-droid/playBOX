@@ -119,6 +119,8 @@ class BluetoothActionResult:
     kind: str = KIND_AUDIO
 
 
+NO_ANSWER = "It did not answer"
+
 BluetoothctlRunner = Callable[[Sequence[str], float], CommandResult]
 BluetoothScanner = Callable[[float, BluetoothctlRunner], list[BluetoothDevice]]
 
@@ -357,7 +359,9 @@ def pair_bluetooth_device_once(
     )
     print(f"Bluetooth pair {device.address} {device.name}: {pair_result.returncode} {pair_result.output}")
     if pair_result.returncode != 0 and not already_paired(pair_result.output):
-        last_error = short_message(pair_result.output, fallback="Pairing failed")
+        last_error = pairing_error(pair_result)
+    elif gave_up_waiting(pair_result):
+        last_error = NO_ANSWER
 
     runner(["trust", device.address], 10.0)
     connect_result = connect_bluetooth_device(device, runner)
@@ -373,7 +377,8 @@ def pair_bluetooth_device_once(
             device_address=device.address,
             device_name=device.name,
         )
-    last_error = short_message(connect_result.output, fallback="Could not connect")
+    # A failed pairing is the real reason: BlueZ forgets the device then, so connecting only says "not available".
+    last_error = last_error or short_message(connect_result.output, fallback="Could not connect")
 
     return BluetoothActionResult(False, last_error or "Could not connect", enabled=True)
 
@@ -388,9 +393,32 @@ def connect_bluetooth_device(
         last_result = runner(["connect", device.address], 20.0)
         if connection_successful(last_result.output):
             return last_result
+        if "not available" in last_result.output.lower():
+            return last_result  # BlueZ does not know it (any more): asking again can not help
         if attempt < attempts - 1:
             time.sleep(1.0)
     return last_result
+
+
+def gave_up_waiting(result: CommandResult) -> bool:
+    """`bluetoothctl --timeout 30 pair` ends without an error when the device never answered."""
+    lower = result.output.lower()
+    return "attempting to pair" in lower and "successful" not in lower and "failed" not in lower and not already_paired(lower)
+
+
+def pairing_error(result: CommandResult) -> str:
+    """Why `pair` failed, short enough for the display."""
+    lower = result.output.lower()
+    if result.returncode == 124 or gave_up_waiting(result):
+        return NO_ANSWER
+    if "not available" in lower:
+        return "It is not nearby any more"
+    if "authenticationtimeout" in lower or "connectionattemptfailed" in lower:
+        return NO_ANSWER
+    if "authentication" in lower:
+        return "It refused to pair"
+    lines = [line for line in result.output.splitlines() if "attempting to pair" not in line.lower()]
+    return short_message("\n".join(lines), fallback="Pairing failed")
 
 
 def unpair_connected_bluetooth_audio_device(

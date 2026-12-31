@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from playbox import bluetooth_audio
 from playbox.bluetooth_audio import (
     CLASSIC_ROUND_SECONDS,
     DEFAULT_PAIR_SCAN_SECONDS,
@@ -450,6 +451,38 @@ class BluetoothAudioTest(unittest.TestCase):
 
         self.assertIsNotNone(device)
         self.assertEqual(device.name, "Test Headphones")
+
+
+
+class PairingErrorTest(unittest.TestCase):
+    ADDRESS = "AA:BB:CC:DD:EE:FF"
+
+    def pair(self, pair_result: CommandResult) -> tuple:
+        """Pair with a BlueZ that forgets the device when pairing fails. Returns the message and how often it connected."""
+        connects = []
+
+        def runner(args, _timeout) -> CommandResult:
+            if args[0] == "pair":
+                return pair_result
+            connects.extend([1] if args[0] == "connect" else [])
+            return CommandResult(1, f"Device {self.ADDRESS} not available")
+
+        with patch("builtins.print"):
+            return bluetooth_audio.pair_bluetooth_device(BluetoothDevice(self.ADDRESS, "AirPods"), runner).message, len(connects)
+
+    def test_the_reason_pairing_failed_is_told_not_what_came_after(self) -> None:
+        trying = f"Attempting to pair with {self.ADDRESS}\n"
+        for code, output, message in (
+            (124, "bluetoothctl timed out", "It did not answer"),
+            (0, trying, "It did not answer"),  # bluetoothctl's own --timeout ends without an error
+            (1, trying + "Failed to pair: org.bluez.Error.ConnectionAttemptFailed", "It did not answer"),
+            (1, trying + "Failed to pair: org.bluez.Error.AuthenticationTimeout", "It did not answer"),
+            (1, trying + "Failed to pair: org.bluez.Error.AuthenticationFailed", "It refused to pair"),
+            (1, f"Device {self.ADDRESS} not available", "It is not nearby any more"),
+            (1, trying + "Failed to pair: something new", "Failed to pair: something new"),
+        ):
+            with self.subTest(output=output):
+                self.assertEqual(self.pair(CommandResult(code, output)), (message, 1))
 
 
 if __name__ == "__main__":
