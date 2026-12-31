@@ -5,7 +5,7 @@ playBOX can run from a battery and shut itself down cleanly before the battery r
 | Power | Needs | The player can show the charge | Shuts down by itself when empty |
 | --- | --- | --- | --- |
 | USB power bank | nothing | no | no |
-| LiPo battery with a low-battery signal (what the v7 case and the parts list are built for) | a charger and boost board with a low-battery pin (the PowerBoost 1000C), one diode and one spare GPIO wire | only when low | yes |
+| LiPo battery with a low-battery signal (what the v1 case and the parts list are built for) | a charger and boost board with a low-battery pin (the PowerBoost 1000C), one diode and one spare GPIO wire | only when low | yes |
 | LiPo battery with a fuel gauge (optional) | a gauge board on I2C | yes, as a percentage | yes |
 | LiPo battery on an all-in-one power board (planned for the next version) | a Witty Pi 4 L3V7, see [witty-pi-wiring.md](witty-pi-wiring.md) | roughly | yes, and a power-off really cuts the power |
 
@@ -20,9 +20,9 @@ Plug the bank into the rear USB-C jack. Use only that jack, not the Pi's own mic
 
 ## 2. LiPo battery with a low-battery signal
 
-This is the setup the [v7 back case](../hardware/case/DESIGN-NOTES.md#back-case-battery-and-powerboost) is made for: a single-cell LiPo battery and a charger and 5 V boost board that can supply at least 1 A to the player, such as the Adafruit PowerBoost 1000C (Adafruit says to keep a LiPo plugged in at all times so it can absorb load spikes). The PowerBoost has a pin, `LBO`, that drops to 0 V when the battery falls below 3.2 V. The player watches that pin, warns when it drops, and shuts down cleanly if it stays low for ten seconds. There is no percentage in this mode.
+This is the setup the [v1 back case](../hardware/case/DESIGN-NOTES.md#back-case-battery-and-powerboost) is made for: a single-cell LiPo battery and a charger and 5 V boost board that can supply at least 1 A to the player, such as the Adafruit PowerBoost 1000C (Adafruit says to keep a LiPo plugged in at all times so it can absorb load spikes). The PowerBoost has a pin, `LBO`, that drops to 0 V when the battery falls below 3.2 V. The player watches that pin, warns when it drops, and shuts down cleanly if it stays low for ten seconds. There is no percentage in this mode.
 
-In the v7 case the battery lies flat on the base of the case and its lead has to reach the PowerBoost's battery socket, about 3.3 cm in a straight line (about 4.3 cm routed) from where the lead leaves the cell, plus the length of the plug. Adafruit does not publish the length of the Adafruit 2500 mAh battery's lead (its page says only that the plug end is taped to the top of the battery), so check it against that distance when the battery arrives. If it falls short, a JST-PH extension cable fixes it.
+In the v1 case the battery lies flat on the base of the case and its lead has to reach the PowerBoost's battery socket, about 3.3 cm in a straight line (about 4.3 cm routed) from where the lead leaves the cell, plus the length of the plug. Adafruit does not publish the length of the Adafruit 2500 mAh battery's lead (its page says only that the plug end is taped to the top of the battery), so check it against that distance when the battery arrives. If it falls short, a JST-PH extension cable fixes it.
 
 `LBO` cannot go straight to the Pi. While the battery is fine it sits at the battery's own voltage (3.0 to 4.2 V), and a Pi pin takes 3.3 V at most. One small diode fixes that:
 
@@ -51,7 +51,7 @@ What to expect: the pin is checked once a second, and the warning and the shut-d
 
 ### The power switch
 
-The v7 case has an on/off button in the top wall, between the two knobs: a [DMWD 12 mm latching push button](https://www.amazon.com/dp/B0C2GBN5MX) (push it and it stays in; push again and it pops out). Its two wires go straight to the PowerBoost's `EN` and `GND` pads, which is Adafruit's own way to turn the PowerBoost off: with `EN` at ground the PowerBoost's 5 V output is disconnected, so the Pi, the amp and the display all lose power, and the PowerBoost's blue `PWR` LED goes out. The button carries only a signal. Wired this simple way it works the other way round from most power buttons: **pushed in is off, popped out is on.**
+The v1 case has an on/off button in the top wall, between the two knobs: a [DMWD 12 mm latching push button](https://www.amazon.com/dp/B0C2GBN5MX) (push it and it stays in; push again and it pops out). Its two wires go straight to the PowerBoost's `EN` and `GND` pads, which is Adafruit's own way to turn the PowerBoost off: with `EN` at ground the PowerBoost's 5 V output is disconnected, so the Pi, the amp and the display all lose power, and the PowerBoost's blue `PWR` LED goes out. The button carries only a signal. Wired this simple way it works the other way round from most power buttons: **pushed in is off, popped out is on.**
 
 | Button wire | Wire to |
 | --- | --- |
@@ -165,7 +165,7 @@ Add a fuel gauge if you want the display to show a percentage. You need what sec
 
 The gauge can be any board built on a **MAX17040, MAX17043 or MAX17048** chip. They all sit at I2C address `0x36` and share the registers this software reads. The [Adafruit MAX17048 breakout](https://www.adafruit.com/product/5580) is a small stand-alone option. Be careful with all-in-one boards. The [DFRobot UPS HAT for Pi Zero](https://www.dfrobot.com/product-1932.html) has a MAX17043 together with a charger and boost, but its documentation reads it through the board's own microcontroller at I2C address `0x10` with its own registers, not at `0x36`, so this software cannot read it as it is (a small code change would be needed). It also plugs onto the 40-pin header, takes power only through its micro-USB socket, and cuts its own 5 V output when the battery is low (at 5 to 10%, depending on its firmware), so the player's shut-down level would have to be set above that.
 
-The [v7 back case](../hardware/case/DESIGN-NOTES.md#back-case-battery-and-powerboost) has no tray for a gauge, but with the battery lying on the base of the case there is room for one: a 25.7 x 20.3 x 7.2 mm board such as the Adafruit MAX17048 can lie on the floor against the right-hand wall, with the board's long side up the wall, about 6.8 mm clear of everything (the case README gives the place and clearances). From there the gauge's wires to the Pi's I2C pins run about 9 cm, so use 15 cm wires. Stick it down with double-sided foam tape and keep its wires away from the amp.
+The [v1 back case](../hardware/case/DESIGN-NOTES.md#back-case-battery-and-powerboost) has no tray for a gauge, but with the battery lying on the base of the case there is room for one: a 25.7 x 20.3 x 7.2 mm board such as the Adafruit MAX17048 can lie on the floor against the right-hand wall, with the board's long side up the wall, about 6.8 mm clear of everything (the case README gives the place and clearances). From there the gauge's wires to the Pi's I2C pins run about 9 cm, so use 15 cm wires. Stick it down with double-sided foam tape and keep its wires away from the amp.
 
 Wiring, in addition to what the install guide shows:
 

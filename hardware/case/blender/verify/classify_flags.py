@@ -1,7 +1,7 @@
 """Sort compare_stl.py's OLD-only real changes by what a CLEAN model says on both sides of each flagged reference triangle.
 
-The v5 and v7 case STLs contain faces INSIDE the solid: v5's encoder posts and their blocks are separate overlapping shells, and
-the builder adds every v7 post, web, rib and bracket as a separate shell embedded 0.6 mm in its wall. compare_stl.py flags such
+The v5 and v1 case STLs contain faces INSIDE the solid: v5's encoder posts and their blocks are separate overlapping shells, and
+the builder adds every v1 post, web, rib and bracket as a separate shell embedded 0.6 mm in its wall. compare_stl.py flags such
 faces as "real changes" against a model that is one clean solid. This script says which flags are those internal faces.
 
 Run headless (OLD_STL = the reference, NEW_STL = the clean model, NEW_SHIFT and FRAME as for compare_stl.py):

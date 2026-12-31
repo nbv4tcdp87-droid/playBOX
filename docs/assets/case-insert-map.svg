@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1510 802" width="1510" height="802" font-family="Helvetica, Arial, sans-serif">
-<title>playBOX v7 case: where the heat-set inserts go</title>
+<title>playBOX v1 case: where the heat-set inserts go</title>
 <rect x="0.0" y="0.0" width="1510.0" height="802.0" rx="0.0" fill="#ffffff"/>
-<text x="40.0" y="44.0" font-size="24" text-anchor="start" font-weight="bold" fill="#1a1a1a">playBOX v7 case: where the heat-set inserts go</text>
+<text x="40.0" y="44.0" font-size="24" text-anchor="start" font-weight="bold" fill="#1a1a1a">playBOX v1 case: where the heat-set inserts go</text>
 <text x="40.0" y="68.0" font-size="12.5" text-anchor="start" font-weight="normal" fill="#1a1a1a">24 inserts in the back case and 2 in the cover, all M2.5 (about 4 mm long, about 3.5 mm across the knurl). Numbers match the table in docs/case-build-guide.md.</text>
 <text x="40.0" y="88.0" font-size="12.5" text-anchor="start" font-weight="normal" fill="#555">Positions in mm: x across from the left edge, z up from the bottom edge.</text>
 <text x="40.0" y="106.0" font-size="15" text-anchor="start" font-weight="bold" fill="#1a1a1a">Back case, seen from the front (open side toward you)</text>

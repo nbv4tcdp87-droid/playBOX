@@ -1,4 +1,4 @@
-"""playBOX case v7: the front cover with a card slot and the NFC reader behind it, and the back case with bays for the
+"""playBOX case v1: the front cover with a card slot and the NFC reader behind it, and the back case with bays for the
 battery and the PowerBoost charger. Both parts are made from the untouched v5 files.
 
 FRONT COVER. In the outside face of its plain right-hand half it cuts
@@ -57,11 +57,11 @@ rectangular slot cut through it as the Pi's openings are cut through the top wal
 
 Run headless (millimetres, 1 Blender unit = 1 mm, in the STL files' own coordinates):
 
-    Blender --background --factory-startup --python build_case_v7.py
+    Blender --background --factory-startup --python build_case_v1.py
 
 Environment variables: V5_DIR (folder with the three playbox-case-*-v5.stl files, default ../stl), OUT_DIR
-(default ./v7-output), CARD_ART (optional PNG shown on the stand-in card in the previews), RENDER=0 to skip previews.
-Writes playbox-case-back-v7.stl, playbox-case-front-v7.stl, playbox-case-front-v7-no-filler.stl, playbox-case-v7.blend and
+(default ./v1-output), CARD_ART (optional PNG shown on the stand-in card in the previews), RENDER=0 to skip previews.
+Writes playbox-case-back-v1.stl, playbox-case-front-v1.stl, playbox-case-front-v1-no-filler.stl, playbox-case-v1.blend and
 a fit report (every line starting "[build] fit").
 """
 import collections
@@ -75,10 +75,10 @@ from mathutils import Matrix, Vector, geometry
 from mathutils.bvhtree import BVHTree
 
 if not bpy.app.background:
-    raise RuntimeError("Run this headless (Blender --background --python build_case_v7.py): it starts from an empty scene and would replace the one you have open.")
+    raise RuntimeError("Run this headless (Blender --background --python build_case_v1.py): it starts from an empty scene and would replace the one you have open.")
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 V5_DIR = os.environ.get("V5_DIR", os.path.join(HERE, "..", "stl")) + "/"
-OUT = os.environ.get("OUT_DIR", os.path.join(HERE, "v7-output")) + "/"
+OUT = os.environ.get("OUT_DIR", os.path.join(HERE, "v1-output")) + "/"
 CARD_ART = os.environ.get("CARD_ART", "")
 RENDER = os.environ.get("RENDER", "1") == "1"
 os.makedirs(OUT, exist_ok=True)
@@ -433,9 +433,9 @@ c_v5 = new_collection("v5 original (untouched)")
 back5 = import_stl(V5_DIR + "playbox-case-back-v5.stl", "case_back_v5", c_v5)
 front5 = import_stl(V5_DIR + "playbox-case-front-v5.stl", "case_front_v5", c_v5)
 knob5 = import_stl(V5_DIR + "playbox-case-knob-v5.stl", "case_knob_v5", c_v5)
-c_new = new_collection("v7 (edited)")
-back7 = duplicate(back5, "case_back_v7", c_new)
-front7 = duplicate(front5, "case_front_v7", c_new)
+c_new = new_collection("v1 (edited)")
+back7 = duplicate(back5, "case_back_v1", c_new)
+front7 = duplicate(front5, "case_front_v1", c_new)
 c_print = new_collection("print helpers")
 c_parts = new_collection("stand-in parts (not for printing)")
 c_checks = new_collection("checks (hidden)")
@@ -628,8 +628,8 @@ for name, outline, t0, t1 in (("slot pocket cutter", cavity_outline, SLOT_T0, SL
     boolean(front7, tool, "DIFFERENCE")
     bpy.data.objects.remove(tool)
 clean_normals(front7)
-report["front v7"] = mesh_stats(front7)
-log("cut the slot", report["front v7"])
+report["front v1"] = mesh_stats(front7)
+log("cut the slot", report["front v1"])
 
 # ---- the filler: a separate plate inside the opening, one layer below the pocket's back wall --------------------------------------
 FILL_HALF = WIN_HALF - FILL_GAP
@@ -746,7 +746,7 @@ def edit_speaker_chamber(obj):
 
 report["speaker chamber edit"] = edit_speaker_chamber(back7)
 log("speaker chamber: four v5 stubs removed, divider relieved", report["speaker chamber edit"])
-back_edited = duplicate(back7, "case_back_v7_edited_no_bosses", c_checks)      # the v5 mesh with its stubs removed and the divider relieved, before anything is added (for the fit checks)
+back_edited = duplicate(back7, "case_back_v1_edited_no_bosses", c_checks)      # the v5 mesh with its stubs removed and the divider relieved, before anything is added (for the fit checks)
 
 
 def pi_opening(key):
@@ -1196,7 +1196,7 @@ def edit_back_layout(obj):
 rims_by_h, report["back layout edit"] = edit_back_layout(back7)
 USBC_RIMS = {"inner": rims_by_h[0.0], "outer": rims_by_h[-3.0]}                  # the new opening's two rim loops (x, z): the slot at the wall's inner face and the recess on its outside
 log("the back case: amp posts, USB-C posts and opening, divider hole and slot", report["back layout edit"])
-back_edited_layout = duplicate(back7, "case_back_v7_edited_layout", c_checks)      # the v5 mesh with all its edits and nothing added: for the new posts' hover tests
+back_edited_layout = duplicate(back7, "case_back_v1_edited_layout", c_checks)      # the v5 mesh with all its edits and nothing added: for the new posts' hover tests
 SPK_HOLES = [(SPK_CX + sx * SPK_PITCH / 2, SPK_CZ + sz * SPK_PITCH / 2) for sz in (-1, 1) for sx in (-1, 1)]
 
 
@@ -1390,7 +1390,7 @@ def insert_probes(centres, top_h, label):
 pb_probes = insert_probes([pb_xz(xb, yb) for xb, yb in PB_HOLES], PB_POST_H, "powerboost")
 amp_probes = insert_probes([amp_xz(xb, yb) for xb, yb in AMP_HOLES], AMP_POST_H, "amp")
 usbc_probes = insert_probes([usbc_xz(xb, yb) for xb, yb in USBC_HOLES], USBC_POST_H, "usbc")
-report["back v7"] = mesh_stats(back7)
+report["back v1"] = mesh_stats(back7)
 
 # ---- stand-in parts (fit checks and previews) ---------------------------------------------------------------------------------------
 PALETTE = {}
@@ -1469,7 +1469,7 @@ def reader_screws_body(bm):
             add_prism(bm, [(CX0 + x + r * math.cos(2 * math.pi * k / 32), z + r * math.sin(2 * math.pi * k / 32)) for k in range(32)], CY_PLATE + a, CY_PLATE + b)
 
 
-reader = ghost("pn532_reader_v7", (0.95, 0.55, 0.1, 1.0), reader_body)
+reader = ghost("pn532_reader_v1", (0.95, 0.55, 0.1, 1.0), reader_body)
 reader_screws = ghost("pn532_screws", (0.55, 0.56, 0.60, 1.0), reader_screws_body)
 # the parts that sit in the back case
 battery = ghost("battery_2500mAh", (0.15, 0.35, 0.95, 1), lambda b: shell_box(b, BAT_X0, BAT_X0 + BATTERY[1], BAT_Z0, BAT_Z0 + BATTERY[0], BAT_H0, BAT_H1))
@@ -1873,7 +1873,7 @@ fits["e-paper HAT plug keep-out vs cover"] = overlaps(ep_plug, front7)
 fits["e-paper holder (hovering 0.02) vs e-paper HAT, lips and walls (must be 0 when the board is seated)"] = overlaps(display_hover, ep_hat, ZERO, IN)
 
 
-# assembled on the back case: where do the old v5 parts already touch (the snap tabs), and does v7 add any new contact?
+# assembled on the back case: where do the old v5 parts already touch (the snap tabs), and does v1 add any new contact?
 def contact_cells(a, b, shift):
     bm_a, bm_b = world_bm(a, shift), world_bm(b)
     found = BVHTree.FromBMesh(bm_a).overlap(BVHTree.FromBMesh(bm_b))
@@ -1933,14 +1933,14 @@ fits["assembled: closest approach of the amp's parts to the cover (mm)"] = min(m
 baseline_cells = contact_cells(front5, back5, ASSEMBLE)
 new_cells = contact_cells(front7, back7, ASSEMBLE)
 fits["assembled: contact areas of the old v5 cover on the v5 back case (10 mm cells, the snap tabs)"] = len(baseline_cells)
-fits["assembled: contact areas of the v7 cover on the back case"] = len(new_cells)
+fits["assembled: contact areas of the v1 cover on the back case"] = len(new_cells)
 def near_any(cell, cells, r=10):
     return any(abs(cell[0] - b[0]) <= r and abs(cell[1] - b[1]) <= r and abs(cell[2] - b[2]) <= r for b in cells)
 
 
 # a cell next to a v5 contact is the same snap-tab line cut into different triangles; only a cell with no v5 contact beside it would be new
-fits["assembled: contact areas that are NEW in v7 (none next to a v5 contact; expect an empty list)"] = sorted(c for c in new_cells - baseline_cells if not near_any(c, baseline_cells))
-fits["assembled: contact areas of v5 that v7 no longer has (expect an empty list)"] = sorted(c for c in baseline_cells - new_cells if not near_any(c, new_cells))
+fits["assembled: contact areas that are NEW in v1 (none next to a v5 contact; expect an empty list)"] = sorted(c for c in new_cells - baseline_cells if not near_any(c, baseline_cells))
+fits["assembled: contact areas of v5 that v1 no longer has (expect an empty list)"] = sorted(c for c in baseline_cells - new_cells if not near_any(c, new_cells))
 fits["assembled: closest approach of the speaker surround's stand-in to the cover (mm; its 5 mm height is assumed; the nearest part of the cover is its bottom rim)"] = min(closest_approach(front7, spk_surround, ASSEMBLE), closest_approach(spk_surround, front7, -ASSEMBLE))
 fits["assembled: closest approach of the middle of the surround's crest to the cover's plate (mm)"] = closest_approach(spk_crest_probe, front7, -ASSEMBLE)
 fits["assembled: card vs back case"] = overlaps(card, back7, ASSEMBLE)
@@ -2029,10 +2029,10 @@ def slice_health(obj, y_levels):
 
 
 levels = [CY_OUTER + t for t in (0.15, 0.3, 0.45, 0.7, 0.9, 1.2, 1.5, 1.7, 1.9, 2.2, 2.6, 2.9)] + [567.3 + 0.347 * k for k in range(33)]
-report["slice_health"] = {"front v5": slice_health(front5, levels), "front v7": slice_health(front7, levels), "filler": slice_health(filler, [CY_OUTER + t for t in (0.3, 0.8, 1.3, 1.55)])}
+report["slice_health"] = {"front v5": slice_health(front5, levels), "front v1": slice_health(front7, levels), "filler": slice_health(filler, [CY_OUTER + t for t in (0.3, 0.8, 1.3, 1.55)])}
 levels_shell = [334.9 + 1.913 * k for k in range(39)]
 report["slice_health"]["back v5"] = slice_health(back5, levels_shell)
-report["slice_health"]["back v7 (appended shells)"] = slice_health(back7, levels_shell)
+report["slice_health"]["back v1 (appended shells)"] = slice_health(back7, levels_shell)
 log("slice health", report["slice_health"])
 
 
@@ -2051,7 +2051,7 @@ def overhangs(obj):
     return {t: round(a, 1) for t, a in sorted(area.items()) if a >= 5.0}
 
 
-report["overhang_area_by_height_above_bed (mm2)"] = {"front v5": overhangs(front5), "front v7": overhangs(front7)}
+report["overhang_area_by_height_above_bed (mm2)"] = {"front v5": overhangs(front5), "front v1": overhangs(front7)}
 log("overhangs", report["overhang_area_by_height_above_bed (mm2)"])
 
 
@@ -2063,7 +2063,7 @@ def open_edge_places(obj):
     return places
 
 
-report["open edges (x, z, t)"] = {"front v5": open_edge_places(front5), "front v7": open_edge_places(front7)}
+report["open edges (x, z, t)"] = {"front v5": open_edge_places(front5), "front v1": open_edge_places(front7)}
 log("open edges", report["open edges (x, z, t)"])
 
 
@@ -2082,7 +2082,7 @@ report["filler_support"] = {"slot back wall (mm2)": back_wall_area, "filler top 
                             "unsupported strip along each side (mm)": round(CAV_HALF - FILL_HALF, 2), "unsupported strip along the bottom (mm)": round(WIN_ZB + FILL_GAP - Z_B, 2)}
 log("filler support", report["filler_support"])
 
-# where do the old v5 parts already touch when assembled, and does v7 add any?
+# where do the old v5 parts already touch when assembled, and does v1 add any?
 report["slot_geometry (mm)"] = {
     "card": [CARD_W, CARD_H, CARD_T], "slot pocket width": round(2 * CAV_HALF, 2), "slot pocket height (depth)": round(SLOT_T1 - SLOT_T0, 2),
     "opening between the lips: width": round(2 * WIN_HALF, 2), "lips: thickness": LIP_T, "lips: overlap on the card": LIP_OVER, "lips: overlap on the thinner side with the card pushed sideways": round(LIP_OVER - SIDE_CLEAR, 2),
@@ -2118,16 +2118,16 @@ def export(obj, filename):
     bpy.ops.wm.stl_export(**kwargs)
 
 
-export(back7, "playbox-case-back-v7.stl")
-export(front7, "playbox-case-front-v7-no-filler.stl")
-with_filler = duplicate(front7, "case_front_v7_with_filler_for_export", c_checks)
+export(back7, "playbox-case-back-v1.stl")
+export(front7, "playbox-case-front-v1-no-filler.stl")
+with_filler = duplicate(front7, "case_front_v1_with_filler_for_export", c_checks)
 merged = bmesh.new()
 merged.from_mesh(with_filler.data)
 merged.from_mesh(filler.data)
 merged.to_mesh(with_filler.data)
 merged.free()
-export(with_filler, "playbox-case-front-v7.stl")
-report["front v7 with filler"] = mesh_stats(with_filler)
+export(with_filler, "playbox-case-front-v1.stl")
+report["front v1 with filler"] = mesh_stats(with_filler)
 bpy.data.objects.remove(with_filler)
 log("exported STL files to", OUT)
 
@@ -2194,49 +2194,49 @@ def thin_slice(source, name, box):
 
 if RENDER:
     try:
-        with_card, empty = ("case_front_v7", "card_cr80"), ("case_front_v7",)
+        with_card, empty = ("case_front_v1", "card_cr80"), ("case_front_v1",)
         bay_target = Vector((SX0 + 115.0, SY_FLOOR - 10.0, 30.0))
         bay_cam = bay_target + Vector((60.0, -250.0, 120.0))                      # from the front, a little right and above: the battery lies on the bottom wall, the PowerBoost and the USB-C board on the back wall
         bay_parts = ("battery_2500mAh", "powerboost_1000c", "powerboost_usba", "powerboost_jst", "powerboost_microusb", "powerboost_inductor", "amp_pcb", "amp_terminal", "amp_header", "usbc_pcb", "usbc_receptacle")
-        render_view("v7-shell-bays", bay_cam, bay_target - bay_cam, ("case_back_v7",) + bay_parts, lens=42)
-        render_view("v7-shell-bays-empty", bay_cam, bay_target - bay_cam, ("case_back_v7",), lens=42)
+        render_view("v1-shell-bays", bay_cam, bay_target - bay_cam, ("case_back_v1",) + bay_parts, lens=42)
+        render_view("v1-shell-bays-empty", bay_cam, bay_target - bay_cam, ("case_back_v1",), lens=42)
         spk_target = Vector((SX0 + SPK_CX, SY_FLOOR - 58.0, SPK_CZ))
         spk_cam = spk_target + Vector((-70.0, -200.0, 140.0))
-        render_view("v7-shell-speaker", spk_cam, spk_target - spk_cam, ("case_back_v7",) + tuple(o.name for o in spk_parts), lens=40)
-        render_view("v7-shell-speaker-empty", spk_cam, spk_target - spk_cam, ("case_back_v7",), lens=40)
+        render_view("v1-shell-speaker", spk_cam, spk_target - spk_cam, ("case_back_v1",) + tuple(o.name for o in spk_parts), lens=40)
+        render_view("v1-shell-speaker-empty", spk_cam, spk_target - spk_cam, ("case_back_v1",), lens=40)
         cover_mid, oblique = Vector((CX0 + 88, CY_OUTER, 58)), Vector((50, -235, 105))
-        render_view("v7-front-with-card", cover_mid + oblique, -oblique, with_card, lens=42)
-        render_view("v7-front-empty", cover_mid + oblique, -oblique, empty, lens=42)
-        render_view("v7-front-with-filler", cover_mid + oblique, -oblique, ("case_front_v7", "card_slot_filler"), lens=42)
+        render_view("v1-front-with-card", cover_mid + oblique, -oblique, with_card, lens=42)
+        render_view("v1-front-empty", cover_mid + oblique, -oblique, empty, lens=42)
+        render_view("v1-front-with-filler", cover_mid + oblique, -oblique, ("case_front_v1", "card_slot_filler"), lens=42)
         flat = Vector((CX0 + 85, CY_OUTER - 600, 62))
-        render_view("v7-front-flat", flat, (0, 1, 0), with_card, ortho_scale=205)
-        render_view("v7-front-flat-empty", flat, (0, 1, 0), empty, ortho_scale=205)
+        render_view("v1-front-flat", flat, (0, 1, 0), with_card, ortho_scale=205)
+        render_view("v1-front-flat-empty", flat, (0, 1, 0), empty, ortho_scale=205)
         flat_back = Vector((CX0 + 85, CY_PLATE + 600, 62))
         ep_names = tuple(o.name for o in ep_ghosts.values())
-        render_view("v7-back-with-reader", flat_back, (0, -1, 0), ("case_front_v7", "pn532_reader_v7", "pn532_screws") + ep_names, ortho_scale=205)
+        render_view("v1-back-with-reader", flat_back, (0, -1, 0), ("case_front_v1", "pn532_reader_v1", "pn532_screws") + ep_names, ortho_scale=205)
         disp_mid, disp_look = Vector((CX0 + EP_XL + 34.0, CY_PLATE, EP_ZC)), Vector((-45, 150, 70))
-        render_view("v7-display-back-oblique", disp_mid + disp_look, -disp_look, ("case_front_v7",) + ep_names, lens=48)
-        render_view("v7-display-back-oblique-empty", disp_mid + disp_look, -disp_look, ("case_front_v7",), lens=48)
-        render_view("v7-display-front", Vector((CX0 + EP_WIN_CX, CY_OUTER - 600, EP_ZC)), (0, 1, 0), ("case_front_v7", "epaper_glass", "epaper_pcb"), ortho_scale=95)
-        render_view("v7-display-front-empty", Vector((CX0 + EP_WIN_CX, CY_OUTER - 600, EP_ZC)), (0, 1, 0), ("case_front_v7",), ortho_scale=95)
+        render_view("v1-display-back-oblique", disp_mid + disp_look, -disp_look, ("case_front_v1",) + ep_names, lens=48)
+        render_view("v1-display-back-oblique-empty", disp_mid + disp_look, -disp_look, ("case_front_v1",), lens=48)
+        render_view("v1-display-front", Vector((CX0 + EP_WIN_CX, CY_OUTER - 600, EP_ZC)), (0, 1, 0), ("case_front_v1", "epaper_glass", "epaper_pcb"), ortho_scale=95)
+        render_view("v1-display-front-empty", Vector((CX0 + EP_WIN_CX, CY_OUTER - 600, EP_ZC)), (0, 1, 0), ("case_front_v1",), ortho_scale=95)
         back_mid, back_look = Vector((CX0 + XC, CY_PLATE, 62)), Vector((-70, 190, 120))
-        render_view("v7-back-oblique", back_mid + back_look, -back_look, ("case_front_v7", "pn532_reader_v7", "pn532_screws") + ep_names, lens=45)
-        render_view("v7-back-oblique-empty", back_mid + back_look, -back_look, empty, lens=45)
+        render_view("v1-back-oblique", back_mid + back_look, -back_look, ("case_front_v1", "pn532_reader_v1", "pn532_screws") + ep_names, lens=45)
+        render_view("v1-back-oblique-empty", back_mid + back_look, -back_look, empty, lens=45)
         # close-ups of the top of the slot (funnel, tab) and of its bottom right corner (lips, bottom wall)
         top_mid, top_look = Vector((CX0 + XC - 6, CY_OUTER, TOP_Z - 5)), Vector((-30, -85, 45))
-        render_view("v7-slot-top-with-card", top_mid + top_look, -top_look, with_card, lens=60)
-        render_view("v7-slot-top-empty", top_mid + top_look, -top_look, empty, lens=60)
+        render_view("v1-slot-top-with-card", top_mid + top_look, -top_look, with_card, lens=60)
+        render_view("v1-slot-top-empty", top_mid + top_look, -top_look, empty, lens=60)
         bottom_mid, bottom_look = Vector((CX0 + XC + 12, CY_OUTER, Z_B + 5)), Vector((28, -80, 45))
-        render_view("v7-slot-bottom-with-card", bottom_mid + bottom_look, -bottom_look, with_card, lens=60)
-        render_view("v7-slot-bottom-empty", bottom_mid + bottom_look, -bottom_look, empty, lens=60)
+        render_view("v1-slot-bottom-with-card", bottom_mid + bottom_look, -bottom_look, with_card, lens=60)
+        render_view("v1-slot-bottom-empty", bottom_mid + bottom_look, -bottom_look, empty, lens=60)
         # cross-sections: through the right-hand wall of the slot (the plane z = 60) and through its bottom wall (the plane x = XC)
         wall_x = CX0 + XC + CAV_HALF
         thin_slice(front7, "section_cover", (CX0 + 80, CX0 + 175, CY_OUTER - 5, CY_OUTER + 12, 59.9, 60.1))
         thin_slice(card, "section_card", (CX0 + 80, CX0 + 175, CY_OUTER - 5, CY_OUTER + 12, 59.9, 60.1))
-        render_view("v7-section-side-wall", Vector((wall_x - 1.0, CY_OUTER + 2.4, 90)), (0, 0, -1), ("section_cover", "section_card"), ortho_scale=9.0, up=(-1, 0, 0))
+        render_view("v1-section-side-wall", Vector((wall_x - 1.0, CY_OUTER + 2.4, 90)), (0, 0, -1), ("section_cover", "section_card"), ortho_scale=9.0, up=(-1, 0, 0))
         thin_slice(front7, "section_cover_b", (CX0 + XC - 0.1, CX0 + XC + 0.1, CY_OUTER - 5, CY_OUTER + 12, 5, 45))
         thin_slice(card, "section_card_b", (CX0 + XC - 0.1, CX0 + XC + 0.1, CY_OUTER - 5, CY_OUTER + 12, 5, 45))
-        render_view("v7-section-bottom-wall", Vector((CX0 + XC + 30, CY_OUTER + 2.4, Z_B + 2.0)), (-1, 0, 0), ("section_cover_b", "section_card_b"), ortho_scale=9.0)
+        render_view("v1-section-bottom-wall", Vector((CX0 + XC + 30, CY_OUTER + 2.4, Z_B + 2.0)), (-1, 0, 0), ("section_cover_b", "section_card_b"), ortho_scale=9.0)
     except Exception as error:   # a failed preview must not lose the STL files
         log("preview render failed:", repr(error))
 
@@ -2247,6 +2247,6 @@ for obj in bpy.data.objects:
     obj.hide_render = False
 for name in ("v5 original (untouched)", "print helpers", "checks (hidden)"):
     bpy.context.view_layer.layer_collection.children[name].hide_viewport = True
-bpy.ops.wm.save_as_mainfile(filepath=OUT + "playbox-case-v7.blend")
-log("saved", OUT + "playbox-case-v7.blend")
+bpy.ops.wm.save_as_mainfile(filepath=OUT + "playbox-case-v1.blend")
+log("saved", OUT + "playbox-case-v1.blend")
 print("REPORT_JSON " + json.dumps(report, default=str))

@@ -1,10 +1,10 @@
-# Building the v7 case
+# Building the v1 case
 
-This guide puts the playBOX v7 case together: printing it, pressing in the heat-set inserts, and fitting every part in an order that works. The wiring itself (which wire goes to which pin) is in the [install guide](raspberry-pi-zero-2w-install.md#wire-the-hardware), and every size and clearance is in the [case notes](../hardware/case/README.md). This guide links to both rather than repeat them.
+This guide puts the playBOX v1 case together (it was called v7 until 31 December 2026): printing it, pressing in the heat-set inserts, and fitting every part in an order that works. The wiring itself (which wire goes to which pin) is in the [install guide](raspberry-pi-zero-2w-install.md#wire-the-hardware), and every size and clearance is in the [case notes](../hardware/case/README.md). This guide links to both rather than repeat them.
 
 For the smaller v2 case, which needs no heat-set inserts, see [Building the v2 case](case-build-guide-v2.md).
 
-One v7 player has been built and is in use. It was printed from the early December 2026 files in [v7-as-printed](../hardware/case/print/v7-as-printed/). The files below have small fixes made since then (thicker knob posts, more room for the battery's lead and the display's cable) that have not been printed, so treat your build as a test fit. The section [Not tried yet](#not-tried-yet) lists what to check.
+One v1 player has been built and is in use. It was printed from the early December 2026 files in [v1-as-printed](../hardware/case/print/v1-as-printed/). The files below have small fixes made since then (thicker knob posts, more room for the battery's lead and the display's cable) that have not been printed, so treat your build as a test fit. The section [Not tried yet](#not-tried-yet) lists what to check.
 
 ## What you need
 
@@ -12,12 +12,12 @@ Printed parts:
 
 | Part | File | How it prints |
 | --- | --- | --- |
-| Back case | [hardware/case/print/playbox-v7-back-case.stl](../hardware/case/print/playbox-v7-back-case.stl) | on its back wall, no supports |
-| Front cover | [hardware/case/print/playbox-v7-front-cover.stl](../hardware/case/print/playbox-v7-front-cover.stl) | on its outside face, no supports |
-| Card plate | [hardware/case/print/playbox-v7-card-plate.stl](../hardware/case/print/playbox-v7-card-plate.stl) | on its front face, pins up, no supports |
+| Back case | [hardware/case/print/playbox-v1-back-case.stl](../hardware/case/print/playbox-v1-back-case.stl) | on its back wall, no supports |
+| Front cover | [hardware/case/print/playbox-v1-front-cover.stl](../hardware/case/print/playbox-v1-front-cover.stl) | on its outside face, no supports |
+| Card plate | [hardware/case/print/playbox-v1-card-plate.stl](../hardware/case/print/playbox-v1-card-plate.stl) | on its front face, pins up, no supports |
 | Two knobs | [hardware/case/stl/playbox-case-knob-v5.stl](../hardware/case/stl/playbox-case-knob-v5.stl), printed twice | as v5 |
 
-Print with at least three perimeters, so each insert has solid plastic round it. The case notes' [Printing the v7 case](../hardware/case/DESIGN-NOTES.md#printing-the-v7-case) has more.
+Print with at least three perimeters, so each insert has solid plastic round it. The case notes' [Printing the v1 case](../hardware/case/DESIGN-NOTES.md#printing-the-v1-case) has more.
 
 Fasteners and supplies (the [parts list](hardware-links.md#case-hardware) has links):
 
@@ -102,7 +102,7 @@ Lay the cover face down on a soft cloth for these.
 
 1. **NFC reader.** Set its two mode switches to I2C. Lay it on its two posts (25 and 26) and two plain pads, flat back toward the cover and its four I2C pads toward the Pi's side. Fasten it with two M2.5 x 6 mm screws and M2.5 washers, and solder its four wires. See [the card plate and the NFC reader](../hardware/case/DESIGN-NOTES.md#front-cover-the-card-plate-and-the-nfc-reader).
 2. **E-paper display.** Slide it into its holder from the bottom edge, glass toward the cover, until it meets the stop; the ribbon folded round its end goes through the gap in the middle of that end wall. Run a small bead of hot glue along its bottom edge and plug in its cable. See [the e-paper display](../hardware/case/DESIGN-NOTES.md#front-cover-the-e-paper-display).
-3. **Card plate.** Turn the cover face up. Put a drop of CA glue in each of the two small pin holes near its middle, and press the card plate's two pins into them, so that the plate's two screw holes sit over the cover's right-hand corner holes. Let the glue set, then check that a card still slides in.
+3. **Card plate.** Turn the cover face up. Put a drop of CA glue in each of the two small pin holes near its middle, and press the card plate's two pins into them, so that the plate's two screw holes sit over the cover's right-hand corner holes. Let the glue set, then check that a card still slides in. (To change the plate on a finished player: undo the cover's two right-hand screws, then work a thin blade in behind the plate's left-hand edge, near the two pins, until the glue lets go. Clear old glue or a broken pin out of the two holes, 3.3 mm wide and only 2.2 mm deep, with a 3 mm drill turned by hand; do not go deeper, because the cover is 3 mm thick there. Glue in the new plate the same way. Since 31 December its slot has a mouth twice as deep, so a card is easier to start.)
 
 There is no power LED to fit. In the battery build the PowerBoost's own LEDs show the power state. The small hole under the card plate sits in front of the PowerBoost's red `LOW` LED, which lights when the battery runs low.
 

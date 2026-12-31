@@ -4,7 +4,7 @@
 # One frame for everything, the case model's own: X across (0 at the left face seen from the front), Y depth (0 at the front plate's
 # outside face, 52 at the back face; the card plate is in front, at Y -2.4 to 0), Z up (0 at the bottom face).
 #
-# The parts' own sizes are the ones part_dimensions_v7.py gives, with the same sources and the same assumptions (see its header):
+# The parts' own sizes are the ones part_dimensions_v1.py gives, with the same sources and the same assumptions (see its header):
 # the Pi Zero 2 W's mechanical drawing, Waveshare's e-Paper HAT pages, the Gikfun speaker's drawing, the KY-040 drawings, the
 # Adafruit board files (PowerBoost 1000C, MAX98357A, USB-C 5993), the builder's PN532 photo, the TimesKey card listing and the
 # button seller's listing. Only the places are new, and they follow the case model's parameters (solidcraft/playbox-case-v2.json).
@@ -12,7 +12,7 @@ import math
 
 W, H, D, T = 132.0, 101.0, 60.0, 2.5     # H was 96 until 15 Dec      # D was 52 until the builder asked for room for the Pi's and the knobs' wires
 WIRE_ROOM_PI = 15.0                  # in front of the Pi's header plugs (since 15 Dec, when the power button moved out of the way)
-WIRE_ROOM = 8.0                      # room kept free in front of every Dupont plug, for the wires to bend away (v7 gave the knobs' plugs 8.6 mm)
+WIRE_ROOM = 8.0                      # room kept free in front of every Dupont plug, for the wires to bend away (v1 gave the knobs' plugs 8.6 mm)
 BACK_IN = D - T                      # the back wall's inner face
 SHANK_R = 0.9                        # screws are drawn 1.8 mm thick, inside the 2.2 mm pilot holes they cut their thread in
 
@@ -216,7 +216,7 @@ PLACE += [dict(name="battery_2500mAh", builder=lambda bm: box(bm, W - T - 0.05 -
 
 # ---- PowerBoost 1000C on the back wall at the right, low, component side toward the front (since 15 Dec): x = PB_X0 + x_b,
 # z = PB_Z0 + y_b (micro-USB end at the left, pad row along the bottom, JST socket at the top, its opening facing up); its PWR LED is
-# behind the front's one LED hole, about 50 mm in front of it, as in v7 ----------------------------------------------------------
+# behind the front's one LED hole, about 50 mm in front of it, as in v1 ----------------------------------------------------------
 PB_L, PB_W, PB_T, PB_CORNER = 36.068, 22.86, 1.6, 2.54
 PB_X0, PB_Z0 = 74.0, 8.0
 PB_FACE = BACK_IN - 3.5 - 1.6                # its component side, toward the front (3.5 mm posts)

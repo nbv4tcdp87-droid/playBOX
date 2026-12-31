@@ -630,7 +630,8 @@
     {
       "command": "parameters.add",
       "params": {
-        "expression": "3 mm",
+        "comment": "the slot's wide mouth, this deep from the top (3 mm until 31 Dec: children found it hard to slide a card in)",
+        "expression": "6 mm",
         "name": "funnel_h",
         "unit": "mm"
       }
@@ -646,9 +647,9 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "the opening is this much wider than the pocket in the funnel",
-        "expression": "0.03 mm",
-        "name": "sliver",
+        "comment": "the mouth's straight sides curve into the lips' tops, right to the lips' edges (31 Dec; they sloped before)",
+        "expression": "4.8 mm",
+        "name": "funnel_r",
         "unit": "mm"
       }
     },
@@ -3576,8 +3577,8 @@
             "constraints": [],
             "counters": {
               "a": 2,
-              "l": 8,
-              "p": 12
+              "l": 4,
+              "p": 8
             },
             "curves": [
               {
@@ -3602,52 +3603,24 @@
                 "type": "line"
               },
               {
-                "a": 4,
-                "b": 5,
+                "a": 5,
+                "b": 6,
                 "construction": false,
                 "id": "l4",
                 "type": "line"
               },
               {
                 "a": 5,
-                "b": 6,
-                "construction": false,
-                "id": "l5",
-                "type": "line"
-              },
-              {
-                "a": 6,
-                "b": 7,
-                "construction": false,
-                "id": "l6",
-                "type": "line"
-              },
-              {
-                "a": 7,
-                "b": 8,
-                "construction": false,
-                "id": "l7",
-                "type": "line"
-              },
-              {
-                "a": 9,
-                "b": 10,
-                "construction": false,
-                "id": "l8",
-                "type": "line"
-              },
-              {
-                "a": 9,
                 "b": 1,
-                "c": 11,
+                "c": 7,
                 "construction": false,
                 "id": "a1",
                 "type": "arc"
               },
               {
-                "a": 8,
-                "b": 10,
-                "c": 12,
+                "a": 4,
+                "b": 6,
+                "c": 8,
                 "construction": false,
                 "id": "a2",
                 "type": "arc"
@@ -3677,73 +3650,25 @@
               {
                 "exprs": {
                   "x": "xc - cav_half",
-                  "y": "-z_f"
+                  "y": "-(cover_h + 2 mm)"
                 },
                 "fixed": true,
                 "id": "p2",
                 "pos": [
                   97.7,
-                  -97.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc - cav_half - funnel_flare",
-                  "y": "-cover_h"
-                },
-                "fixed": true,
-                "id": "p3",
-                "pos": [
-                  96.3,
-                  -100.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc - cav_half - funnel_flare",
-                  "y": "-(cover_h + 2 mm)"
-                },
-                "fixed": true,
-                "id": "p4",
-                "pos": [
-                  96.3,
                   -102.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc + cav_half + funnel_flare",
-                  "y": "-(cover_h + 2 mm)"
-                },
-                "fixed": true,
-                "id": "p5",
-                "pos": [
-                  153.70000000000002,
-                  -102.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc + cav_half + funnel_flare",
-                  "y": "-cover_h"
-                },
-                "fixed": true,
-                "id": "p6",
-                "pos": [
-                  153.70000000000002,
-                  -100.0
                 ]
               },
               {
                 "exprs": {
                   "x": "xc + cav_half",
-                  "y": "-z_f"
+                  "y": "-(cover_h + 2 mm)"
                 },
                 "fixed": true,
-                "id": "p7",
+                "id": "p3",
                 "pos": [
                   152.3,
-                  -97.0
+                  -102.0
                 ]
               },
               {
@@ -3752,7 +3677,7 @@
                   "y": "-(z_b + cav_r)"
                 },
                 "fixed": true,
-                "id": "p8",
+                "id": "p4",
                 "pos": [
                   152.3,
                   -22.58
@@ -3764,7 +3689,7 @@
                   "y": "-z_b"
                 },
                 "fixed": true,
-                "id": "p9",
+                "id": "p5",
                 "pos": [
                   100.28,
                   -20.0
@@ -3776,7 +3701,7 @@
                   "y": "-z_b"
                 },
                 "fixed": true,
-                "id": "p10",
+                "id": "p6",
                 "pos": [
                   149.72,
                   -20.0
@@ -3788,7 +3713,7 @@
                   "y": "-(z_b + cav_r)"
                 },
                 "fixed": true,
-                "id": "p11",
+                "id": "p7",
                 "pos": [
                   100.28,
                   -22.58
@@ -3800,7 +3725,7 @@
                   "y": "-(z_b + cav_r)"
                 },
                 "fixed": true,
-                "id": "p12",
+                "id": "p8",
                 "pos": [
                   149.72,
                   -22.58
@@ -3834,8 +3759,8 @@
             "constraints": [],
             "counters": {
               "a": 2,
-              "l": 10,
-              "p": 14
+              "l": 4,
+              "p": 8
             },
             "curves": [
               {
@@ -3860,66 +3785,24 @@
                 "type": "line"
               },
               {
-                "a": 4,
-                "b": 5,
+                "a": 5,
+                "b": 6,
                 "construction": false,
                 "id": "l4",
                 "type": "line"
               },
               {
                 "a": 5,
-                "b": 6,
-                "construction": false,
-                "id": "l5",
-                "type": "line"
-              },
-              {
-                "a": 6,
-                "b": 7,
-                "construction": false,
-                "id": "l6",
-                "type": "line"
-              },
-              {
-                "a": 7,
-                "b": 8,
-                "construction": false,
-                "id": "l7",
-                "type": "line"
-              },
-              {
-                "a": 8,
-                "b": 9,
-                "construction": false,
-                "id": "l8",
-                "type": "line"
-              },
-              {
-                "a": 9,
-                "b": 10,
-                "construction": false,
-                "id": "l9",
-                "type": "line"
-              },
-              {
-                "a": 11,
-                "b": 12,
-                "construction": false,
-                "id": "l10",
-                "type": "line"
-              },
-              {
-                "a": 11,
                 "b": 1,
-                "c": 13,
+                "c": 7,
                 "construction": false,
                 "id": "a1",
                 "type": "arc"
               },
               {
-                "a": 10,
-                "b": 12,
-                "c": 14,
+                "a": 4,
+                "b": 6,
+                "c": 8,
                 "construction": false,
                 "id": "a2",
                 "type": "arc"
@@ -3942,163 +3825,91 @@
                 "fixed": true,
                 "id": "p1",
                 "pos": [
-                  100.0,
+                  101.0,
                   -23.18
                 ]
               },
               {
                 "exprs": {
                   "x": "xc - open_half",
-                  "y": "-z_f"
+                  "y": "-(cover_h + 2 mm)"
                 },
                 "fixed": true,
                 "id": "p2",
                 "pos": [
-                  100.0,
-                  -97.0
+                  101.0,
+                  -102.0
                 ]
               },
               {
                 "exprs": {
-                  "x": "xc - cav_half - sliver",
-                  "y": "-z_f"
+                  "x": "xc + open_half",
+                  "y": "-(cover_h + 2 mm)"
                 },
                 "fixed": true,
                 "id": "p3",
                 "pos": [
-                  97.67,
-                  -97.0
+                  149.0,
+                  -102.0
                 ]
               },
               {
                 "exprs": {
-                  "x": "xc - cav_half - funnel_flare - sliver",
-                  "y": "-cover_h"
+                  "x": "xc + open_half",
+                  "y": "-(open_zb + open_r)"
                 },
                 "fixed": true,
                 "id": "p4",
                 "pos": [
-                  96.27,
-                  -100.0
+                  149.0,
+                  -23.18
                 ]
               },
               {
                 "exprs": {
-                  "x": "xc - cav_half - funnel_flare - sliver",
-                  "y": "-(cover_h + 2 mm)"
+                  "x": "xc - open_half + open_r",
+                  "y": "-open_zb"
                 },
                 "fixed": true,
                 "id": "p5",
                 "pos": [
-                  96.27,
-                  -102.0
+                  102.18,
+                  -22.0
                 ]
               },
               {
                 "exprs": {
-                  "x": "xc + cav_half + funnel_flare + sliver",
-                  "y": "-(cover_h + 2 mm)"
+                  "x": "xc + open_half - open_r",
+                  "y": "-open_zb"
                 },
                 "fixed": true,
                 "id": "p6",
                 "pos": [
-                  153.73000000000002,
-                  -102.0
+                  147.82,
+                  -22.0
                 ]
               },
               {
                 "exprs": {
-                  "x": "xc + cav_half + funnel_flare + sliver",
-                  "y": "-cover_h"
+                  "x": "xc - open_half + open_r",
+                  "y": "-(open_zb + open_r)"
                 },
                 "fixed": true,
                 "id": "p7",
                 "pos": [
-                  153.73000000000002,
-                  -100.0
+                  102.18,
+                  -23.18
                 ]
               },
               {
                 "exprs": {
-                  "x": "xc + cav_half + sliver",
-                  "y": "-z_f"
+                  "x": "xc + open_half - open_r",
+                  "y": "-(open_zb + open_r)"
                 },
                 "fixed": true,
                 "id": "p8",
                 "pos": [
-                  152.33,
-                  -97.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc + open_half",
-                  "y": "-z_f"
-                },
-                "fixed": true,
-                "id": "p9",
-                "pos": [
-                  150.0,
-                  -97.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc + open_half",
-                  "y": "-(open_zb + open_r)"
-                },
-                "fixed": true,
-                "id": "p10",
-                "pos": [
-                  150.0,
-                  -23.18
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc - open_half + open_r",
-                  "y": "-open_zb"
-                },
-                "fixed": true,
-                "id": "p11",
-                "pos": [
-                  101.18,
-                  -22.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc + open_half - open_r",
-                  "y": "-open_zb"
-                },
-                "fixed": true,
-                "id": "p12",
-                "pos": [
-                  148.82,
-                  -22.0
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc - open_half + open_r",
-                  "y": "-(open_zb + open_r)"
-                },
-                "fixed": true,
-                "id": "p13",
-                "pos": [
-                  101.18,
-                  -23.18
-                ]
-              },
-              {
-                "exprs": {
-                  "x": "xc + open_half - open_r",
-                  "y": "-(open_zb + open_r)"
-                },
-                "fixed": true,
-                "id": "p14",
-                "pos": [
-                  148.82,
+                  147.82,
                   -23.18
                 ]
               }
@@ -4327,6 +4138,215 @@
             "type": "all"
           },
           "sketch": 30,
+          "suppressed": false,
+          "targets": [
+            "CardPlate"
+          ],
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 61,
+          "name": "CardFunnelSketch",
+          "param_names": [
+            "d541"
+          ],
+          "plane": {
+            "base": {
+              "name": "XZ",
+              "type": "origin"
+            },
+            "distance": "-plate",
+            "type": "offset"
+          },
+          "sketch": {
+            "constraints": [],
+            "counters": {
+              "a": 2,
+              "l": 4,
+              "p": 8
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 5,
+                "b": 6,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              },
+              {
+                "a": 5,
+                "b": 1,
+                "c": 7,
+                "construction": false,
+                "id": "a1",
+                "type": "arc"
+              },
+              {
+                "a": 4,
+                "b": 6,
+                "c": 8,
+                "construction": false,
+                "id": "a2",
+                "type": "arc"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc - (cav_half + funnel_flare)",
+                  "y": "-(z_f + funnel_r)"
+                },
+                "fixed": true,
+                "id": "p1",
+                "pos": [
+                  96.3,
+                  -98.8
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc - (cav_half + funnel_flare)",
+                  "y": "-(cover_h + 2 mm)"
+                },
+                "fixed": true,
+                "id": "p2",
+                "pos": [
+                  96.3,
+                  -102.0
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc + (cav_half + funnel_flare)",
+                  "y": "-(cover_h + 2 mm)"
+                },
+                "fixed": true,
+                "id": "p3",
+                "pos": [
+                  153.7,
+                  -102.0
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc + (cav_half + funnel_flare)",
+                  "y": "-(z_f + funnel_r)"
+                },
+                "fixed": true,
+                "id": "p4",
+                "pos": [
+                  153.7,
+                  -98.8
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc - (cav_half + funnel_flare) + funnel_r",
+                  "y": "-z_f"
+                },
+                "fixed": true,
+                "id": "p5",
+                "pos": [
+                  101.1,
+                  -94.0
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc + (cav_half + funnel_flare) - funnel_r",
+                  "y": "-z_f"
+                },
+                "fixed": true,
+                "id": "p6",
+                "pos": [
+                  148.9,
+                  -94.0
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc - (cav_half + funnel_flare) + funnel_r",
+                  "y": "-(z_f + funnel_r)"
+                },
+                "fixed": true,
+                "id": "p7",
+                "pos": [
+                  101.1,
+                  -98.8
+                ]
+              },
+              {
+                "exprs": {
+                  "x": "xc + (cav_half + funnel_flare) - funnel_r",
+                  "y": "-(z_f + funnel_r)"
+                },
+                "fixed": true,
+                "id": "p8",
+                "pos": [
+                  148.9,
+                  -98.8
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "extent": {
+            "convention": "total_distance",
+            "direction": "negative",
+            "distance": "cp_t + 1 mm"
+          },
+          "id": 62,
+          "name": "CardFunnel",
+          "operation": "cut",
+          "param_names": [
+            "d542"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "sketch": 61,
           "suppressed": false,
           "targets": [
             "CardPlate"

@@ -27,12 +27,12 @@ The setup page, shown here with a made-up library:
 
 The same software runs on both.
 
-![The two case designs: v7, the one in the photo above (left), and the smaller v2 (right). The card plate is blue here.](hardware/case/images/case-v2-vs-v7.jpg)
+![The two case designs: v1, the one in the photo above (left), and the smaller v2 (right). The card plate is blue here.](hardware/case/images/case-v2-vs-v1.jpg)
 
 | | Built and in use | Next version, not built yet |
 | --- | --- | --- |
 | Power board | Adafruit PowerBoost 1000C | Witty Pi 4 L3V7 |
-| Case | v7, 170 x 100 x 80 mm, 26 heat-set inserts | v2b, 132 x 101 x 62 mm plus a pocket for spare cards; no inserts, no glue |
+| Case | v1, 170 x 100 x 80 mm, 26 heat-set inserts | v2b, 132 x 101 x 62 mm plus a pocket for spare cards; no inserts, no glue |
 | Power button | latching: pushed in is off | momentary: press for on, press for a clean shutdown |
 | After a power-off | the Pi halts but still draws a little until you push the button in | the board cuts the power |
 | Battery level on the screen | only a low-battery warning | a rough percentage |
@@ -73,7 +73,7 @@ Links, notes and screws are in [docs/hardware-links.md](docs/hardware-links.md).
 
 1. **Print** the case: [hardware/case](hardware/case/README.md) says which files.
 2. **Wire** the parts: [install guide](docs/raspberry-pi-zero-2w-install.md#wire-the-hardware), with a diagram and pin tables. For the Witty Pi see [its wiring guide](docs/witty-pi-wiring.md).
-3. **Put it together:** [v7 guide](docs/case-build-guide.md), [v2b guide](docs/case-build-guide-v2.md) (Witty Pi) or [v2a guide](docs/case-build-guide-v2a.md) (the smaller case with a PowerBoost).
+3. **Put it together:** [v1 guide](docs/case-build-guide.md), [v2b guide](docs/case-build-guide-v2.md) (Witty Pi) or [v2a guide](docs/case-build-guide-v2a.md) (the smaller case with a PowerBoost).
 
 LiPo batteries can catch fire if they are shorted, punctured or charged wrongly. Use a cell with a protection circuit, check the plug's polarity before you connect it, and stay nearby while it charges.
 
@@ -100,7 +100,7 @@ Give the player its own Audiobookshelf account that can only see the books you w
 
 - **On the real player:** audiobooks, cards, knobs, screen, battery and automatic shutdown, NES games and videos on a TV, an 8BitDo controller over Bluetooth, and Jellyfin downloads. In one run-down test the battery lasted about 13 hours, mostly idle.
 - **Little or no time on real hardware:** Navidrome music, SNES and arcade games, wired controllers.
-- **Never on real hardware:** the Witty Pi, a battery fuel gauge, and the case files that have changed since they were printed (the newer v7 set, v2a and v2b).
+- **Never on real hardware:** the Witty Pi, a battery fuel gauge, and the case files that have changed since they were printed (the newer v1 set, v2a and v2b).
 
 ## Security
 
@@ -116,6 +116,6 @@ tests/mock_raspberry_pi_install.sh        # a pretend install
 
 ## Credits and license
 
-playBOX is based on [Chapter Player for Audiobookshelf](https://github.com/chrismtopher/chapter) by Chris Meyer and contributors, which provided the original player, installer and v5 case. The NFC cards, e-paper screen, battery support, offline library, music, TV mode and the v7 and v2 cases were added here. The code and the case models were written with Claude, Anthropic's AI model, and tried out on a real player as listed above.
+playBOX is based on [Chapter Player for Audiobookshelf](https://github.com/chrismtopher/chapter) by Chris Meyer and contributors, which provided the original player, installer and v5 case. The NFC cards, e-paper screen, battery support, offline library, music, TV mode and the v1 and v2 cases were added here. The code and the case models were written with Claude, Anthropic's AI model, and tried out on a real player as listed above.
 
 [MIT License](LICENSE). This project is not affiliated with Audiobookshelf, Navidrome, Jellyfin, or the makers of the parts.

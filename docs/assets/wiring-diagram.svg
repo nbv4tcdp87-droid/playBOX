@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1112" width="1400" height="1112" font-family="Helvetica, Arial, sans-serif">
-<title>playBOX wiring (v7 case)</title>
+<title>playBOX wiring (v1 case)</title>
 <rect x="0" y="0" width="1400" height="1112" fill="#ffffff"/>
-<text x="30" y="44" font-size="26" text-anchor="start" font-weight="bold" fill="#1a1a1a">playBOX wiring (v7 case)</text>
+<text x="30" y="44" font-size="26" text-anchor="start" font-weight="bold" fill="#1a1a1a">playBOX wiring (v1 case)</text>
 <text x="30" y="66" font-size="12" text-anchor="start" font-weight="normal" fill="#1a1a1a">Battery build. GPIO numbers are BCM; pin numbers are physical header positions. Grey labels: pins this build does not use.</text>
 <rect x="646" y="196" width="68" height="522" rx="4" fill="#2f2f2f" stroke="#111" stroke-width="1.4"/>
 <text x="680.0" y="188" font-size="12" text-anchor="middle" font-weight="bold" fill="#1a1a1a">Raspberry Pi Zero 2 WH header</text>

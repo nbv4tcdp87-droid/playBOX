@@ -1,9 +1,9 @@
-"""Draw docs/assets/case-insert-map.svg: where each heat-set insert goes in the v7 case.
+"""Draw docs/assets/case-insert-map.svg: where each heat-set insert goes in the v1 case.
 
     python3 docs/assets/make_case_insert_map.py
 
-Every position comes from the case models' parameters (hardware/case/solidcraft/playbox-case-back-v7.json and
-playbox-case-front-v7.json); x is across from the case's left edge and z up from its bottom edge, both in mm, seen from the front.
+Every position comes from the case models' parameters (hardware/case/solidcraft/playbox-case-back-v1.json and
+playbox-case-front-v1.json); x is across from the case's left edge and z up from its bottom edge, both in mm, seen from the front.
 If a post moves in a model, change its line in INSERTS and run this again.
 """
 import os
@@ -81,9 +81,9 @@ def marker(x, y, n, kind):
 total_h = PY + H * S + 60 + 26 * (len(KINDS) + 1) + 40
 total_w = CX + W * S + 40
 add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" font-family="Helvetica, Arial, sans-serif">' % (total_w, total_h, total_w, total_h))
-add('<title>playBOX v7 case: where the heat-set inserts go</title>')
+add('<title>playBOX v1 case: where the heat-set inserts go</title>')
 add(rrect(0, 0, total_w, total_h, 0, fill="#ffffff"))
-add(text(40, 44, "playBOX v7 case: where the heat-set inserts go", 24, weight="bold"))
+add(text(40, 44, "playBOX v1 case: where the heat-set inserts go", 24, weight="bold"))
 add(text(40, 68, "24 inserts in the back case and 2 in the cover, all M2.5 (about 4 mm long, about 3.5 mm across the knurl). Numbers match the table in docs/case-build-guide.md.", 12.5))
 add(text(40, 88, "Positions in mm: x across from the left edge, z up from the bottom edge.", 12.5, fill="#555"))
 

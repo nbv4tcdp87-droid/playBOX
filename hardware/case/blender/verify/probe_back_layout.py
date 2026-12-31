@@ -1,10 +1,10 @@
-"""Ray probes of the playBOX v7 BACK case: every feature of the current layout must be where it should be. PASS/FAIL per probe.
+"""Ray probes of the playBOX v1 BACK case: every feature of the current layout must be where it should be. PASS/FAIL per probe.
 
 Run headless (Blender supplies the BVH tree):
 
     [BACK_STL=/path/to/back.stl] /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python probe_back_layout.py
 
-Default file: ../../stl/playbox-case-back-v7.stl (the repo's). Use BACK_STL to test another file, for example a rebuilt model's STL export:
+Default file: ../../stl/playbox-case-back-v1.stl (the repo's). Use BACK_STL to test another file, for example a rebuilt model's STL export:
 the probes are the acceptance test for any rebuild, so it must reach the same answers within TOL.
 
 Shell frame: x = X - 662.4629 (across, seen from the front), z = Z (up), h = 406.4236 - Y (height above the back wall's inner face;
@@ -28,7 +28,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
-BACK = os.environ.get("BACK_STL", os.path.join(HERE, "..", "..", "stl", "playbox-case-back-v7.stl"))
+BACK = os.environ.get("BACK_STL", os.path.join(HERE, "..", "..", "stl", "playbox-case-back-v1.stl"))
 TOL = float(os.environ.get("TOL", "0.06"))
 SX0, SY0 = 662.4629, 406.4236
 
@@ -209,7 +209,7 @@ ok = not odd
 results.append(ok)
 print("%s  rear-wall grid x 120..169.5, z 8..36: first hits other than -3.0 or -1.5 (or open): %s (expect none)" % ("PASS" if ok else "FAIL", dict(odd) or "none"))
 
-print("\nSNAP GROOVES: kept, so a v5 cover still snaps in (the v7 cover has no beads and is held by four screws); apex h 69, 1.5 mm deep, x 22..148")
+print("\nSNAP GROOVES: kept, so a v5 cover still snaps in (the v1 cover has no beads and is held by four screws); apex h 69, 1.5 mm deep, x 22..148")
 for x in (30.0, 85.0, 140.0):
     check("bottom wall: groove apex", x, 50, 69.0, "-z", 1.5)
     check("top wall: groove apex", x, 50, 69.0, "+z", 98.5)

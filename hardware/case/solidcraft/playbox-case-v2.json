@@ -832,7 +832,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "the boards' top face (as v7: the v5 knob reaches the shaft the same way)",
+        "comment": "the boards' top face (as v1: the v5 knob reaches the shaft the same way)",
         "expression": "H - 20.55 mm",
         "name": "enc_top",
         "unit": "mm"
@@ -877,7 +877,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "and this far toward it: 0.3 mm short of the encoder's body, as v7's posts had a flat there",
+        "comment": "and this far toward it: 0.3 mm short of the encoder's body, as v1's posts had a flat there",
         "expression": "2.15 mm",
         "name": "enc_fin_in",
         "unit": "mm"
@@ -1151,7 +1151,7 @@
     {
       "command": "parameters.add",
       "params": {
-        "comment": "as v7's",
+        "comment": "as v1's",
         "expression": "3.2 mm",
         "name": "led_hole_d",
         "unit": "mm"

@@ -1,4 +1,4 @@
-# Sizes (mm) and places of every part of the playBOX, for check_parts_fit_v7.py. It is read by that script, which supplies the
+# Sizes (mm) and places of every part of the playBOX, for check_parts_fit_v1.py. It is read by that script, which supplies the
 # helpers used below (sbox, cbox, obox, ocyl, zcyl, hcyl, hprism, fit_board, board_to_case) and the frames:
 #   shell frame (the back case): x across, z up, h = height above the floor toward the cover (the opening is at h = 72)
 #   cover frame: x across, z up, d = depth from the plate's inner face (the outside face is at d = -3)
@@ -18,14 +18,14 @@
 #   NFC card (TimesKey NTAG215 cards)                          R  54 x 85 x 0.8 mm: the dimension picture of the builder's own listing (3.35 x 2.13 x 0.03 in)
 #   Power button: DMWD 12 mm latching                          A  the seller's listing (Amazon B0C2GBN5MX, read through search results): 12 mm mounting hole, 1NO, latching, pre-soldered cable; a reviewer measured the barrel at about 3/4 in and the wire legs at about 1/4 in. The head (15 x 4.5), nut (16.2 x 3) and body (12.5 across, 21 below the wall) are assumed, a little larger than that
 #   Waveshare 2.13 inch e-Paper HAT (V4, Amazon B0D22JJ18B)    D  board 65 x 30.2, glass 59.2 x 29.2 x 1.0, active area 48.55 x 23.7046, viewing area 49.35 x 24.50, border 50.15 x 25.30: https://www.waveshare.com/wiki/2.13inch_e-Paper_HAT_Manual and the panel specification https://files.waveshare.com/upload/4/4e/2.13inch_e-Paper_V4_Specification.pdf (pp. 5-9); glass and connector positions measured off Waveshare's front and back photos (https://www.waveshare.com/img/devkit/LCD/2.13inch-e-Paper-HAT/2.13inch-e-Paper-HAT-details-size.jpg and -details-5.jpg, +/-0.3 mm); A  board thickness 1.6, tape 0.2, connector heights (8-pin 7.0, socket 8.5 standard, flex connector 2.0, chip 1.5, inductor 3.0), the plug and the cable stub
-#   (the 2.08 inch OLED of v5 is no longer in the v7 cover; its holder was cut out)
+#   (the 2.08 inch OLED of v5 is no longer in the v1 cover; its holder was cut out)
 import math
 
 from mathutils import geometry
 
 # ---- anchors measured from the v5 case file -----------------------------------------------------------------------------------------------------------
 PI_POSTS = [(12.7, 65.9), (71.4, 65.9), (12.7, 88.9), (71.4, 88.9)]                 # 7.0 mm tall posts
-SPK_HOLES = [(27.5, 9.0), (69.5, 9.0), (27.5, 51.0), (69.5, 51.0)]                  # the v7 back case's four speaker bosses, a 42 mm square centred (48.5, 30.0) behind the cover's grille since 2 Dec (it was (42.0, 29.5); v5's four stubs for a Visaton FRWS 5 were removed); tops at h 60.0
+SPK_HOLES = [(27.5, 9.0), (69.5, 9.0), (27.5, 51.0), (69.5, 51.0)]                  # the v1 back case's four speaker bosses, a 42 mm square centred (48.5, 30.0) behind the cover's grille since 2 Dec (it was (42.0, 29.5); v5's four stubs for a Visaton FRWS 5 were removed); tops at h 60.0
 SPK_TOP_H = 60.0
 SEL_HOLES = [(111.0, 31.0), (111.0, 48.0)]                                          # encoder posts (x, h); the board's top face touches their ends at z = 79.5
 VOL_HOLES = [(146.0, 31.0), (146.0, 48.0)]
@@ -33,7 +33,7 @@ KNOB_CENTRES = {"select": (102.5, 42.0), "volume": (137.5, 42.0)}               
 PCB_TOP_Z = 79.45                                                                   # the post ends are at z = 79.5; 0.05 mm clear so touching faces do not count
 
 # ---- my additions ----------------------------------------------------------------------------------------------------------------------------------------
-# The back case's new layout (build_case_v7.py has the same numbers; frames: shell x across, z up, h out from the back wall):
+# The back case's new layout (build_case_v1.py has the same numbers; frames: shell x across, z up, h out from the back wall):
 BAT_X0, BAT_H0, BAT_H1, BAT_Z0 = 81.2, 9.0, 59.0, 3.0                               # the battery lies FLAT on the bottom wall: x 81.2 to 141.2 (0.2 mm from the speaker chamber's wall, x 81.0), h 9.0 to 59.0, z 3.0 to 10.3
 BATTERY = (7.3, 60.0, 50.0)                                                         # thickness (z), length (x), width (h)
 # The PowerBoost 1000C lies flat on two posts and one support, component side toward the cover, turned 180 degrees from the board's own frame: x = PB_X0 - x_b, z = PB_Z0 - y_b (the micro-USB end at the right,
@@ -58,7 +58,7 @@ AMP_HOLES_B = ((2.54, 16.51), (15.24, 16.51))                                   
 USBC_X, USBC_Z, USBC_POST_H = 155.0, 25.0, 8.3
 USBC_HOLES_B = ((2.54, 2.54), (27.94, 2.54), (2.54, 12.7), (27.94, 12.7))
 READER_Z = 62.5
-# The reader lies with its component side toward the case and its flat back toward the card, on two posts (at its two mounting holes) and two plain pads, READER_POST_H off the plate (build_case_v7.py has the same numbers).
+# The reader lies with its component side toward the case and its flat back toward the card, on two posts (at its two mounting holes) and two plain pads, READER_POST_H off the plate (build_case_v1.py has the same numbers).
 # Photo frame (u right, v up, origin at the board's bottom-left, component side up) -> cover frame: x = XC + PN532[0] / 2 - v, z = READER_Z + PN532[1] / 2 - u (the I2C edge, the photo's top, is on the left as seen from the front).
 PN532 = (43.2, 41.2)
 PN532_T, PN532_PARTS_H = 1.6, 4.8

@@ -1,18 +1,18 @@
-"""Fit check of every part of the playBOX in the v7 case. Run it headless:
+"""Fit check of every part of the playBOX in the v1 case. Run it headless:
 
-    Blender --background --factory-startup --python check_parts_fit_v7.py
+    Blender --background --factory-startup --python check_parts_fit_v1.py
 
 Each part is a stand-in solid (a board, a connector, a magnet, a battery ...) placed where the case's own posts put it; the sizes
-and where each came from are in part_dimensions_v7.py. The check imports the back case and the front cover, fits the cover onto
+and where each came from are in part_dimensions_v1.py. The check imports the back case and the front cover, fits the cover onto
 the back case, and reports for every part whether it touches the case or another part and how close it comes. Wires are not
-modelled; connector bodies are. The scene is saved as fit-check-output/playbox-case-v7-parts-fit.blend with previews.
+modelled; connector bodies are. The scene is saved as fit-check-output/playbox-case-v1-parts-fit.blend with previews.
 
 Frames. Back case: x = X - 662.4629, z = Z, h = height above the floor = 406.4236 - Y (the opening is at h = 72).
 Cover: x = X - 1105.2494, z = Z, d = depth from the plate's inner face = Y - 570.0522 (the outside face is at d = -3).
 
-Environment variables: BACK_STL, FRONT_STL, CARD_PLATE_STL (default ../stl/playbox-case-back-v7.stl, playbox-case-front-v7.stl and
-playbox-case-card-plate-v7.stl; the card plate is joined to the cover, as it is screwed to it; CARD_PLATE_STL="" leaves it out),
-DIMS_FILE (default part_dimensions_v7.py next to this script), OUT_DIR (default fit-check-output next to this script), RENDER=0
+Environment variables: BACK_STL, FRONT_STL, CARD_PLATE_STL (default ../stl/playbox-case-back-v1.stl, playbox-case-front-v1.stl and
+playbox-case-card-plate-v1.stl; the card plate is joined to the cover, as it is screwed to it; CARD_PLATE_STL="" leaves it out),
+DIMS_FILE (default part_dimensions_v1.py next to this script), OUT_DIR (default fit-check-output next to this script), RENDER=0
 to skip the previews, PARTS_GLB=path.glb to also write every part (seated, in the SolidCraft back case model's axes, named and
 coloured) as a glTF file with a .json beside it naming each part's group, and PARTS_ONLY=1 to stop after writing it (for
 ../solidcraft/make_assembly.py).
@@ -28,12 +28,12 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 if not bpy.app.background:
-    raise RuntimeError("Run this headless (Blender --background --python check_parts_fit_v7.py): it starts from an empty scene and would replace the one you have open.")
+    raise RuntimeError("Run this headless (Blender --background --python check_parts_fit_v1.py): it starts from an empty scene and would replace the one you have open.")
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
-BACK_STL = os.environ.get("BACK_STL", os.path.join(HERE, "..", "stl", "playbox-case-back-v7.stl"))
-FRONT_STL = os.environ.get("FRONT_STL", os.path.join(HERE, "..", "stl", "playbox-case-front-v7.stl"))
-CARD_PLATE_STL = os.environ.get("CARD_PLATE_STL", os.path.join(HERE, "..", "stl", "playbox-case-card-plate-v7.stl"))
-DIMS_FILE = os.environ.get("DIMS_FILE", os.path.join(HERE, "part_dimensions_v7.py"))
+BACK_STL = os.environ.get("BACK_STL", os.path.join(HERE, "..", "stl", "playbox-case-back-v1.stl"))
+FRONT_STL = os.environ.get("FRONT_STL", os.path.join(HERE, "..", "stl", "playbox-case-front-v1.stl"))
+CARD_PLATE_STL = os.environ.get("CARD_PLATE_STL", os.path.join(HERE, "..", "stl", "playbox-case-card-plate-v1.stl"))
+DIMS_FILE = os.environ.get("DIMS_FILE", os.path.join(HERE, "part_dimensions_v1.py"))
 OUT = os.environ.get("OUT_DIR", os.path.join(HERE, "fit-check-output")) + "/"
 os.makedirs(OUT, exist_ok=True)
 SX0, SY_FLOOR = 662.4629, 406.4236
@@ -394,5 +394,5 @@ if os.environ.get("RENDER", "1") == "1":
     shot("assembly-from-opening", Vector((SX0 + 85, SY_FLOOR - 700, 50)), (0, 1, 0), ortho=200)
     shot("assembly-oblique", mid + Vector((-60, -260, 170)), -Vector((-60, -260, 170)), lens=38)
     shot("assembly-oblique-low", mid + Vector((60, -280, -60)), -Vector((60, -280, -60)), lens=38)
-bpy.ops.wm.save_as_mainfile(filepath=OUT + "playbox-case-v7-parts-fit.blend")
+bpy.ops.wm.save_as_mainfile(filepath=OUT + "playbox-case-v1-parts-fit.blend")
 print("REPORT_JSON " + json.dumps(report))

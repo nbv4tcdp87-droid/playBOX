@@ -44,14 +44,14 @@ Use an I2S amplifier board rather than Bluetooth. I2S keeps the build self-conta
 Recommended parts:
 
 - MAX98357A I2S mono amplifier breakout
-- One 4 ohm full-range speaker: a Visaton FRWS 5 for the v5 case, or a Gikfun 2 inch 4 ohm 3 W speaker for the v7 back case (see the [case README](../hardware/case/DESIGN-NOTES.md#back-case-the-speaker))
+- One 4 ohm full-range speaker: a Visaton FRWS 5 for the v5 case, or a Gikfun 2 inch 4 ohm 3 W speaker for the v1 back case (see the [case README](../hardware/case/DESIGN-NOTES.md#back-case-the-speaker))
 - Small speaker grille or perforated enclosure area
 
 For audiobook voice playback, one internal mono speaker is enough. A stereo I2S amp or bonnet is fine too, but it is not required.
 
 ### Speaker Chamber
 
-Target a sealed chamber of about 0.2 to 0.35 liters net internal volume for the Visaton FRWS 5 - 4 Ohm (the Gikfun 2 inch speaker in the v7 back case sits in the same chamber, and so does the amplifier, behind the speaker's magnet; its five wires come through a 25 x 6 mm slot in the chamber's wall that is sealed with foam once the wiring is in). Bigger is fine if the enclosure allows it; smaller still works for speech, but it will sound thinner and more constrained.
+Target a sealed chamber of about 0.2 to 0.35 liters net internal volume for the Visaton FRWS 5 - 4 Ohm (the Gikfun 2 inch speaker in the v1 back case sits in the same chamber, and so does the amplifier, behind the speaker's magnet; its five wires come through a 25 x 6 mm slot in the chamber's wall that is sealed with foam once the wiring is in). Bigger is fine if the enclosure allows it; smaller still works for speech, but it will sound thinner and more constrained.
 
 Good internal dimensions:
 
@@ -263,12 +263,12 @@ The web interface shows separate status rows for Wi-Fi, Audiobookshelf, Bluetoot
 
 ## Enclosure Notes
 
-- Keep the speaker chamber separate from the Pi where possible (in the v7 case the amplifier is inside the chamber and its wires pass through one small slot in the wall, sealed with foam).
+- Keep the speaker chamber separate from the Pi where possible (in the v1 case the amplifier is inside the chamber and its wires pass through one small slot in the wall, sealed with foam).
 - Leave airflow around the Pi and amplifier.
 - Put the display, speaker grille and wordmark on the front cover.
 - Mount the two rotary encoders on the top panel and label them `SELECT` and `VOLUME`.
 - Keep ports reachable for service, but hide them from everyday use.
-- Add a small service hatch for the microSD card if possible. In the v7 case the Pi sits turned round so that its micro-USB data port and mini-HDMI port face two openings in the top wall (a keyboard and a monitor can be plugged in with the case closed, for troubleshooting), and its microSD card is reached from the front with the cover off.
+- Add a small service hatch for the microSD card if possible. In the v1 case the Pi sits turned round so that its micro-USB data port and mini-HDMI port face two openings in the top wall (a keyboard and a monitor can be plugged in with the case closed, for troubleshooting), and its microSD card is reached from the front with the cover off.
 
 ## Render Reference
 

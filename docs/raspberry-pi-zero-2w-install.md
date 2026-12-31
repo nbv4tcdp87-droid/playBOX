@@ -16,7 +16,7 @@ The software setup is handled by the installer. This guide covers the parts a ne
 - Two KY-040 rotary encoder modules.
 - MAX98357A I2S mono amplifier breakout.
 - 4 ohm speaker.
-- For the battery build, which the v7 case is made for: the PowerBoost 1000C charger, a 2500 mAh LiPo, one small diode and an on/off button (a DMWD 12 mm latching push button); see [battery.md](battery.md) and "Power Switch" below.
+- For the battery build, which the v1 case is made for: the PowerBoost 1000C charger, a 2500 mAh LiPo, one small diode and an on/off button (a DMWD 12 mm latching push button); see [battery.md](battery.md) and "Power Switch" below.
 - Optional, for NFC cards: a PN532 NFC reader and NTAG cards or stickers (see [NFC cards](nfc-cards.md)).
 - Optional, for troubleshooting: a micro-USB OTG adapter (a micro-USB plug with a USB-A socket, for a keyboard) and a mini-HDMI to HDMI cable (for a monitor or TV). Both plug into the Pi through two openings in the top of the case; see "Plug A Monitor And Keyboard Into The Pi" below.
 - Cross-connect wires or soldered wiring, plus an enclosure. The build uses [Amazon ASIN B01EV70C78](https://www.amazon.com/dp/B01EV70C78?th=1) for component wiring.
@@ -149,7 +149,7 @@ Power the Pi off before wiring. Disconnect power, then wire the parts.
 
 All `GPIO` numbers below use Raspberry Pi BCM numbering. The separate `Physical Pin` column identifies the numbered position on the 40-pin header. Do not confuse the two numbering systems.
 
-The whole build on one page (the battery build in the v7 case; the notes on it say what changes without the battery). The tables below are the reference, and the diagram is drawn from them:
+The whole build on one page (the battery build in the v1 case; the notes on it say what changes without the battery). The tables below are the reference, and the diagram is drawn from them:
 
 ![Wiring diagram: every part's pins to the Pi's 40-pin header, the 3.3 V and ground rails, and the power path from the USB-C port through the PowerBoost](assets/wiring-diagram.svg)
 
@@ -257,7 +257,7 @@ The default software leaves `SD` / `SD_MODE` alone. That lets the breakout's own
 
 The MAX98357A speaker output is differential. Connect the speaker only between the amplifier's `+` and `-` speaker terminals; do not connect either speaker terminal to Raspberry Pi ground. Keep the speaker pair short and, if practical, twisted together and routed away from the display and encoder wiring.
 
-In the v7 case the amp sits inside the speaker chamber, behind the speaker's magnet, and its five wires reach the Pi through a slot in the wall between the chamber and the Pi (see the [case notes](../hardware/case/DESIGN-NOTES.md#back-case-the-amplifier-and-the-divider-slot)). Ten-centimetre female-to-female jumper wires are long enough. Seen from the front, the five wires cross one another, because the Pi's pin order is almost the reverse of the amp's pad order, so twist or tape them into one bundle where they pass the slot. The plugs stand 5.4 mm clear of the speaker's magnet; if one still will not seat, solder that wire straight to the amp's pad. The amp goes in before the speaker: connect its speaker wires to the terminal block first (there is only about 13 mm of room between the terminal block and the magnet once the speaker is in), and pass the five jumpers through the slot before the Pi is put in.
+In the v1 case the amp sits inside the speaker chamber, behind the speaker's magnet, and its five wires reach the Pi through a slot in the wall between the chamber and the Pi (see the [case notes](../hardware/case/DESIGN-NOTES.md#back-case-the-amplifier-and-the-divider-slot)). Ten-centimetre female-to-female jumper wires are long enough. Seen from the front, the five wires cross one another, because the Pi's pin order is almost the reverse of the amp's pad order, so twist or tape them into one bundle where they pass the slot. The plugs stand 5.4 mm clear of the speaker's magnet; if one still will not seat, solder that wire straight to the amp's pad. The amp goes in before the speaker: connect its speaker wires to the terminal block first (there is only about 13 mm of room between the terminal block and the magnet once the speaker is in), and pass the five jumpers through the slot before the Pi is put in.
 
 ### USB-C Power Port
 

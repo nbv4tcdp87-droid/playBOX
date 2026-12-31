@@ -1,4 +1,4 @@
-"""Make the v7 STLs from the SolidCraft models: one set in the repo's coordinates (the ones the Blender checks use) and one
+"""Make the v1 STLs from the SolidCraft models: one set in the repo's coordinates (the ones the Blender checks use) and one
 laid flat for printing.
 
 From the repo's top folder:
@@ -6,14 +6,14 @@ From the repo's top folder:
     python3 hardware/case/solidcraft/make_stls.py [--out-dir DIR] [--print-dir DIR] [--chord MM] [--param NAME=EXPR]...
 
 Writes three files to DIR (default hardware/case/stl), each part where it sits in the assembled player:
-  playbox-case-front-v7.stl            the front cover
-  playbox-case-card-plate-v7.stl       the card plate, which holds the NFC card against the cover's front (its own print)
-  playbox-case-back-v7.stl             the back case
+  playbox-case-front-v1.stl            the front cover
+  playbox-case-card-plate-v1.stl       the card plate, which holds the NFC card against the cover's front (its own print)
+  playbox-case-back-v1.stl             the back case
 and three to the print folder (default hardware/case/print), each turned to the way it prints and standing on z = 0,
 centred on the origin, for a slicer:
-  playbox-v7-back-case.stl             back wall down
-  playbox-v7-front-cover.stl           outside face down
-  playbox-v7-card-plate.stl            front face down (its two pins up)
+  playbox-v1-back-case.stl             back wall down
+  playbox-v1-front-cover.stl           outside face down
+  playbox-v1-card-plate.stl            front face down (its two pins up)
 
 --chord is how far a facet may sit from a curved face, in mm (default 0.02: a 3 mm hole gets 20 sides, as in v5's mesh).
 --param sets a parameter of whichever model has it (card_w is the cover's, bat_len the back case's); a name neither model
@@ -32,7 +32,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FRONT, BACK = os.path.join(HERE, "playbox-case-front-v7.json"), os.path.join(HERE, "playbox-case-back-v7.json")
+FRONT, BACK = os.path.join(HERE, "playbox-case-front-v1.json"), os.path.join(HERE, "playbox-case-back-v1.json")
 SHIFT = {"front": (1105.2494, 570.0522, 0.0), "back": (662.4629, 406.4236, 0.0)}   # each model's frame -> the repo's coordinates
 VERSION = "0.53.0"
 
@@ -156,16 +156,16 @@ with tempfile.TemporaryDirectory() as tmp:
     run(["solidcraft-cli", "run", "-", "--quiet"] + params["front"], stdin=json.dumps(front))
     run(["solidcraft-cli", "run", BACK, "--out", raw["back"], "--chord", repr(args.chord), "--quiet"] + params["back"])
 
-    jobs = (("front", "front", "playbox-case-front-v7.stl", "playbox-v7-front-cover.stl", "front cover"),
-            ("plate", "front", "playbox-case-card-plate-v7.stl", "playbox-v7-card-plate.stl", "card plate"),
-            ("back", "back", "playbox-case-back-v7.stl", "playbox-v7-back-case.stl", "back case"))
+    jobs = (("front", "front", "playbox-case-front-v1.stl", "playbox-v1-front-cover.stl", "front cover"),
+            ("plate", "front", "playbox-case-card-plate-v1.stl", "playbox-v1-card-plate.stl", "card plate"),
+            ("back", "back", "playbox-case-back-v1.stl", "playbox-v1-back-case.stl", "back case"))
     for key, frame, name, print_name, what in jobs:
         n, vol = check(raw[key], 1)
         dst = os.path.join(args.out_dir, name)
-        place(raw[key], dst, frame, "playBOX case v7 %s, SolidCraft %s, chord %g mm" % (what, VERSION, args.chord))
+        place(raw[key], dst, frame, "playBOX case v1 %s, SolidCraft %s, chord %g mm" % (what, VERSION, args.chord))
         print("%-38s %7d triangles  %10.3f mm3  md5 %s" % (name, n, vol, hashlib.md5(open(dst, "rb").read()).hexdigest()))
         pdst = os.path.join(args.print_dir, print_name)
-        size = lay_flat(raw[key], pdst, frame, "playBOX case v7 %s, laid flat for printing, SolidCraft %s" % (what, VERSION))
+        size = lay_flat(raw[key], pdst, frame, "playBOX case v1 %s, laid flat for printing, SolidCraft %s" % (what, VERSION))
         pn, pvol = check(pdst, 1)
         print("%-38s %7d triangles  %10.3f mm3  %.1f x %.1f x %.1f mm  md5 %s" % (print_name, pn, pvol, *size, hashlib.md5(open(pdst, "rb").read()).hexdigest()))
 if args.param:
