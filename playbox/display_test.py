@@ -22,7 +22,7 @@ def run_epaper_test(args: argparse.Namespace) -> None:
     frames = [
         ("full refresh: the screen flashes", TwoLineFrame("e-paper test", "Waveshare 2.13 inch V4")),
         ("partial refresh", WifiSetupFrame(SETUP_HOTSPOT_SSID, SETUP_HOTSPOT_URL)),
-        ("partial refresh", HomeFrame("Matilda", "Roald Dahl")),
+        ("partial refresh", HomeFrame("The Hobbit", "J.R.R. Tolkien")),
         ("partial refresh", VolumeFrame(40)),
         ("partial refresh", TwoLineFrame("Pins", "DC24 RST25 BUSY23 CS8")),
     ]

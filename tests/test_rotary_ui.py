@@ -34,12 +34,12 @@ from playbox.rotary_ui import (
 
 BOOKS = [
     Book("book-1", "The Wild Robot", "Peter Brown", 1000, ""),
-    Book("book-2", "Matilda", "Roald Dahl", 1000, ""),
+    Book("book-2", "Miracles", "C. S. Lewis", 1000, ""),
 ]
 
 BOOKS_WITH_HISTORY = [
     Book("book-1", "The Wild Robot", "Peter Brown", 1000, "", current_time=120, progress=0.12),
-    Book("book-2", "Matilda", "Roald Dahl", 1000, ""),
+    Book("book-2", "Miracles", "C. S. Lewis", 1000, ""),
 ]
 
 
@@ -69,7 +69,7 @@ def make_long_title_session() -> PlaybackSession:
 
 def make_short_title_session() -> PlaybackSession:
     session = make_session()
-    session.title = "Matilda"
+    session.title = "Miracles"
     return session
 
 
@@ -91,8 +91,8 @@ class ApplianceMenuTest(unittest.TestCase):
 
         frame = menu.render()
         self.assertIsInstance(frame, HomeFrame)
-        self.assertEqual(frame.top, "Matilda")
-        self.assertEqual(frame.bottom, "By Roald Dahl")
+        self.assertEqual(frame.top, "Miracles")
+        self.assertEqual(frame.bottom, "By C. S. Lewis")
 
     def test_spoken_selection_debounces_books_and_names_selected_controls(self) -> None:
         menu = ApplianceMenu(BOOKS_WITH_HISTORY)
@@ -194,7 +194,7 @@ class ApplianceMenuTest(unittest.TestCase):
 
         menu.rotate_nav(1)
 
-        self.assertEqual(menu.render().section_letter, "D")
+        self.assertEqual(menu.render().section_letter, "L")
 
     def test_title_click_without_history_opens_home_start_choice(self) -> None:
         menu = ApplianceMenu(BOOKS)
@@ -752,7 +752,7 @@ class ApplianceMenuTest(unittest.TestCase):
         self.assertEqual(title_section_letter("The A Team"), "T")
         self.assertEqual(title_section_letter("Theodore Boone"), "T")
         self.assertEqual(title_section_letter("Anansi Boys"), "A")
-        self.assertEqual(title_section_letter("...Matilda"), "M")
+        self.assertEqual(title_section_letter("...Miracles"), "M")
         self.assertEqual(title_section_letter("1984"), "#")
 
     def test_title_sort_text_ignores_leading_articles(self) -> None:
@@ -766,7 +766,7 @@ class ApplianceMenuTest(unittest.TestCase):
         self.assertEqual(author_sort_text("J.R.R. Tolkien"), "tolkien j.r.r.")
         self.assertEqual(author_sort_text("Mary Pope Osborne"), "osborne mary pope")
         self.assertEqual(author_sort_text("Neil Gaiman & Terry Pratchett"), "gaiman neil")
-        self.assertEqual(author_sort_text("Dahl, Roald"), "dahl")
+        self.assertEqual(author_sort_text("Lewis, C. S."), "lewis")
         self.assertEqual(author_sort_text(""), "")
         self.assertEqual(author_section_letter("Madeleine L'Engle"), "L")
 

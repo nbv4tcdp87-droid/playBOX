@@ -370,11 +370,11 @@ class OledServiceTest(unittest.TestCase):
         books = sorted_books_for_menu(
             [
                 Book(id="book-2", title="Book Two", author="Author", duration=1, cover_url="", series_name="Zebra Tales"),
-                Book(id="book-1", title="Matilda", author="Roald Dahl", duration=1, cover_url=""),
+                Book(id="book-1", title="Miracles", author="C. S. Lewis", duration=1, cover_url=""),
             ]
         )
 
-        self.assertEqual([book.display_title for book in books], ["Matilda", "Zebra Tales: Book Two"])
+        self.assertEqual([book.display_title for book in books], ["Miracles", "Zebra Tales: Book Two"])
 
     def test_sorted_books_for_menu_puts_numbers_in_number_order(self) -> None:
         titles = ["Books 25-32", "Books 17-24", "Books 9-16", "Books 1-8", "Books", "1001 Nights", "101 Dalmatians"]
@@ -392,7 +392,7 @@ class OledServiceTest(unittest.TestCase):
         books = sorted_books_for_menu(
             [
                 Book(id="book-1", title="The Hobbit", author="J.R.R. Tolkien", duration=1, cover_url=""),
-                Book(id="book-2", title="Matilda", author="Roald Dahl", duration=1, cover_url=""),
+                Book(id="book-2", title="Miracles", author="C. S. Lewis", duration=1, cover_url=""),
                 Book(id="book-3", title="A Bear Called Paddington", author="Michael Bond", duration=1, cover_url=""),
                 Book(id="book-4", title="Mystery Book", author="", duration=1, cover_url=""),
             ],
@@ -401,7 +401,7 @@ class OledServiceTest(unittest.TestCase):
 
         self.assertEqual(
             [book.title for book in books],
-            ["A Bear Called Paddington", "Matilda", "The Hobbit", "Mystery Book"],
+            ["A Bear Called Paddington", "Miracles", "The Hobbit", "Mystery Book"],
         )
 
     def test_book_load_result_turns_audiobookshelf_error_into_display_frame(self) -> None:
@@ -549,7 +549,7 @@ class OledServiceTest(unittest.TestCase):
         menu = ApplianceMenu(
             [
                 Book("book-1", "The Hobbit", "J.R.R. Tolkien", 300, ""),
-                Book("book-2", "Matilda", "Roald Dahl", 300, ""),
+                Book("book-2", "Miracles", "C. S. Lewis", 300, ""),
             ]
         )
         session = make_playback_session()
@@ -576,7 +576,7 @@ class OledServiceTest(unittest.TestCase):
 
         self.assertTrue(changed)
         self.assertFalse(refresh_library)
-        self.assertEqual([book.title for book in menu.books], ["Matilda", "The Hobbit"])
+        self.assertEqual([book.title for book in menu.books], ["Miracles", "The Hobbit"])
         self.assertEqual(menu.library_sort_mode, LIBRARY_SORT_AUTHOR)
         self.assertTrue(playback.is_playing)
         self.assertEqual(playback.pause_calls, 0)
@@ -831,7 +831,7 @@ class OledServiceTest(unittest.TestCase):
         self.assertTrue(muted)
 
     def test_mute_indicator_is_added_to_non_volume_frames_only(self) -> None:
-        home = frame_with_mute_indicator(HomeFrame("Matilda", "Roald Dahl"), muted=True)
+        home = frame_with_mute_indicator(HomeFrame("Miracles", "C. S. Lewis"), muted=True)
         volume_frame = VolumeFrame(50, muted=True)
         volume = frame_with_mute_indicator(volume_frame, muted=True)
 
@@ -840,7 +840,7 @@ class OledServiceTest(unittest.TestCase):
         self.assertIs(volume, volume_frame)
 
     def test_status_indicator_adds_bluetooth_connection_to_frames(self) -> None:
-        frame = frame_with_status_indicators(HomeFrame("Matilda", "Roald Dahl"), muted=False, bluetooth_connected=True)
+        frame = frame_with_status_indicators(HomeFrame("Miracles", "C. S. Lewis"), muted=False, bluetooth_connected=True)
 
         self.assertIsInstance(frame, HomeFrame)
         self.assertTrue(frame.bluetooth_connected)
@@ -1053,7 +1053,7 @@ class OledServiceTest(unittest.TestCase):
         menu = ApplianceMenu(
             [
                 Book(id="book-1", title="The Hobbit", author="J.R.R. Tolkien", duration=1, cover_url=""),
-                Book(id="book-2", title="Matilda", author="Roald Dahl", duration=1, cover_url=""),
+                Book(id="book-2", title="Miracles", author="C. S. Lewis", duration=1, cover_url=""),
             ]
         )
 
@@ -1069,8 +1069,8 @@ class OledServiceTest(unittest.TestCase):
         self.assertEqual(commands, [])
         self.assertFalse(pause_playback)
         self.assertFalse(resume_playback)
-        self.assertEqual(menu.render().top, "Matilda")
-        self.assertEqual(spoken[0].text, "Matilda")
+        self.assertEqual(menu.render().top, "Miracles")
+        self.assertEqual(spoken[0].text, "Miracles")
         self.assertGreater(spoken[0].delay_seconds, 0)
 
     def test_nav_click_opens_resume_choice_when_book_has_history(self) -> None:

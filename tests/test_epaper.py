@@ -280,9 +280,9 @@ class LookTest(unittest.TestCase):
         self.assertEqual(epaper_look(first, self.icons), epaper_look(later, self.icons))
 
     def test_the_jump_letters_fade_is_not_a_change_but_its_appearance_is(self) -> None:
-        shown = HomeFrame("Matilda", "Roald Dahl", section_letter="M", section_letter_fill=255)
-        fading = HomeFrame("Matilda", "Roald Dahl", section_letter="M", section_letter_fill=90)
-        gone = HomeFrame("Matilda", "Roald Dahl")
+        shown = HomeFrame("Miracles", "C. S. Lewis", section_letter="M", section_letter_fill=255)
+        fading = HomeFrame("Miracles", "C. S. Lewis", section_letter="M", section_letter_fill=90)
+        gone = HomeFrame("Miracles", "C. S. Lewis")
         self.assertEqual(epaper_look(shown, self.icons), epaper_look(fading, self.icons))
         self.assertNotEqual(epaper_look(shown, self.icons).active, epaper_look(gone, self.icons).active)
 
@@ -316,7 +316,7 @@ class LookTest(unittest.TestCase):
         self.assertNotEqual(epaper_look(clock_a, self.icons).passive, epaper_look(clock_b, self.icons).passive)
 
     def test_battery_level_is_a_quiet_change_in_steps_of_ten(self) -> None:
-        frame = HomeFrame("Matilda", "Roald Dahl")
+        frame = HomeFrame("Miracles", "C. S. Lewis")
         look_62 = epaper_look(frame, StatusIcons(battery_visible=True, battery_percent=62))
         look_67 = epaper_look(frame, StatusIcons(battery_visible=True, battery_percent=67))
         look_58 = epaper_look(frame, StatusIcons(battery_visible=True, battery_percent=58))
@@ -655,7 +655,7 @@ class ChapterTextTest(unittest.TestCase):
 
     def test_a_number_the_label_already_says_is_taken_off_the_title(self) -> None:
         cases = {
-            ("Chapter 7: The Mirror of Erised", 7): "The Mirror of Erised",
+            ("Chapter 7: A Day with the Beavers", 7): "A Day with the Beavers",
             ("Chapter 07 - The Mirror", 7): "The Mirror",
             ("07 - The Mirror", 7): "The Mirror",
             ("07_The_Mirror", 7): "The_Mirror",
@@ -695,7 +695,7 @@ class HomeTextTest(unittest.TestCase):
             "Magic Tree House Collection: Books 25-32",
             "Magic Tree House: Magic Tree House Collection: Books 25-32",
             "The Lion, the Witch and the Wardrobe: A Story from the Chronicles of Narnia",
-            "Harry Potter and the Chamber of Secrets",
+            "The Lord of the Rings: The Two Towers",
         ):
             for height in (self.FULL, self.WITH_SERIES):
                 with self.subTest(title=title, height=height):
@@ -703,15 +703,15 @@ class HomeTextTest(unittest.TestCase):
                     self.assertEqual(" ".join(lines), title)
 
     def test_the_author_is_written_after_the_title_when_there_is_room(self) -> None:
-        font, lines, author_font, author = self.text("Matilda", "By Roald Dahl")
-        self.assertEqual((lines, author), (["Matilda"], ["By Roald Dahl"]))
+        font, lines, author_font, author = self.text("Miracles", "By C. S. Lewis")
+        self.assertEqual((lines, author), (["Miracles"], ["By C. S. Lewis"]))
         font, lines, author_font, author = self.text("Magic Tree House: Magic Tree House Collection: Books 25-32", "By Mary Pope Osborne", self.WITH_SERIES)
         self.assertEqual(" ".join(author), "By Mary Pope Osborne")
         used = len(lines) * self.display.line_height(font) + len(author) * self.display.line_height(author_font)
         self.assertLessEqual(used, self.WITH_SERIES)
 
     def test_a_title_stays_large_when_it_is_short(self) -> None:
-        font, _lines, _author_font, _author = self.text("Matilda", "By Roald Dahl")
+        font, _lines, _author_font, _author = self.text("Miracles", "By C. S. Lewis")
         self.assertIs(font, self.display.font(epaper.HOME_TITLE_SIZES[0]))
 
     def test_only_as_much_of_a_long_author_as_is_left_is_written(self) -> None:
@@ -850,7 +850,7 @@ class PlayingCoverTest(unittest.TestCase):
                 self.assertTrue(all(3 <= x < PANEL_WIDTH - 3 and 1 <= y < PANEL_HEIGHT - 3 for x, y in black))
 
     def test_the_label_is_drawn_even_without_a_cover(self) -> None:
-        plain = PlayingFrame("The Mirror of Erised", "-1:00:00", self.ACTIONS, 2)
+        plain = PlayingFrame("A Day with the Beavers", "-1:00:00", self.ACTIONS, 2)
         counted = replace(plain, chapter_number=7, chapter_total=17)
         self.assertNotEqual(self.draw(plain).tobytes(), self.draw(counted).tobytes())
         self.assertEqual(self.draw(plain).tobytes(), self.draw(replace(plain, chapter_number=1, chapter_total=1)).tobytes())  # one chapter: no label
@@ -886,7 +886,7 @@ class PlayingCoverTest(unittest.TestCase):
 
     def test_a_word_is_not_split_in_the_middle_while_a_smaller_size_would_keep_it_whole(self) -> None:
         width = PANEL_WIDTH - epaper.PLAYING_RIGHT_MARGIN - epaper.BUTTON_COLUMN_WIDTH - 6 - (self.display.margin + 88 + 2 + 8)
-        for text in ("The Gruffalo", "The Vanishing Glass", "Elephants Everywhere"):
+        for text in ("The Gruffalo", "Digory and His Uncle", "Elephants Everywhere"):
             with self.subTest(text=text):
                 _font, lines = self.display.fit_block(text, (24, 21, 18, 16, 14, 12), width, 90, 5, keep_words=True)
                 self.assertEqual(" ".join(lines).split(), text.split())
@@ -906,7 +906,7 @@ class PlayingCoverTest(unittest.TestCase):
         plain = self.draw(replace(frame, muted=False, bluetooth_connected=False))
         self.assertGreater(self.black_pixels(picture, (170, 0, PANEL_WIDTH, 18)), self.black_pixels(plain, (170, 0, PANEL_WIDTH, 18)))
         with patch("builtins.print"):
-            home = threshold_picture(self.display.render_frame(HomeFrame("Matilda", "Roald Dahl", muted=True), StatusIcons()))
+            home = threshold_picture(self.display.render_frame(HomeFrame("Miracles", "C. S. Lewis", muted=True), StatusIcons()))
         self.assertGreater(self.black_pixels(home, (0, 0, 40, 20)), 20)  # the other screens keep them at the top left
 
     def test_a_new_cover_or_chapter_redraws_the_screen_but_the_time_does_not(self) -> None:
@@ -960,10 +960,10 @@ class PlayingBookTitleTest(unittest.TestCase):
             return self.display.book_and_chapter_blocks(book, title, width, rows)
 
     def test_a_short_name_and_a_short_chapter_are_both_written_whole(self) -> None:
-        _book_font, book, _font, chapter = self.blocks("Matilda", "The Vanishing Glass")
+        _book_font, book, _font, chapter = self.blocks("Miracles", "Digory and His Uncle")
 
-        self.assertEqual(book, ["Matilda"])
-        self.assertEqual(" ".join(chapter), "The Vanishing Glass")
+        self.assertEqual(book, ["Miracles"])
+        self.assertEqual(" ".join(chapter), "Digory and His Uncle")
 
     def first_ink_row(self, picture) -> int:
         """The highest row with ink in the text column (the cover is to its left and the buttons to its right)."""
@@ -973,8 +973,8 @@ class PlayingBookTitleTest(unittest.TestCase):
         return PANEL_HEIGHT
 
     def test_the_name_is_written_above_the_chapter(self) -> None:
-        without = self.draw(self.frame("Chapter 2: The Vanishing Glass", ""))
-        with_name = self.draw(self.frame("Chapter 2: The Vanishing Glass", "Matilda"))
+        without = self.draw(self.frame("Chapter 2: Digory and His Uncle", ""))
+        with_name = self.draw(self.frame("Chapter 2: Digory and His Uncle", "Miracles"))
 
         self.assertLess(self.first_ink_row(with_name), self.first_ink_row(without))  # the text now starts higher up
         self.assertGreater(self.ink(with_name, (self.TEXT_LEFT, 0, self.TEXT_RIGHT, PANEL_HEIGHT)), self.ink(without, (self.TEXT_LEFT, 0, self.TEXT_RIGHT, PANEL_HEIGHT)))
@@ -992,14 +992,14 @@ class PlayingBookTitleTest(unittest.TestCase):
         self.assertEqual(list(plain.getdata()), list(named.getdata()))
 
     def test_a_chapter_that_says_the_books_name_is_not_written_twice(self) -> None:
-        once = self.draw(self.frame("Matilda", ""))
-        twice = self.draw(self.frame("Matilda", "Matilda"))
+        once = self.draw(self.frame("Miracles", ""))
+        twice = self.draw(self.frame("Miracles", "Miracles"))
 
         self.assertEqual(list(once.getdata()), list(twice.getdata()))
 
     def test_a_long_name_is_cut_at_a_word_with_three_dots_not_in_the_middle_of_one(self) -> None:
-        book = "Harry Potter and the Chamber of Secrets and Other Very Long Stories"
-        _font, lines, _chapter_font, chapter = self.blocks(book, "The Boy Who Lived Under the Stairs for Many Years")
+        book = "The Lord of the Rings and the Two Towers and Other Very Long Stories"
+        _font, lines, _chapter_font, chapter = self.blocks(book, "The Hobbit Who Lived Under the Hill for Many Years")
 
         self.assertTrue(lines[-1].endswith("..."))
         kept = " ".join(lines)[: -3].split()
@@ -1008,8 +1008,8 @@ class PlayingBookTitleTest(unittest.TestCase):
 
     def test_the_chapter_gives_way_after_the_name_has_been_cut_down_not_before(self) -> None:
         # The name takes the room it needs while the whole chapter title still fits next to it.
-        font, lines, chapter_font, chapter = self.blocks("The Hobbit", "The Mirror of Erised")
-        self.assertEqual((" ".join(lines), " ".join(chapter)), ("The Hobbit", "The Mirror of Erised"))
+        font, lines, chapter_font, chapter = self.blocks("The Hobbit", "Riddles in the Dark")
+        self.assertEqual((" ".join(lines), " ".join(chapter)), ("The Hobbit", "Riddles in the Dark"))
         # With a chapter title of nine words the name is the one that is cut.
         title = "In Which Piglet Meets a Heffalump and Nothing Is Quite Right"
         font, lines, chapter_font, chapter = self.blocks("Winnie the Pooh and the Honey Tree Adventures", title, rows=69)
@@ -1035,17 +1035,17 @@ class PlayingBookTitleTest(unittest.TestCase):
     def test_a_new_book_name_is_a_change_the_panel_must_draw(self) -> None:
         icons = StatusIcons()
         a = epaper_look(self.frame("Chapter 2: Tea", "Frog and Toad"), icons)
-        b = epaper_look(self.frame("Chapter 2: Tea", "Matilda"), icons)
+        b = epaper_look(self.frame("Chapter 2: Tea", "Miracles"), icons)
 
         self.assertNotEqual(a.active, b.active)
 
     def test_nothing_is_drawn_outside_the_text_column_or_over_the_buttons(self) -> None:
         column_left = PANEL_WIDTH - epaper.PLAYING_RIGHT_MARGIN - epaper.BUTTON_COLUMN_WIDTH
         cases = [
-            ("Chapter 7: The Mirror of Erised", "Harry Potter and the Sorcerer's Stone", {}),
+            ("Chapter 7: A Day with the Beavers", "The Lion, the Witch and the Wardrobe", {}),
             ("Chapter 12: In Which Piglet Meets a Heffalump and Nothing Is Quite the Same Again", "Winnie-the-Pooh: The Complete Collection of Stories", {"muted": True, "bluetooth_connected": True}),
             ("Chapter 3", "The Hobbit, or There and Back Again", {}),
-            ("Chapter 7: The Boy Who Lived Under the Stairs and Other Strange Happenings", "Harry Potter and the Chamber of Secrets", {"bluetooth_connected": True}),
+            ("Chapter 7: The Hobbit Who Lived Under the Hill and Other Strange Happenings", "The Lord of the Rings: The Two Towers", {"bluetooth_connected": True}),
             ("Chapter 2: Tea", "Frog and Toad", {}),
             ("Chapter 1", "Supercalifragilisticexpialidocious Adventures", {}),
         ]

@@ -161,10 +161,10 @@ class ApiMetadataTest(unittest.TestCase):
 
     def test_primary_series_reads_legacy_series_name(self) -> None:
         series = primary_series_from_metadata(
-            {"seriesName": "Harry Potter (Full-Cast Editions) #5"}
+            {"seriesName": "The Chronicles of Narnia (Full-Cast Editions) #5"}
         )
 
-        self.assertEqual(series, ("Harry Potter (Full-Cast Editions)", "5"))
+        self.assertEqual(series, ("The Chronicles of Narnia (Full-Cast Editions)", "5"))
 
     def test_normalized_series_sequence_rejects_non_numeric_values(self) -> None:
         self.assertEqual(normalized_series_sequence("Book One"), "")
@@ -207,8 +207,8 @@ class ApiMetadataTest(unittest.TestCase):
                 "media": {
                     "duration": 100,
                     "metadata": {
-                        "title": f"Harry Potter {sequence}",
-                        "seriesName": f"Harry Potter #{sequence}",
+                        "title": f"Narnia {sequence}",
+                        "seriesName": f"Narnia #{sequence}",
                     },
                 },
             }
@@ -288,17 +288,17 @@ class ApiMetadataTest(unittest.TestCase):
     def test_author_from_metadata_ignores_narrator_field(self) -> None:
         author = author_from_metadata(
             {
-                "authorName": "Roald Dahl",
-                "narratorName": "Kate Winslet",
+                "authorName": "C. S. Lewis",
+                "narratorName": "Kenneth Branagh",
             }
         )
 
-        self.assertEqual(author, "Roald Dahl")
+        self.assertEqual(author, "C. S. Lewis")
 
     def test_clean_author_strips_narrated_by_suffix(self) -> None:
-        self.assertEqual(clean_author("Roald Dahl narrated by Kate Winslet"), "Roald Dahl")
-        self.assertEqual(clean_author("Roald Dahl - Narrator: Kate Winslet"), "Roald Dahl")
-        self.assertEqual(clean_author("Roald Dahl / read by Kate Winslet"), "Roald Dahl")
+        self.assertEqual(clean_author("C. S. Lewis narrated by Kenneth Branagh"), "C. S. Lewis")
+        self.assertEqual(clean_author("C. S. Lewis - Narrator: Kenneth Branagh"), "C. S. Lewis")
+        self.assertEqual(clean_author("C. S. Lewis / read by Kenneth Branagh"), "C. S. Lewis")
 
     def test_author_from_metadata_falls_back_to_author(self) -> None:
         self.assertEqual(author_from_metadata({"author": "Beverly Cleary"}), "Beverly Cleary")
@@ -307,26 +307,26 @@ class ApiMetadataTest(unittest.TestCase):
         author = author_from_metadata(
             {
                 "authors": [
-                    "Narrated By: Kate Winslet",
-                    "Written By: Roald Dahl",
+                    "Narrated By: Kenneth Branagh",
+                    "Written By: C. S. Lewis",
                 ],
-                "authorName": "Kate Winslet",
+                "authorName": "Kenneth Branagh",
             }
         )
 
-        self.assertEqual(author, "Roald Dahl")
+        self.assertEqual(author, "C. S. Lewis")
 
     def test_author_from_metadata_prefers_written_by_author_object(self) -> None:
         author = author_from_metadata(
             {
                 "authors": [
-                    {"role": "Narrated By", "name": "Kate Winslet"},
-                    {"role": "Written By", "name": "Roald Dahl"},
+                    {"role": "Narrated By", "name": "Kenneth Branagh"},
+                    {"role": "Written By", "name": "C. S. Lewis"},
                 ],
             }
         )
 
-        self.assertEqual(author, "Roald Dahl")
+        self.assertEqual(author, "C. S. Lewis")
 
 
 if __name__ == "__main__":
