@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -9,10 +10,11 @@ from dataclasses import dataclass, replace
 from typing import Callable, Sequence
 
 
-# A search is made of rounds, each one `bluetoothctl scan` for one kind of radio. A plain `scan on` is no good for headphones:
-# the Pi's chip can not look for both kinds at once, so Linux listens for low-energy devices for the first 5.1 seconds and only
-# then asks for classic ones, for 5.1 seconds, and then rests for 5. A classic device that is slow to answer is missed. (A pair of
-# Sony MDR-ZX770BN at -42 dBm answered only in the second full-length classic search.)
+# A search is made of rounds, each one a run of bluetoothctl that looks for one kind of device. A plain `scan on` is no good for
+# headphones: the Pi's chip can not look for both kinds at once, so Linux listens for low-energy devices for the first 5.1 seconds
+# and only then asks for classic ones, for 5.1 seconds, and then rests for 5. A classic device that is slow to answer is missed.
+# `bluetoothctl scan bredr` is no better: BlueZ 5.66 (Raspberry Pi OS Bookworm) forgets to pass the `bredr` on, and what the radio
+# does is a plain `scan on` (seen in a recording of it). Setting `scan.transport` first does work; see `scan_commands`.
 TRANSPORT_ANY = "on"
 TRANSPORT_CLASSIC = "bredr"
 TRANSPORT_LOW_ENERGY = "le"
@@ -28,6 +30,9 @@ CONTROLLER_ROUNDS = (LOW_ENERGY_ROUND, CLASSIC_ROUND)
 # the first one to answer may be a neighbour's.
 DEFAULT_PAIR_SCAN_SECONDS = 65
 MIN_ROUNDS = 2
+# Calling a device by its address takes the Pi 5 seconds to give up on; the rest is for asking what it can do, and for pairing.
+CLASSIC_CALL_SECONDS = 12.0
+AUDIO_SINK_UUID = "0000110b-0000-1000-8000-00805f9b34fb"
 SCAN_POLL_SECONDS = 0.25
 AUDIO_UUID_MARKERS = (
     "icon: audio-",
@@ -74,7 +79,8 @@ DEVICE_LINE_PATTERN = re.compile(
 DEVICE_NAME_CHANGE_PATTERN = re.compile(
     r"(?:\[[^\]]+\]\s+)?Device\s+([0-9A-Fa-f:]{17})\s+(Name|Alias):\s+(.+)$"
 )
-ANSI_PATTERN = re.compile(r"\x1b\[[0-9;]*m")
+# Colours, and the \x01 and \x02 that bluetoothctl puts around each of them.
+ANSI_PATTERN = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x01\x02]")
 MAC_ADDRESS_PATTERN = re.compile(r"^[0-9A-Fa-f:]{17}$")
 INFO_NAME_PATTERN = re.compile(r"^\s*(Alias|Name):\s+(.+)$")
 DEVICE_PROPERTY_PREFIXES = (
@@ -173,6 +179,26 @@ def run_bluetoothctl_with_agent(args: Sequence[str], timeout: float = 30.0) -> C
         completed.returncode,
         combine_output(completed.stdout, completed.stderr),
     )
+
+
+def connect_over_classic(address: str, timeout: float = CLASSIC_CALL_SECONDS) -> CommandResult:
+    """Connect to a speaker's or headphones' sound over classic Bluetooth, without it having to answer a search first.
+
+    `bluetoothctl connect` and `pair` take the radio BlueZ heard the device on last, and that may be low energy, where there
+    is no sound. BlueZ's ConnectProfile, which bluetoothctl 5.66 has no command for, always goes over classic Bluetooth. It
+    pairs on the way when the device asks for that.
+    """
+    device = "/org/bluez/hci0/dev_" + address.upper().replace(":", "_")
+    command = ["busctl", f"--timeout={int(timeout)}", "call", "org.bluez", device, "org.bluez.Device1", "ConnectProfile", "s", AUDIO_SINK_UUID]
+    try:
+        done = subprocess.run(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=timeout + 2
+        )
+    except FileNotFoundError:
+        return CommandResult(127, "busctl is not installed")
+    except subprocess.TimeoutExpired:
+        return CommandResult(124, "busctl timed out")
+    return CommandResult(done.returncode, done.stdout.strip())
 
 
 def combine_output(stdout: str | bytes | None, stderr: str | bytes | None) -> str:
@@ -538,8 +564,11 @@ def scan_for_devices(
     runner: BluetoothctlRunner = run_bluetoothctl,
     transport: str = TRANSPORT_ANY,
     stop: threading.Event | None = None,
+    heard: Callable[[str], None] | None = None,
 ) -> list[BluetoothDevice]:
-    scan_output = run_timed_scan(scan_seconds, transport, stop)
+    scan_output = run_timed_scan(scan_seconds, transport, stop, heard)
+    if stop is not None and stop.is_set():  # somebody is waiting to pair; the questions below take seconds
+        return []
     return named_devices(
         enrich_device_names(
             merged_devices(
@@ -551,30 +580,79 @@ def scan_for_devices(
     )
 
 
-def run_timed_scan(scan_seconds: float, transport: str = TRANSPORT_ANY, stop: threading.Event | None = None) -> str:
-    """What `bluetoothctl scan` prints in `scan_seconds`. Setting `stop` ends it at once (BlueZ stops searching with it)."""
+def scan_commands(transport: str) -> str:
+    """What to type into bluetoothctl for a search of one kind. It takes several commands, so it has to be run interactively."""
+    return ("" if transport == TRANSPORT_ANY else f"scan.transport {transport}\n") + "scan on\n"
+
+
+def run_timed_scan(
+    scan_seconds: float,
+    transport: str = TRANSPORT_ANY,
+    stop: threading.Event | None = None,
+    heard: Callable[[str], None] | None = None,
+) -> str:
+    """What bluetoothctl prints while it searches for `scan_seconds`. Setting `stop` ends it at once (BlueZ stops searching with it).
+
+    `heard` gets the new lines while the search runs, a moment after they were printed.
+    """
     timeout_seconds = max(1, int(scan_seconds))
+    # A terminal, not a pipe: into a pipe bluetoothctl prints nothing until it ends, and then everything at once.
+    terminal, its_end = os.openpty()
     try:
         process = subprocess.Popen(
-            ["bluetoothctl", "--timeout", str(timeout_seconds), "scan", transport],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            errors="replace",
+            ["bluetoothctl"],
+            stdin=subprocess.PIPE,  # stays open: bluetoothctl quits when it ends, so also when this program does
+            stdout=its_end,
+            stderr=its_end,
+            bufsize=0,
+            env={**os.environ, "TERM": "dumb"},  # the same output whatever this program was started from
         )
     except FileNotFoundError:
+        os.close(terminal)
         return ""
-    deadline = time.monotonic() + timeout_seconds + 5
-    while True:
-        try:
-            output, _ = process.communicate(timeout=SCAN_POLL_SECONDS)
-            return (output or "").strip()
-        except subprocess.TimeoutExpired:
+    finally:
+        os.close(its_end)
+    lines: list[str] = []
+    reader = threading.Thread(target=collect_lines, args=(terminal, lines), name="bluetooth-scan-output", daemon=True)
+    reader.start()
+    try:
+        process.stdin.write(scan_commands(transport).encode())
+    except OSError:  # it has ended already
+        pass
+    deadline = time.monotonic() + timeout_seconds
+    told = 0
+    ended = False
+    try:
+        while not ended:
+            reader.join(SCAN_POLL_SECONDS)
+            ended = not reader.is_alive()
             if (stop is not None and stop.is_set()) or time.monotonic() >= deadline:
-                process.kill()
-                output, _ = process.communicate()
-                return (output or "").strip()
+                break
+            fresh = lines[told:]
+            told += len(fresh)
+            if fresh and heard is not None:
+                heard("".join(fresh))
+    finally:
+        if not ended:
+            process.kill()
+            reader.join(2.0)
+        process.stdin.close()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:  # it closed its output but did not exit
+            process.kill()
+            process.wait()
+    return "".join(lines).strip()
+
+
+def collect_lines(terminal: int, lines: list[str]) -> None:
+    """Add what is printed to `terminal` to `lines`, a line at a time, until nobody has it open any more; then close it."""
+    try:
+        with open(terminal, encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                lines.append(line)
+    except (OSError, ValueError):  # Linux reports the end of a terminal as an error
+        pass
 
 
 def parse_bluetooth_devices(output: str) -> list[BluetoothDevice]:

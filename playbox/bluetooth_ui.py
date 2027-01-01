@@ -216,30 +216,39 @@ BLUETOOTH_JS = """
         }
         els.scanStatus.textContent = text;
         var devices = data.devices || [];
-        clear(els.found);
         els.found.hidden = !devices.length;
-        devices.forEach(function(device) {
-          var label = device.name || device.address;
-          var row = el("div", "settings-row media-row");
-          var info = el("div");
-          info.appendChild(el("div", "setting-name", label));
-          info.appendChild(el("div", "hint", device.kind_label || "Other device"));
-          var actions = el("div", "row-actions");
-          var pair = el("button", "small-button", "Pair");
-          pair.type = "button";
-          pair.setAttribute("aria-label", "Pair " + label);
-          pair.addEventListener("click", function() {
-            say("Pairing with " + label + "... this can take a minute or more.", false);
-            request("POST", "/bluetooth/pair", {address: device.address}, function(status, reply) {
-              if (!reply || !reply.ok) { say((reply && reply.message) || "Could not start pairing.", true); }
-              else { seenJobRunning = true; pairing = {address: device.address, label: label, failed: ""}; outdated = ""; }
-            });
-          });
-          actions.appendChild(pair);
-          row.appendChild(info);
-          row.appendChild(actions);
-          els.found.appendChild(row);
+        // Rows that are there already stay as they are: replacing a button while it is being pressed loses the press.
+        devices.forEach(function(device, index) {
+          var key = [device.address, device.name, device.kind_label].join("|");
+          var there = els.found.children[index];
+          if (there && there.getAttribute("data-key") === key) { return; }
+          var row = foundRow(device);
+          row.setAttribute("data-key", key);
+          if (there) { els.found.replaceChild(row, there); } else { els.found.appendChild(row); }
         });
+        while (els.found.children.length > devices.length) { els.found.removeChild(els.found.lastChild); }
+      }
+      function foundRow(device) {
+        var label = device.name || device.address;
+        var row = el("div", "settings-row media-row");
+        var info = el("div");
+        info.appendChild(el("div", "setting-name", label));
+        info.appendChild(el("div", "hint", device.kind_label || "Other device"));
+        var actions = el("div", "row-actions");
+        var pair = el("button", "small-button", "Pair");
+        pair.type = "button";
+        pair.setAttribute("aria-label", "Pair " + label);
+        pair.addEventListener("click", function() {
+          say("Pairing with " + label + "... this can take a minute or more.", false);
+          request("POST", "/bluetooth/pair", {address: device.address}, function(status, reply) {
+            if (!reply || !reply.ok) { say((reply && reply.message) || "Could not start pairing.", true); }
+            else { seenJobRunning = true; pairing = {address: device.address, label: label, failed: ""}; outdated = ""; }
+          });
+        });
+        actions.appendChild(pair);
+        row.appendChild(info);
+        row.appendChild(actions);
+        return row;
       }
       function loadPairing() {
         request("GET", "/bluetooth/pairing", null, function(status, data) {

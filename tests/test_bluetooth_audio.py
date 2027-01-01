@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -329,17 +330,92 @@ class BluetoothAudioTest(unittest.TestCase):
     def test_a_scan_asks_for_its_kind_of_device_and_can_be_stopped(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "bluetoothctl"
-            script.write_text('#!/bin/sh\necho "$@" > "$0.args"\necho "[NEW] Device FC:F1:52:00:00:01 MDR-ZX770BN"\n[ "$4" = le ] && exec sleep 30\nexit 0\n')
+            script.write_text(
+                '#!/bin/sh\necho "args:$@" > "$0.typed"\nread -r one\nread -r two\necho "$one/$two" >> "$0.typed"\n'
+                'echo "[NEW] Device FC:F1:52:00:00:01 MDR-ZX770BN"\n[ "$one" = "scan.transport le" ] && exec sleep 30\nexit 0\n'
+            )
             script.chmod(0o755)
             with patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
                 output = run_timed_scan(13.0, "bredr")
-                self.assertEqual(Path(f"{script}.args").read_text().split(), ["--timeout", "13", "scan", "bredr"])
+                # Not `scan bredr`: BlueZ 5.66 drops the `bredr`, and the radio then looks for both kinds, half the time each.
+                self.assertEqual(Path(f"{script}.typed").read_text().splitlines(), ["args:", "scan.transport bredr/scan on"])
                 self.assertEqual([device.name for device in parse_bluetooth_devices(output)], ["MDR-ZX770BN"])
                 stop = threading.Event()
                 threading.Timer(0.3, stop.set).start()
                 started = time.monotonic()
                 run_timed_scan(30.0, "le", stop)
                 self.assertLess(time.monotonic() - started, 5)
+
+    def test_a_search_for_any_kind_sets_no_kind(self) -> None:
+        self.assertEqual(bluetooth_audio.scan_commands("on"), "scan on\n")
+
+    def test_a_search_ends_on_time_and_reads_what_an_interactive_bluetoothctl_prints(self) -> None:
+        """It draws its prompt again after every line and wipes it before the next one, and it never ends by itself."""
+        new = "[\\x01\\x1b[0;92m\\x02NEW\\x01\\x1b[0m\\x02] Device"
+        for wipe in ("\\r             \\r", "\\r\\x1b[K", ""):  # a dumb terminal, a better one, and no wiping at all
+            with self.subTest(wipe=wipe), tempfile.TemporaryDirectory() as folder:
+                script = Path(folder) / "bluetoothctl"
+                script.write_text(
+                    f"#!{sys.executable} -S\nimport sys\np = '\\x01\\x1b[0;94m\\x02[bluetooth]\\x01\\x1b[0m\\x02# '\nsys.stdout.write(p)\n"
+                    "for line in sys.stdin:\n    sys.stdout.write(line)\n"
+                    f"    if line == 'scan on\\n':\n        for n in ('01 First', '02 Second One'):\n"
+                    f"            sys.stdout.write(p + '{wipe}' + '{new} FC:F1:52:00:00:' + n + '\\n'); sys.stdout.flush()\n"
+                )
+                script.chmod(0o755)
+                with patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
+                    started = time.monotonic()
+                    output = run_timed_scan(1.0, "bredr")
+                self.assertLess(abs(time.monotonic() - started - 1.0), 0.9)
+                devices = [(device.address[-2:], device.name) for device in parse_bluetooth_devices(output)]
+                self.assertEqual(devices, [("01", "First"), ("02", "Second One")])
+
+    def test_calling_a_device_over_classic_bluetooth(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "busctl"
+            script.write_text('#!/bin/sh\necho "$@" > "$0.args"\necho "Call failed: Host is down" >&2\nexit 1\n')
+            script.chmod(0o755)
+            with patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
+                result = bluetooth_audio.connect_over_classic("98:dd:60:00:00:01")
+            self.assertEqual(result, CommandResult(1, "Call failed: Host is down"))
+            self.assertEqual(Path(f"{script}.args").read_text().split(), [
+                "--timeout=12", "call", "org.bluez", "/org/bluez/hci0/dev_98_DD_60_00_00_01", "org.bluez.Device1", "ConnectProfile",
+                "s", "0000110b-0000-1000-8000-00805f9b34fb",
+            ])
+            script.write_text("#!/bin/sh\nexec sleep 30\n")
+            with patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
+                self.assertEqual(bluetooth_audio.connect_over_classic("98:DD:60:00:00:01", 0).returncode, 124)
+        with patch("playbox.bluetooth_audio.subprocess.run", side_effect=FileNotFoundError):
+            self.assertEqual(bluetooth_audio.connect_over_classic("98:DD:60:00:00:01").returncode, 127)
+
+    def test_a_stopped_scan_asks_nothing_more(self) -> None:
+        """Somebody pressed Pair: every `info` call before it takes time away from the headphones' pairing mode."""
+        stop, runner = threading.Event(), FakeBluetoothctl()
+        stop.set()
+        with patch("playbox.bluetooth_audio.run_timed_scan", return_value="[NEW] Device AA:BB:CC:DD:EE:FF Test Speaker"):
+            self.assertEqual(scan_for_devices(5, runner, "bredr", stop), [])
+        self.assertEqual(runner.calls, [])
+
+    def test_a_scan_tells_what_it_hears_while_it_runs(self) -> None:
+        """The real bluetoothctl keeps what it prints to itself until it ends, unless it prints to a terminal. So does this one."""
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "bluetoothctl"
+            script.write_text(
+                f"#!{sys.executable} -S\nimport time\nprint('[NEW] Device FC:F1:52:00:00:01 First')\ntime.sleep(1.5)\n"
+                "print('[NEW] Device FC:F1:52:00:00:02 Second')\n"
+            )
+            script.chmod(0o755)
+            with patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
+                started, told = time.monotonic(), []
+                output = run_timed_scan(13.0, "bredr", None, lambda text: told.append((time.monotonic() - started, text)))
+                self.assertEqual([text.split()[-1] for _, text in told], ["First", "Second"])
+                self.assertGreater(told[1][0] - told[0][0], 0.9)  # the first one did not wait for the end
+                self.assertEqual([device.name for device in parse_bluetooth_devices(output)], ["First", "Second"])
+
+                script.write_text('#!/bin/sh\necho $$ > "$0.pid"\necho "[NEW] Device FC:F1:52:00:00:01 First"\nexec sleep 30\n')
+                with self.assertRaises(RuntimeError):  # whatever the listener does, no search is left running
+                    run_timed_scan(30.0, "le", None, lambda _text: (_ for _ in ()).throw(RuntimeError("boom")))
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(int(Path(f"{script}.pid").read_text()), 0)
 
     def test_pair_bluetooth_device_pairs_selected_device(self) -> None:
         runner = FakeBluetoothctl()

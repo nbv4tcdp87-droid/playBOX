@@ -568,7 +568,7 @@ class PairingModeTests(PairingFixture):
         """A classic search takes 10.24 s, and slow headphones needed two. The old 5-second rounds found no classic device at all."""
         rounds = []
 
-        def scan(seconds: float, runner: Any, transport: str, stop: Any) -> List[BluetoothDevice]:
+        def scan(seconds: float, runner: Any, transport: str, stop: Any, heard: Any = None) -> List[BluetoothDevice]:
             rounds.append((transport, seconds))
             self.assertFalse(stop.is_set())
             self.clock.sleep(seconds + 2.5)  # the questions after each round take time too
@@ -583,7 +583,7 @@ class PairingModeTests(PairingFixture):
     def test_stopping_tells_the_running_round_to_stop(self) -> None:
         running, ended = threading.Event(), threading.Event()
 
-        def scan(seconds: float, runner: Any, transport: str, stop: threading.Event) -> List[BluetoothDevice]:
+        def scan(seconds: float, runner: Any, transport: str, stop: threading.Event, heard: Any = None) -> List[BluetoothDevice]:
             running.set()
             if stop.wait(5):
                 ended.set()
@@ -753,7 +753,7 @@ class PairingModeTests(PairingFixture):
 
     def test_pairing_a_speaker_uses_the_audio_kind(self) -> None:
         ctl = self.scanned()
-        found_again = lambda *_args: ctl.add(SPEAKER, "Kitchen Speaker", icon="audio-card", cls="0x00240414") or []
+        found_again = lambda *_args, **_kwargs: ctl.add(SPEAKER, "Kitchen Speaker", icon="audio-card", cls="0x00240414") or []
         self.mode._scanner = None
         with patch("playbox.bluetooth_manage.pair_bluetooth_device", wraps=bm.pair_bluetooth_device) as spy, \
                 patch("playbox.bluetooth_manage.scan_for_devices", found_again):
@@ -976,8 +976,234 @@ class BondCheckTests(PairingFixture):
         self.assertNotIn(("remove", PAD), ctl.calls)
 
 
+class LiveListTests(PairingFixture):
+    """A device is listed when it is heard, not when the round it was heard in ends."""
+
+    def search(self, ctl: FakeCtl, during: Any) -> None:
+        """One search whose first round calls `during(heard)`; what that sees is the page in the middle of a round."""
+        rounds = []
+
+        def scan(seconds: float, _runner: Any, _transport: str, _stop: Any, heard: Any = None) -> List[BluetoothDevice]:
+            rounds.append(seconds)
+            if len(rounds) == 1:
+                during(heard)
+            self.clock.sleep(seconds)
+            return []
+
+        with patch("playbox.bluetooth_manage.scan_for_devices", scan), patch("sys.stdout", io.StringIO()) as self.log:
+            self.mode.start(10, ctl)
+            self.finish()
+
+    def names(self) -> List[str]:
+        return [entry["name"] for entry in self.mode.status()["devices"]]
+
+    def test_a_device_is_on_the_page_while_the_round_still_runs(self) -> None:
+        ctl, seen = FakeCtl(), []
+
+        def during(heard: Any) -> None:
+            self.clock.sleep(3)
+            ctl.add(SPEAKER, "AirPods - Find My", icon="audio-headphones", cls="0x00240418")
+            heard(f"[\x01\x1b[0;92m\x02NEW\x01\x1b[0m\x02] Device {SPEAKER} AirPods - Find My\n")
+            seen.append(self.mode.status())
+
+        self.search(ctl, during)
+        self.assertEqual(seen[0]["state"], "scanning")
+        self.assertEqual([(entry["name"], entry["kind"]) for entry in seen[0]["devices"]], [("AirPods - Find My", "audio")])
+        self.assertEqual(self.names(), ["AirPods - Find My"])  # and only once when the round ends
+        self.assertEqual(self.log.getvalue().count("found AirPods - Find My (audio) after 3 s"), 1)
+
+    def test_a_search_that_repeats_itself_asks_about_a_device_once(self) -> None:
+        ctl, asked = FakeCtl(), []
+
+        def during(heard: Any) -> None:
+            ctl.add(SPEAKER, "Kitchen Speaker", cls="0x00240414")
+            mark = len(ctl.calls)
+            for line in ("[NEW] Device {} Kitchen Speaker", "[CHG] Device {} RSSI: -42", "[CHG] Device {} Name: Kitchen Speaker",
+                         "[CHG] Device {} Alias: Kitchen Speaker", "[NEW] Device {} Kitchen Speaker"):
+                heard(line.format(SPEAKER) + "\n")
+            asked.extend(ctl.calls[mark:])
+
+        self.search(ctl, during)
+        self.assertEqual(asked, [("info", SPEAKER)])
+
+    def test_a_device_without_a_name_waits_for_it(self) -> None:
+        ctl, seen = FakeCtl(), []
+
+        def during(heard: Any) -> None:
+            ctl.add(SPEAKER, SPEAKER.replace(":", "-"))
+            heard(f"[NEW] Device {SPEAKER} {SPEAKER.replace(':', '-')}\n")
+            seen.append(self.names())
+            ctl.add(SPEAKER, "Kitchen Speaker", cls="0x00240414")
+            heard(f"[CHG] Device {SPEAKER} Name: Kitchen Speaker\n")
+            seen.append(self.names())
+
+        self.search(ctl, during)
+        self.assertEqual(seen, [[], ["Kitchen Speaker"]])
+
+    def test_paired_and_vanished_devices_and_a_stopped_search_list_nothing(self) -> None:
+        ctl, seen = FakeCtl(), []
+
+        def during(heard: Any) -> None:
+            ctl.add(SPEAKER, "Kitchen Speaker", paired=True)
+            heard(f"[NEW] Device {SPEAKER} Kitchen Speaker\n")
+            heard("[NEW] Device AA:AA:AA:AA:AA:AA Gone Already\n")
+            seen.append(self.names())
+            ctl.add(PAD, "Wireless Controller", icon="input-gaming")
+            self.mode.stop()
+            heard(f"[NEW] Device {PAD} Wireless Controller\n")
+            seen.append(self.names())
+
+        self.search(ctl, during)
+        self.assertEqual(seen, [[], []])
+
+    def test_a_problem_with_one_device_does_not_end_the_search(self) -> None:
+        ctl = FakeCtl()
+
+        def during(heard: Any) -> None:
+            ctl.add(SPEAKER, "Kitchen Speaker", cls="0x00240414")
+            with patch("playbox.bluetooth_manage._heard_devices", side_effect=RuntimeError("boom")), self.assertLogs("playbox", "WARNING"):
+                heard(f"[NEW] Device {SPEAKER} Kitchen Speaker\n")
+
+        self.search(ctl, during)
+        self.assertEqual(self.names(), ["Kitchen Speaker"])  # the end of the round listed it
+        self.assertEqual(self.mode.status()["state"], "done")
+
+    def test_pairing_looks_again_at_what_a_device_is(self) -> None:
+        """Listed before BlueZ knew its class, headphones still have to be paired the way headphones are."""
+        for later, headphones in (({"cls": "0x00240418"}, True), ({}, False)):
+            with self.subTest(later=later):
+                ctl = FakeCtl()
+                ctl.add(SPEAKER, "XM5", **later)
+                self.mode._found = [{"address": SPEAKER, "name": "XM5", "kind": "other", "kind_label": "Other device"}]
+                with patch.object(self.mode, "_pair_headphones", return_value={"ok": True, "message": "as headphones"}) as as_headphones, \
+                        patch.object(self.mode, "_pair_once", return_value={"ok": True, "message": "as it is"}) as as_it_is:
+                    self.mode.pair(SPEAKER, ctl)
+                self.assertEqual((as_headphones.called, as_it_is.called), (headphones, not headphones))
+
+
+class PairAtOnceTests(PairingFixture):
+    """Headphones that have just answered a classic search are paired right away; they will not wait for another search."""
+
+    # Exactly as bluetoothctl prints them: each colour is between \x01 and \x02.
+    NEW = f"[\x01\x1b[0;92m\x02NEW\x01\x1b[0m\x02] Device {SPEAKER} AirPods - Find My\n"
+    AGAIN = f"[\x01\x1b[0;93m\x02CHG\x01\x1b[0m\x02] Device {SPEAKER} RSSI: -43\n"
+
+    def pair_during(self, *rounds: str) -> tuple:
+        """Search; each of `rounds` is what one round prints, and Pair is pressed in the last. Returns answer, searches, steps."""
+        ctl, searches, pressed = FakeCtl(), [], threading.Event()
+
+        def scan(_seconds: float, _runner: Any, transport: str, stop: Any, heard: Any = None) -> List[BluetoothDevice]:
+            searches.append(transport)
+            if pressed.is_set():  # the search that Pair makes: they answer, and that has to end it
+                ctl.add(SPEAKER, "AirPods - Find My", cls="0x00240418")
+                heard(self.AGAIN.replace(SPEAKER, PAD))
+                self.assertFalse(stop.is_set())
+                heard(self.NEW)
+                self.assertTrue(stop.is_set())
+                return []
+            text = rounds[len(searches) - 1]
+            if text:
+                ctl.add(SPEAKER, "AirPods - Find My", cls="0x00240418")
+                heard(text)
+            if len(searches) == len(rounds):
+                pressed.set()
+                stop.wait(5)
+            return []
+
+        with patch("sys.stdout", io.StringIO()), patch("playbox.bluetooth_manage.scan_for_devices", scan):
+            self.mode.start(75, ctl)
+            self.assertTrue(pressed.wait(5))
+            before, mark = len(searches), len(ctl.calls)
+            answer = self.mode.pair(SPEAKER, ctl)
+        steps = [call[0] for call in ctl.calls[mark:] if len(call) == 2 and call[1] == SPEAKER and call[0] in ("pair", "remove")]
+        return answer, searches[before:], steps
+
+    def test_no_second_search_after_they_answered_a_classic_one(self) -> None:
+        for rounds in (("", self.NEW), (self.NEW, self.AGAIN), ("", self.NEW, "")):
+            with self.subTest(rounds=rounds):
+                answer, searches, steps = self.pair_during(*rounds)
+                self.assertTrue(answer["ok"], answer)
+                self.assertEqual((searches, steps), ([], ["pair"]))
+
+    def test_otherwise_a_classic_search_that_ends_when_they_answer(self) -> None:
+        for why, rounds in (
+            ("heard over low energy only", (self.NEW,)),
+            ("only remembered by BlueZ, which every search prints first", (self.NEW, self.NEW)),
+            ("a low-energy search came after it", ("", self.NEW, "", "")),
+        ):
+            with self.subTest(why):
+                answer, searches, steps = self.pair_during(*rounds)
+                self.assertTrue(answer["ok"], answer)
+                self.assertEqual((searches, steps), (["bredr"], ["remove", "pair"]))
+
+    def test_connected_for_a_moment_is_not_given_as_the_reason_it_failed(self) -> None:
+        entry = {"address": SPEAKER, "name": "Kitchen Speaker", "kind": "audio"}
+        ctl = FakeCtl()
+        ctl.add(SPEAKER, "Kitchen Speaker")
+        with patch("sys.stdout", io.StringIO()):
+            answer = self.mode._outcome(entry, bm.BluetoothActionResult(True, "Bluetooth connected", connected=True), ctl)
+        self.assertEqual(answer["message"], "Could not pair Kitchen Speaker (it did not finish pairing). Make sure it is in pairing mode, then search again.")
+
+    def call(self, connects: bool, pairs: bool = False, address_type: str = "public") -> tuple:
+        """Pair headphones that were heard over low energy only. Returns the answer, the calls and searches made, and the steps."""
+        ctl, done = FakeCtl(), []
+        ctl.add(SPEAKER, "AirPods - Find My")
+        described = ctl.info
+        ctl.info = lambda address: described(address).replace("(public)", f"({address_type})")
+
+        def caller(address: str) -> CommandResult:
+            done.append("call " + address)
+            if connects:
+                ctl.devices[SPEAKER].update(connected=True, paired=pairs)
+            return CommandResult(0 if connects else 1, "" if connects else "Call failed: Host is down")
+
+        def scan(_seconds: float, _runner: Any, transport: str, _stop: Any, heard: Any = None) -> List[BluetoothDevice]:
+            done.append(transport)
+            ctl.add(SPEAKER, "AirPods - Find My", cls="0x00240418")
+            return []
+
+        self.mode._classic_caller = caller
+        self.mode._found = [{"address": SPEAKER, "name": "AirPods - Find My", "kind": "audio", "kind_label": ""}]
+        with patch("sys.stdout", io.StringIO()) as log, patch("playbox.bluetooth_manage.scan_for_devices", scan):
+            answer = self.mode.pair(SPEAKER, ctl)
+        self.log = log.getvalue()
+        return answer, done, [call[0] for call in ctl.calls if len(call) == 2 and call[1] == SPEAKER and call[0] in ("pair", "remove")]
+
+    def test_heard_over_low_energy_they_are_called_over_classic_instead_of_searched_for(self) -> None:
+        for pairs in (False, True):  # the call may have paired them already
+            with self.subTest(pairs=pairs):
+                answer, done, steps = self.call(connects=True, pairs=pairs)
+                self.assertTrue(answer["ok"], answer)
+                self.assertEqual((done, steps), (["call " + SPEAKER], ["pair"]))
+                self.assertIn("called it over classic Bluetooth: connected", self.log)
+
+    def test_when_they_do_not_take_the_call_they_are_searched_for(self) -> None:
+        answer, done, steps = self.call(connects=False)
+        self.assertTrue(answer["ok"], answer)
+        self.assertEqual((done, steps), (["call " + SPEAKER, "bredr"], ["remove", "pair"]))
+        self.assertIn("not connected after 0.0 s (Call failed: Host is down)", self.log)
+
+    def test_an_address_that_only_exists_over_low_energy_is_not_called(self) -> None:
+        _answer, done, _steps = self.call(connects=True, address_type="random")
+        self.assertEqual(done, ["bredr"])
+
+    def test_looking_again_for_a_controller_is_not_cut_short(self) -> None:
+        ctl, stops = FakeCtl(), []
+
+        def scan(_seconds: float, _runner: Any, _transport: str, stop: Any, heard: Any = None) -> List[BluetoothDevice]:
+            heard(f"[NEW] Device {PAD} Wireless Controller\n")
+            stops.append(stop)
+            ctl.add(PAD, "Wireless Controller", icon="input-gaming")
+            return []
+
+        with patch("sys.stdout", io.StringIO()), patch("playbox.bluetooth_manage.scan_for_devices", scan):
+            entry = {"address": PAD, "name": "Wireless Controller", "kind": "controller"}
+            self.assertEqual(self.mode._known_to_bluez(entry, ctl), entry)
+        self.assertEqual(stops, [None])
+
+
 class HeadphonesTests(PairingFixture):
-    """Headphones are paired from a clean start: forgotten, found by a whole classic search, and then paired."""
+    """Headphones that have not just answered are paired from a clean start: forgotten, found by a classic search, and paired."""
 
     def pair(self, ctl: FakeCtl, *found: bool) -> tuple:
         """Pair the speaker. `found`: whether each classic search finds it (the last one stays). Returns answer, searches, steps."""
@@ -986,7 +1212,7 @@ class HeadphonesTests(PairingFixture):
         self.mode._scanner = None
         rounds, mark, left = [], len(ctl.calls), list(found)
 
-        def scan(_seconds: float, _runner: Any, transport: str, _stop: Any) -> List[BluetoothDevice]:
+        def scan(_seconds: float, _runner: Any, transport: str, _stop: Any, heard: Any = None) -> List[BluetoothDevice]:
             rounds.append(transport)
             if left.pop(0) if len(left) > 1 else left[0]:
                 ctl.add(SPEAKER, "AirPods - Find My", icon="audio-headphones", cls="0x00240418", uuids=(SINK,))
@@ -1112,7 +1338,7 @@ class RediscoveryTests(PairingFixture):
         self.mode._scanner = None
         rounds = []
 
-        def scan(seconds: float, runner: Any, transport: str, stop: Any) -> List[BluetoothDevice]:
+        def scan(seconds: float, runner: Any, transport: str, stop: Any, heard: Any = None) -> List[BluetoothDevice]:
             rounds.append(transport)
             if len(rounds) == 2:  # slow to answer, like the real ones
                 ctl.add(SPEAKER, "Kitchen Speaker", icon="audio-card", cls="0x00240414", uuids=(SINK,))

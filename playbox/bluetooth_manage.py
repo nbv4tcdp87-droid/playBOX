@@ -23,14 +23,16 @@ import threading
 import time
 import weakref
 from collections import deque
-from typing import Any, Callable, Deque, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Container, Deque, Dict, List, Optional, Sequence, Tuple
 
 from .bluetooth_audio import (
     CLASSIC_ROUND,
+    DEVICE_LINE_PATTERN,
     KIND_AUDIO,
     KIND_CONTROLLER,
     LOW_ENERGY_ROUND,
     MAC_ADDRESS_PATTERN,
+    TRANSPORT_CLASSIC,
     BluetoothActionResult,
     BluetoothctlRunner,
     BluetoothDevice,
@@ -39,6 +41,7 @@ from .bluetooth_audio import (
     audio_device_info,
     audio_device_name,
     bluetooth_device_removed,
+    connect_over_classic,
     connected_info,
     controller_device_info,
     controller_device_name,
@@ -87,7 +90,7 @@ DEFAULT_ROUNDS = (LOW_ENERGY_ROUND, CLASSIC_ROUND, CLASSIC_ROUND)
 AGAIN_CONTROLLER_ROUNDS = (LOW_ENERGY_ROUND, CLASSIC_ROUND)
 AGAIN_OTHER_ROUNDS = (CLASSIC_ROUND, CLASSIC_ROUND, CLASSIC_ROUND)
 # The first try to pair headphones is cut off here: one that works takes a few seconds, and there is a second, cleaner try.
-FIRST_AUDIO_PAIR_SECONDS = 20.0
+FIRST_AUDIO_PAIR_SECONDS = 15.0
 # How long pair() waits for a scan round that was told to stop (and for the `info` calls after it) before it pairs anyway.
 ROUND_JOIN_SECONDS = 9.0
 
@@ -567,7 +570,7 @@ class BluetoothAgent:
                 self._note(process, pending)
 
     def _note(self, process: Any, raw: str) -> None:
-        line = strip_ansi(raw).replace("\x01", "").replace("\x02", "").strip()
+        line = strip_ansi(raw).strip()
         if not line:
             return
         self._lines.append(line[:160])
@@ -636,7 +639,9 @@ class PairingMode:
         agent_ready_seconds: float = AGENT_READY_SECONDS,
         bond_wait_seconds: float = BOND_WAIT_SECONDS,
         bond_poll_seconds: float = BOND_POLL_SECONDS,
+        classic_caller: Optional[Callable[[str], CommandResult]] = None,
     ) -> None:
+        self._classic_caller = classic_caller  # like agent_factory: the real one only goes with the real run_bluetoothctl
         self._bond_wait = max(0.0, float(bond_wait_seconds))
         self._bond_poll = max(0.05, float(bond_poll_seconds))
         self._clock = clock
@@ -661,6 +666,7 @@ class PairingMode:
         self._seconds = 0.0
         self._deadline: Optional[float] = None  # None until the scan really begins (Bluetooth may still be powering up)
         self._found: List[Dict[str, Any]] = []
+        self._heard_classic: set = set()  # addresses that answered a classic search after the last low-energy one
         self._thread: Optional[threading.Thread] = None
         self._stop = threading.Event()  # one per run, so an old worker can not be confused with a new one
         self._generation = 0
@@ -714,6 +720,7 @@ class PairingMode:
             self._seconds = seconds
             self._deadline = None
             self._found = []
+            self._heard_classic = set()
             self._scanner = scanner
             thread = threading.Thread(
                 target=self._run,
@@ -842,6 +849,11 @@ class PairingMode:
             _say("agent: not confirmed as the default agent yet, pairing anyway")
 
         entry = self._found_entry(mac) or _entry_from_devices(mac, runner)
+        if entry is not None and entry["kind"] == KIND_OTHER:
+            # Listed the moment it was heard, maybe before BlueZ knew what it is; how it is paired depends on that.
+            info = runner(["info", mac], 5.0)
+            if not _info_says_missing(info):
+                entry = _entry(mac, entry["name"], info.output)
         if entry is not None and entry["kind"] == KIND_AUDIO:
             return self._pair_headphones(entry, runner)
         if entry is None or self._known_to_bluez(entry, runner) is None:
@@ -849,16 +861,25 @@ class PairingMode:
         return self._pair_once(entry, runner)
 
     def _pair_headphones(self, entry: Dict[str, Any], runner: BluetoothctlRunner) -> Dict[str, Any]:
-        """Start clean, find the headphones with a whole classic search, and only then pair; if that fails, once more.
+        """Pair at once if they have just answered a classic search, or can be called over classic Bluetooth by their address.
 
-        Pairing AirPods right from the list hung every time (4 of 4), and worked at once after a classic search that had run
-        to its end (2 of 2). Either of two things explains it, and starting clean avoids both: the search that Pair cuts off,
-        or the low-energy rounds of the search (AirPods answer there too, and BlueZ may then pair them over low energy).
+        Otherwise find them with a classic search first. A try that fails is followed by one more.
+
+        Headphones do not stay in pairing mode for long, so every second counts: AirPods that were paired the moment they
+        answered were done 1.3 s later. But when they were heard over low energy last, BlueZ may pair them over low energy,
+        which is no use for sound; and waiting for them to answer a classic search took another 35 s.
         """
         mac, name = entry["address"], entry["name"]
+        with self._lock:
+            just_heard = mac in self._heard_classic
         info = runner(["info", mac], 5.0)
         missing = _info_says_missing(info)
-        if missing or (info.returncode == 0 and _info_flag(info.output, "Paired") is not True and not connected_info(info.output)):
+        unpaired = info.returncode == 0 and _info_flag(info.output, "Paired") is not True and not connected_info(info.output)
+        if unpaired and not just_heard:
+            self._tell(f"Pairing with {name}...")
+            just_heard = self._call_over_classic(mac, name, info.output, runner)
+        if missing or (unpaired and not just_heard):
+            _say(f"{mac} {name} has to answer a classic search first")
             if not missing:
                 runner(["remove", mac], 10.0)
             self._tell(f"Getting ready to pair {name}. Keep it in pairing mode.")
@@ -874,6 +895,22 @@ class PairingMode:
             return answer
         _say(f"trying {mac} {name} once more")
         return self._pair_once(entry, runner)
+
+    def _call_over_classic(self, mac: str, name: str, info: str, runner: BluetoothctlRunner) -> bool:
+        """Whether there is a classic connection now. With one, BlueZ pairs over classic Bluetooth too."""
+        if self._classic_caller is None and runner is not run_bluetoothctl:
+            return False
+        if "(random)" in info.split("\n", 1)[0]:  # an address that only exists over low energy
+            return False
+        started = time.monotonic()
+        result = (self._classic_caller or connect_over_classic)(mac)
+        connected = connected_info(runner(["info", mac], 5.0).output)
+        _say(
+            f"{mac} {name} was last heard over low energy; called it over classic Bluetooth: "
+            f"{'connected' if connected else 'not connected'} after {time.monotonic() - started:.1f} s"
+            + (f" ({_first_line(result.output)})" if result.returncode != 0 else "")
+        )
+        return connected
 
     def _pair_once(self, entry: Dict[str, Any], runner: BluetoothctlRunner, pair_seconds: Optional[float] = None) -> Dict[str, Any]:
         mac = entry["address"]
@@ -902,16 +939,25 @@ class PairingMode:
         """BlueZ forgets a device it has not seen for a while (TemporaryTimeout), and with it the address to connect to.
 
         A listed device that is gone from BlueZ is looked for again before pairing, for as many rounds as it takes to see it
-        (three at most); one that is still in pairing mode turns up again at the same address.
+        (three at most); one that is still in pairing mode turns up again at the same address. For headphones the search ends
+        the moment they answer.
         """
         mac = entry["address"]
         if not _info_says_missing(runner(["info", mac], 5.0)):
             return entry
         _say(f"{mac} {entry['name']} is not known to BlueZ, searching for it")
         rounds = AGAIN_CONTROLLER_ROUNDS if entry["kind"] == KIND_CONTROLLER else AGAIN_OTHER_ROUNDS
+        answered = None if entry["kind"] == KIND_CONTROLLER else threading.Event()
+
+        def heard(text: str) -> None:
+            if answered is not None and mac in _answering(text, ()):
+                answered.set()
+
         for transport, seconds in rounds:
+            if answered is not None:
+                answered.clear()
             try:
-                self._scan_round(self._scanner, seconds, runner, transport)
+                self._scan_round(self._scanner, seconds, runner, transport, answered, heard)
             except Exception:
                 log.warning("The scan before pairing failed", exc_info=True)
             if not _info_says_missing(runner(["info", mac], 5.0)):
@@ -925,10 +971,11 @@ class PairingMode:
         runner: BluetoothctlRunner,
         transport: str,
         stop: Optional[threading.Event] = None,
+        heard: Optional[Callable[[str], None]] = None,
     ) -> List[BluetoothDevice]:
         if scanner is not None:
             return list(scanner(seconds, runner))
-        return list(scan_for_devices(seconds, runner, transport, stop))
+        return list(scan_for_devices(seconds, runner, transport, stop, heard=heard))
 
     def _outcome(self, entry: Dict[str, Any], result: BluetoothActionResult, runner: BluetoothctlRunner) -> Dict[str, Any]:
         """Turn the pairing steps into the page's answer, and claim success only if the bond really exists.
@@ -966,7 +1013,8 @@ class PairingMode:
                 "Put it back in pairing mode and try again."
             )
         else:
-            detail = result.message.strip()
+            # It may say "connected" and yet be gone again by now.
+            detail = "it did not finish pairing" if result.success else result.message.strip()
             detail = detail[:1].lower() + detail[1:]
             message = (
                 f"Could not pair {name}" + (f" ({detail})" if detail else "")
@@ -1053,9 +1101,28 @@ class PairingMode:
             runner(["pairable", "on"], 5.0)
             if stop.is_set():
                 return
-            deadline = self._clock() + seconds
+            began = self._clock()
+            deadline = began + seconds
             self._begin_scanning(generation, deadline)
             done = 0
+
+            def show(entries: List[Dict[str, Any]]) -> None:
+                self._add_devices(generation, entries)
+                for entry in entries:
+                    if entry["address"] not in listed:
+                        listed.add(entry["address"])
+                        _say(f"pairing mode: found {entry['name']} ({entry['kind']}) after {self._clock() - began:.0f} s")
+
+            def heard(text: str) -> None:
+                """List what the running round has just heard, instead of when it ends (a round takes up to 13 s)."""
+                if transport == TRANSPORT_CLASSIC:
+                    with self._lock:
+                        self._heard_classic |= _answering(text, known)
+                try:
+                    show(_heard_devices(text, runner, known, ignored, stop))
+                except Exception:  # the end of the round lists it too
+                    log.warning("Could not list a device that was just heard", exc_info=True)
+
             while not stop.is_set():
                 started = self._clock()
                 remaining = deadline - started
@@ -1064,18 +1131,19 @@ class PairingMode:
                 transport, seconds_wanted = self._rounds[done % len(self._rounds)]
                 chunk = min(seconds_wanted, remaining)
                 done += 1
+                if transport != TRANSPORT_CLASSIC:
+                    with self._lock:
+                        self._heard_classic = set()
                 try:
-                    found = self._scan_round(scanner, chunk, runner, transport, stop)
+                    found = self._scan_round(scanner, chunk, runner, transport, stop, heard)
                 except Exception:
                     log.warning("A Bluetooth scan round failed", exc_info=True)
                     found = []
                 if stop.is_set():
                     break
                 entries = _round_devices(found, runner, known, ignored)
-                self._add_devices(generation, entries)
-                new = [entry["name"] for entry in entries if entry["address"] not in listed]
-                listed.update(entry["address"] for entry in entries)
-                _say(f"pairing mode: {len(entries)} listed after a {chunk:.0f} s round ({transport})" + (f"; new: {', '.join(new)}" if new else ""))
+                show(entries)
+                _say(f"pairing mode: {len(entries)} listed after a {chunk:.0f} s round ({transport})")
                 spent = self._clock() - started
                 if spent < chunk and not stop.is_set():
                     # A scan that returns at once (bluetoothctl failing) must not turn into a busy loop.
@@ -1154,6 +1222,54 @@ def _round_devices(
         entry = _entry(address, device.name, info)
         known[address] = entry
         entries.append(entry)
+    return entries
+
+
+def _answering(text: str, known: Container[str]) -> set:
+    """The addresses in lines a running search has just printed that answered it just now.
+
+    A search begins by printing every device BlueZ still remembers as if it were new, so that only counts for one that is
+    not `known` yet. One that is answers with a new signal strength.
+    """
+    addresses = set()
+    for line in strip_ansi(text).splitlines():
+        match = DEVICE_LINE_PATTERN.search(line.strip())
+        if match is None:
+            continue
+        address = match.group(1).upper()
+        if match.group(2).startswith("RSSI:") or ("[NEW]" in line and address not in known):
+            addresses.add(address)
+    return addresses
+
+
+def _heard_devices(
+    text: str,
+    runner: BluetoothctlRunner,
+    known: Dict[str, Dict[str, Any]],
+    ignored: set,
+    stop: threading.Event,
+) -> List[Dict[str, Any]]:
+    """The devices in lines a running search has just printed that are not listed yet under that name.
+
+    One `info` call for each of them and none for the rest: a search repeats itself a lot. A device without a name waits
+    until it has one, and one of an unknown kind is looked at again when the round ends (`_round_devices`).
+    """
+    entries = []
+    for device in named_devices(parse_bluetooth_devices(text)):
+        address = device.address.upper()
+        previous = known.get(address)
+        if address in ignored or (previous is not None and previous["name"] == device.name):
+            continue
+        if stop.is_set():
+            break
+        info = runner(["info", address], 5.0)
+        if _info_says_missing(info):
+            continue
+        if _info_flag(info.output, "Paired") is True:
+            ignored.add(address)
+            continue
+        known[address] = _entry(address, device.name, info.output)
+        entries.append(known[address])
     return entries
 
 
